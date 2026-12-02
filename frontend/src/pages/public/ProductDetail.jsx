@@ -705,24 +705,24 @@ const ProductDetail = () => {
 
         {/* Product Details */}
         <div className="w-full md:w-1/2 flex flex-col justify-center rounded-[30px] border border-[#cadcf0] bg-white/78 p-4 shadow-[0_18px_40px_rgba(25,58,99,0.05)] backdrop-blur-sm sm:p-6 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
-          <h1 className="mb-3 text-[1.85rem] leading-tight font-serif text-black sm:mb-4 sm:text-4xl">{name}</h1>
+          <h1 className="mb-3 text-[1.6rem] font-bold leading-snug text-[#0f1f38] dark:text-[var(--text-primary)] sm:mb-4 sm:text-[2.1rem]">{name}</h1>
           
           {/* Star Rating Display */}
-          <div className="mb-4 flex items-center gap-2">
+          {product.reviewCount > 0 && <div className="mb-4 flex items-center gap-2">
             <div className="flex text-gold">
               {[...Array(5)].map((_, i) => (
                 <svg key={i} className={`w-4 h-4 ${i < Math.round(product.rating || 0) ? 'fill-current' : 'text-gray-300'}`} viewBox="0 0 20 20" fill="currentColor"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
               ))}
             </div>
-            <span className="text-xs font-medium text-gray-500">({product.reviewCount || 0} reviews)</span>
-          </div>
+            <span className="text-xs font-medium text-gray-500">({product.reviewCount} {{ ar: 'تقييم', en: 'reviews', tr: 'değerlendirme' }[language] || 'reviews'})</span>
+          </div>}
 
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <div className="rounded-[1.35rem] border border-[#cadcf0] bg-[#f8fbff] px-4 py-3 text-xl font-medium text-black shadow-[0_12px_28px_rgba(25,58,99,0.07)] sm:rounded-full sm:px-5 sm:text-2xl">
               {formatPrice(currentPrice)}
             </div>
             <div className={`rounded-[1.2rem] border px-4 py-2 text-[11px] font-semibold tracking-[0.14em] sm:rounded-full sm:text-xs sm:tracking-[0.18em] ${canPurchase ? 'border-[#cfe2d0] bg-[#f2faf3] text-[#2f6b38]' : 'border-[#cadcf0] bg-[#f8fbff] text-[#235397]'}`}>
-              {canPurchase ? (t.inStock?.replace('{n}', availableStock) || `${availableStock} in stock`) : stockMessages.backSoon}
+              {canPurchase ? ({ ar: `متوفر · ${availableStock} قطعة`, en: `${availableStock} in stock`, tr: `Stokta · ${availableStock} adet` }[language] || `${availableStock} in stock`) : stockMessages.backSoon}
             </div>
           </div>
           
@@ -764,7 +764,7 @@ const ProductDetail = () => {
           {/* Stock Display */}
           <div className="mb-6 flex flex-col gap-3 rounded-[28px] border border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] p-4 text-start shadow-[0_16px_34px_rgba(25,58,99,0.06)] sm:p-5">
             <span className={`text-sm font-medium ${canPurchase ? 'text-green-600' : 'text-red-500'}`}>
-              {canPurchase ? (t.inStock?.replace('{n}', availableStock) || `${availableStock} in stock`) : stockMessages.backSoon}
+              {canPurchase ? ({ ar: `متوفر · ${availableStock} قطعة`, en: `${availableStock} in stock`, tr: `Stokta · ${availableStock} adet` }[language] || `${availableStock} in stock`) : stockMessages.backSoon}
             </span>
             {stockLevel === 'critical' && (
               <span className="text-red-500 text-sm font-bold animate-pulse">
@@ -955,25 +955,26 @@ const ProductDetail = () => {
       <div className="aram-buy-bar fixed inset-x-0 bottom-0 z-40 border-t border-[#cadcf0] bg-white/96 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_rgba(25,58,99,0.12)] backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-2">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[10px] uppercase tracking-[0.16em] text-[#235397]">{name}</div>
+            <div className="truncate text-[12px] font-medium text-[#235397]">{name}</div>
             <div className="mt-1 text-base font-semibold text-[#112748]">{formatPrice(currentPrice)}</div>
           </div>
           <button
             disabled={!canPurchase}
             onClick={handleAddToCart}
-            className={`rounded-full px-4 py-3 text-[10px] font-bold uppercase tracking-[0.14em] ${
-              canPurchase ? 'bg-[#2f2117] text-[#f8efe2]' : 'bg-gray-200 text-gray-500'
+            className={`rounded-full px-5 py-3 text-[13px] font-bold ${
+              canPurchase ? 'bg-[#0f2a4d] text-white' : 'bg-gray-200 text-gray-500'
             }`}
           >
-            {canPurchase ? (t.addToCart || 'Add to Cart') : 'Soon'}
+            {canPurchase ? (t.addToCart || 'Add to Cart') : ({ ar: 'غير متوفر', en: 'Out of stock', tr: 'Stokta yok' }[language] || 'Out of stock')}
           </button>
           <a
             href={toWhatsAppUrl(storeWhatsApp, whatsappOrderMessage)}
             target="_blank"
             rel="noreferrer"
-            className="rounded-full bg-[#25D366] px-4 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white"
+            aria-label="WhatsApp"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white"
           >
-            WA
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.5h-.01a9.5 9.5 0 0 1-4.84-1.33l-.35-.21-3.6.94.96-3.5-.23-.36a9.46 9.46 0 0 1-1.45-5.05c0-5.24 4.27-9.5 9.52-9.5 2.54 0 4.93.99 6.72 2.79a9.43 9.43 0 0 1 2.78 6.72c0 5.24-4.27 9.5-9.5 9.5m8.09-17.6A11.4 11.4 0 0 0 12.05.5C5.7.5.53 5.67.53 12.02c0 2.03.53 4.01 1.54 5.76L.43 23.5l5.85-1.53a11.47 11.47 0 0 0 5.77 1.47h.01c6.35 0 11.52-5.17 11.52-11.52 0-3.08-1.2-5.97-3.38-8.15"/></svg>
           </a>
         </div>
       </div>

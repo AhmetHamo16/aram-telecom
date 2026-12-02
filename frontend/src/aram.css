@@ -285,3 +285,40 @@
   animation: dealPulse 2s ease-in-out infinite;
 }
 .aram-photo-icon { display:flex !important; align-items:center; justify-content:center; background:var(--bg-secondary) !important; background-image:none !important; color:var(--accent); border:1px solid var(--border-color); }
+
+/* Home hero copy over the banner */
+.aram-crystal-film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8,26,48,.15) 0%, rgba(8,26,48,.55) 55%, rgba(8,26,48,.88) 100%); pointer-events: none; }
+[dir="ltr"] .aram-crystal-film::after { background: linear-gradient(270deg, rgba(8,26,48,.15) 0%, rgba(8,26,48,.55) 55%, rgba(8,26,48,.88) 100%); }
+.aram-hero-copy { position: absolute; z-index: 2; inset-block: 0; inset-inline-start: max(1rem, calc((100% - 78rem) / 2)); display: flex; flex-direction: column; justify-content: center; gap: .75rem; max-width: min(34rem, 88%); color: #fff; }
+.aram-hero-copy > p { margin: 0; font-weight: 800; letter-spacing: .18em; font-size: .78rem; color: #9fc7f0; }
+.aram-hero-copy h1 { margin: 0; font: 800 clamp(1.55rem, 3.4vw, 2.9rem)/1.25 var(--font-sans-ui); text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+.aram-hero-copy > span { font-size: clamp(.9rem, 1.4vw, 1.08rem); line-height: 1.7; color: #dbe8f6; }
+.aram-hero-copy > div { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .35rem; }
+.aram-hero-copy a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.3rem; border-radius: 999px; font-weight: 750; font-size: .95rem; text-decoration: none; transition: background .2s, color .2s, transform .2s; }
+.aram-hero-primary { background: #fff; color: #0f2a4d; }
+.aram-hero-primary:hover { background: #e4effb; transform: translateY(-1px); }
+.aram-hero-secondary { border: 1.5px solid rgba(255,255,255,.75); color: #fff; }
+.aram-hero-secondary:hover { background: rgba(255,255,255,.14); }
+.aram-hero-copy a:focus-visible { outline: 3px solid #53a5eb; outline-offset: 3px; }
+@media (max-width: 640px) {
+  .aram-crystal-film { height: auto; min-height: 22rem; max-height: none; }
+  .aram-crystal-film > img { position: absolute; inset: 0; }
+  .aram-crystal-film::after { background: linear-gradient(180deg, rgba(8,26,48,.35), rgba(8,26,48,.9)); }
+  .aram-hero-copy { position: relative; inset: auto; max-width: none; padding: 5rem 1rem 1.75rem; justify-content: flex-end; min-height: 22rem; }
+}
+
+/* Store advantages strip */
+.aram-trust-strip { list-style: none; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; padding: 1.1rem max(1rem, calc((100% - 78rem) / 2)); background: var(--bg-card, #fff); border-bottom: 1px solid var(--border-color, #dbe3ee); }
+.aram-trust-strip li { display: flex; align-items: center; gap: .75rem; color: var(--text-primary); }
+.aram-trust-strip svg { flex-shrink: 0; color: #1d4f8f; }
+.aram-trust-strip strong { display: block; font-size: .92rem; }
+.aram-trust-strip span { display: block; font-size: .78rem; color: var(--text-secondary, #5b6f8c); }
+@media (max-width: 900px) { .aram-trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.aram-stage-title { font: 800 2.2rem/1.25 var(--font-sans-ui); margin: .25rem 0 1.6rem; }
+@media (max-width: 640px) { .aram-stage-title { font-size: 1.6rem; } }
+
+/* Card sale price */
+.aram-price-row del { font-size: .78rem; color: #8a98ad; }
+.aram-price-row strong { border-radius: 999px; background: #fff1e6; color: #b4480a; padding: .45rem .9rem; font-size: .95rem; font-weight: 800; }
+.aram-catalog .aram-hero-copy h1 { color: #fff; -webkit-text-fill-color: #fff; background: none; }
+@media (max-width:767px) { body:has(.aram-buy-bar) .aram-wa-floating { display: none !important; } }

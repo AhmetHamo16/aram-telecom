@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   LayoutGrid, Smartphone, Tablet, Watch, BatteryCharging,
   Cable, Headphones, Shield, Plug, Gamepad2, RefreshCcw,
-  PackageSearch, Search, ChevronRight, Zap, ArrowDown, SlidersHorizontal, X,
+  PackageSearch, Search, ChevronRight, Zap, ArrowDown, SlidersHorizontal, X, Banknote, MessageCircle,
 } from 'lucide-react';
 import ProductCard from '../../components/product/ProductCard';
 import ProductComparison from '../../components/product/ProductComparison';
@@ -293,11 +293,30 @@ export default function Storefront({ storefront = false }) {
         <div className="aram-crystal-film">
           <img src="/aram-18-studio.jpg" alt={['', 'تصوّر آيفون 18', 'iPhone 18 concept', 'iPhone 18 konsepti'][column]} width="2172" height="724" fetchPriority="high" />
           <img className="aram-edge-shot" src="/aram-frame-detail.jpg" width="2172" height="724" alt="" />
+          <div className="aram-hero-copy">
+            <p>ARAM TELECOM</p>
+            <h1>{['', 'هواتف جديدة ومستعملة، بلايستيشن وإكسسوارات', 'New and used phones, PlayStation and accessories', 'Yeni ve ikinci el telefonlar, PlayStation ve aksesuarlar'][column]}</h1>
+            <span>{['', 'اطلب أونلاين وادفع عند الاستلام، أو تواصل معنا مباشرة عبر واتساب.', 'Order online and pay on delivery, or talk to us directly on WhatsApp.', 'Online sipariş verin, kapıda ödeyin ya da WhatsApp üzerinden bize yazın.'][column]}</span>
+            <div>
+              <Link to="/shop" className="aram-hero-primary">{['', 'تسوّق الآن', 'Shop now', 'Alışverişe başla'][column]}</Link>
+              <Link to="/shop?category=used-phones" className="aram-hero-secondary">{['', 'هواتف مستعملة', 'Used phones', 'İkinci el telefonlar'][column]}</Link>
+            </div>
+          </div>
         </div>
+        <ul className="aram-trust-strip">
+          {[
+            [Banknote, ['', 'الدفع عند الاستلام', 'Pay on delivery', 'Kapıda ödeme'], ['', 'لا حاجة لبطاقة بنكية', 'No card needed', 'Kart gerekmez']],
+            [MessageCircle, ['', 'دعم مباشر عبر واتساب', 'Direct WhatsApp support', 'WhatsApp ile destek'], ['', 'اسأل قبل أن تشتري', 'Ask before you buy', 'Satın almadan önce sorun']],
+            [Smartphone, ['', 'أجهزة جديدة ومستعملة', 'New and used devices', 'Yeni ve ikinci el cihazlar'], ['', 'حالة الجهاز واضحة في كل منتج', 'Condition shown on every item', 'Her üründe cihaz durumu']],
+            [Gamepad2, ['', 'بلايستيشن وألعاب', 'PlayStation and gaming', 'PlayStation ve oyun'], ['', 'أجهزة وأذرع وإكسسوارات', 'Consoles, controllers, accessories', 'Konsol, kol ve aksesuar']],
+          ].map(([Icon, title, text]) => (
+            <li key={title[2]}><Icon size={22} aria-hidden="true" /><div><strong>{title[column]}</strong><span>{text[column]}</span></div></li>
+          ))}
+        </ul>
         {daily.length > 0 && <DailyDeals products={daily} language={language} />}
         <header className="aram-brand-stage">
           <p>{copy[0]}</p>
-          <h1>{['', 'اكتشف الماركات', 'Explore the brands', 'Markaları keşfet'][column]}</h1>
+          <h2 className="aram-stage-title">{['', 'اكتشف الماركات', 'Explore the brands', 'Markaları keşfet'][column]}</h2>
           <div className="aram-brand-mosaic">
             <Link to="/shop?category=phones" className="aram-brand-feature">
               <img className="aram-collection-photo" src="/aram-18-studio.jpg" width="2172" height="724" alt="" />
@@ -322,7 +341,7 @@ export default function Storefront({ storefront = false }) {
             </section>
           )}
           {[...sections].sort(([a], [b]) => Number(b === 'cases') - Number(a === 'cases')).map(([key, ...names]) => {
-            const items = rows?.filter(item => catalogSection(item) === key).slice(0, 15);
+            const items = rows?.filter(item => catalogSection(item) === key).slice(0, 8);
             if (!items?.length) return null;
             return (
               <section key={key} className="aram-home-shelf">
