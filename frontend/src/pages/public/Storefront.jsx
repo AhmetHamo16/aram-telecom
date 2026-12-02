@@ -309,8 +309,8 @@ export default function Storefront({ storefront = false }) {
             [MessageCircle, ['', 'دعم مباشر عبر واتساب', 'Direct WhatsApp support', 'WhatsApp ile destek'], ['', 'اسأل قبل أن تشتري', 'Ask before you buy', 'Satın almadan önce sorun']],
             [Smartphone, ['', 'أجهزة جديدة ومستعملة', 'New and used devices', 'Yeni ve ikinci el cihazlar'], ['', 'حالة الجهاز واضحة في كل منتج', 'Condition shown on every item', 'Her üründe cihaz durumu']],
             [Gamepad2, ['', 'بلايستيشن وألعاب', 'PlayStation and gaming', 'PlayStation ve oyun'], ['', 'أجهزة وأذرع وإكسسوارات', 'Consoles, controllers, accessories', 'Konsol, kol ve aksesuar']],
-          ].map(([Icon, title, text]) => (
-            <li key={title[2]}><Icon size={22} aria-hidden="true" /><div><strong>{title[column]}</strong><span>{text[column]}</span></div></li>
+          ].map(([icon, title, text]) => (
+            <li key={title[2]}>{React.createElement(icon, { size: 22, "aria-hidden": "true" })}<div><strong>{title[column]}</strong><span>{text[column]}</span></div></li>
           ))}
         </ul>
         {daily.length > 0 && <DailyDeals products={daily} language={language} />}
