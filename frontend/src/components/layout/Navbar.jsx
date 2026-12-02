@@ -7,11 +7,12 @@ import useTranslation from '../../hooks/useTranslation';
 import { productService } from '../../services/productService';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import useDarkMode from '../../hooks/useDarkMode';
+import { shopCopy } from '../../i18n/shop';
 import { resolveProductImage } from '../../utils/assets';
 
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuthStore();
-  const { items: cartItems, closeDrawer } = useCartStore();
+  const { items: cartItems, openDrawer } = useCartStore();
   const cartItemCount = cartItems.reduce((total, item) => total + item.quantity, 0);
   const { items: wishlistItems } = useWishlistStore();
   const wishlistCount = wishlistItems.length;
@@ -36,6 +37,9 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const inShop=location.pathname==='/shop';
+  const shopText=shopCopy[language]||shopCopy.en;
+  const cartPopover=React.useRef(null);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
   const [searchQuery, setSearchQuery] = React.useState('');
   const [searchResults, setSearchResults] = React.useState([]);
@@ -43,8 +47,7 @@ const Navbar = () => {
   const handleCartClick = () => {
     setIsMobileMenuOpen(false);
     setIsSearchOpen(false);
-    closeDrawer();
-    navigate('/cart');
+    openDrawer();
   };
   const copy = {
     en: {
@@ -65,7 +68,7 @@ const Navbar = () => {
       language: 'اللغة',
       wishlist: 'المفضلة',
       cart: 'السلة',
-      searchPlaceholder: 'ابحثي عن المنتجات...',
+      searchPlaceholder: 'ابحث عن المنتجات...',
       searchResults: 'المنتجات',
       viewAllResults: 'عرض كل النتائج',
       account: 'الحساب',
@@ -102,7 +105,7 @@ const Navbar = () => {
       language: 'اللغة',
       wishlist: 'المفضلة',
       cart: 'السلة',
-      searchPlaceholder: 'ابحثي عن المنتجات...',
+      searchPlaceholder: 'ابحث عن المنتجات...',
       searchResults: 'المنتجات',
       viewAllResults: 'عرض كل النتائج',
       account: 'الحساب',
@@ -123,11 +126,12 @@ const Navbar = () => {
   }, []);
 
   React.useEffect(() => {
+    let active=true;
     const fetchSearch = async () => {
       if (searchQuery.trim().length > 1) {
         try {
           const res = await productService.getProducts({ search: searchQuery, limit: 5 });
-          setSearchResults(res.data || []);
+          if(active)setSearchResults(res.data || []);
         } catch (err) {
           console.error(err);
         }
@@ -136,7 +140,7 @@ const Navbar = () => {
       }
     };
     const timeout = setTimeout(fetchSearch, 300);
-    return () => clearTimeout(timeout);
+    return () => {active=false; clearTimeout(timeout)};
   }, [searchQuery]);
 
   React.useEffect(() => {
@@ -169,53 +173,65 @@ const Navbar = () => {
     <>
     <nav className={`sticky top-0 w-full z-[120] transition-all duration-300 ${isScrolled ? 'backdrop-blur-xl shadow-[0_16px_40px_rgba(44,29,18,0.08)] dark:border-b dark:border-gold' : 'bg-transparent dark:bg-transparent'} bg-[var(--navbar-bg)] text-[var(--text-primary)]`}>
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-[4.5rem] sm:h-16 rounded-b-[1.5rem] border-b border-[#eadcc8]/70 bg-white/80 px-1 shadow-[0_8px_24px_rgba(44,29,18,0.04)] backdrop-blur-md md:rounded-none md:border-b-0 md:bg-transparent md:px-0 md:shadow-none">
+        <div className="flex justify-between items-center h-[4.5rem] sm:h-16 rounded-b-[1.5rem] border-b border-[#cadcf0]/70 bg-white/80 px-1 shadow-[0_8px_24px_rgba(25,58,99,0.04)] backdrop-blur-md md:rounded-none md:border-b-0 md:bg-transparent md:px-0 md:shadow-none">
           
           {/* Logo (allowed to shrink so icons on right are protected) */}
           <div className="shrink flex items-center min-w-[82px]">
-            <Link to="/" className="inline-flex items-center rounded-xl border border-[#e6d5bd]/70 bg-[#f7efe3]/80 p-0.5 shadow-[0_3px_10px_rgba(44,29,18,0.08)] transition-transform duration-300 hover:scale-105 dark:border-[#d9ad6a]/60 dark:bg-[#f7ead8]/85">
-              <img loading="lazy" src="/logo.png" className="h-[3.65rem] w-auto max-w-[142px] object-contain opacity-0 animate-fade-in contrast-150 saturate-150 brightness-90 drop-shadow-[0_1px_3px_rgba(44,29,18,0.28)] transition-all duration-500 ease-out sm:h-[3.85rem]" alt="Melora Logo" />
+            <Link to="/" className="aram-nav-logo" dir="ltr">
+              <strong>ARAM</strong><small>TELECOM</small>
             </Link>
           </div>
           
           {/* Main Navigation - Desktop */}
-          <div className="hidden md:flex items-center gap-8 shrink-0">
-            <Link to="/" className="text-brand hover:text-gold transition-colors duration-300 font-medium tracking-wide">
-              {t.home || 'Home'}
-            </Link>
-            <Link to="/about" className="text-brand hover:text-gold transition-colors duration-300 font-medium tracking-wide">
-              {copy.about}
-            </Link>
-            <Link to="/shop" className="text-brand hover:text-gold transition-colors duration-300 font-medium tracking-wide">
-              {t.shop}
-            </Link>
-            <Link to="/categories" className="text-brand hover:text-gold transition-colors duration-300 font-medium tracking-wide">
-              {t.categories || 'Categories'}
-            </Link>
+          <div className="hidden md:flex items-center gap-3 xl:gap-6 font-semibold">
+            <Link to="/shop">{t.shop}</Link>
+            {!inShop && showcaseBrands.map(([name, key, ar]) => <Link key={key} className="hidden xl:inline hover:underline" to={'/brand/' + key}>{language === 'ar' ? ar : name}</Link>)}
+            {inShop ? <Link to="/about">{copy.about}</Link> : <Link to="/shop?category=accessories">{{ar:'إكسسوارات',en:'Accessories',tr:'Aksesuarlar'}[language]}</Link>}
           </div>
 
           {/* Icons Grid (Strict shrink-0 to preserve hitboxes) */}
           <div className="flex items-center gap-1.5 sm:gap-4 md:gap-6 shrink-0 relative z-10 w-auto justify-end">
             
             {/* Language Switcher */}
-            <div className="hidden md:flex items-center shrink-0 gap-1 md:gap-2 border-r border-gray-200 dark:border-gray-700 rtl:border-l rtl:border-r-0 pr-1 md:pr-4 rtl:pl-1 md:rtl:pl-4 rtl:pr-0 mr-1 md:mr-0 rtl:ml-1 md:rtl:ml-0 rtl:mr-0">
-              <button type="button" onClick={() => setLanguage('en')} className={`shrink-0 text-[10px] sm:text-xs md:text-sm font-bold md:font-medium transition-colors cursor-pointer ${language === 'en' ? 'text-brand dark:text-gold' : 'text-gray-400 hover:text-gold'}`}>EN</button>
-              <button type="button" onClick={() => setLanguage('ar')} className={`shrink-0 text-[10px] sm:text-xs md:text-sm font-bold md:font-medium transition-colors cursor-pointer ${language === 'ar' ? 'text-brand dark:text-gold' : 'text-gray-400 hover:text-gold'}`}>AR</button>
-              <button type="button" onClick={() => setLanguage('tr')} className={`shrink-0 text-[10px] sm:text-xs md:text-sm font-bold md:font-medium transition-colors cursor-pointer ${language === 'tr' ? 'text-brand dark:text-gold' : 'text-gray-400 hover:text-gold'}`}>TR</button>
-            </div>
+            <select className="hidden md:block bg-transparent text-sm font-semibold" aria-label={{ ar: 'اللغة', tr: 'Dil', en: 'Language' }[language]} value={language} onChange={event => setLanguage(event.target.value)}>
+              <option value="ar">AR</option><option value="en">EN</option><option value="tr">TR</option>
+            </select>
 
-            <button type="button" className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-brand shadow-sm transition-colors hover:text-gold md:h-auto md:w-auto md:bg-transparent md:shadow-none block shrink-0 cursor-pointer" onClick={() => setIsSearchOpen(!isSearchOpen)}>
+            {inShop && <form onSubmit={handleSearchSubmit} className="hidden lg:flex"><input type="search" aria-label={shopText.search} placeholder={copy.searchPlaceholder} className="rounded border border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-2" value={searchQuery} onChange={e=>{setSearchQuery(e.target.value);setIsSearchOpen(true)}}/></form>}
+            <button type="button" aria-label={shopText.search} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-brand shadow-sm transition-colors hover:text-gold md:h-auto md:w-auto md:bg-transparent md:shadow-none block shrink-0 cursor-pointer" onClick={() => setIsSearchOpen(!isSearchOpen)}>
                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </button>
             <Link to="/wishlist" className="relative text-brand hover:text-gold transition-colors hidden md:block shrink-0 cursor-pointer">
                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-               {wishlistCount > 0 && <span className="absolute -top-1 -right-2 bg-gold text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full leading-none">{wishlistCount}</span>}
+               {wishlistCount > 0 && <span style={{
+                  position:'absolute',top:-6,right:-8,
+                  background:'linear-gradient(135deg,#e56b00,#f5920a)',
+                  color:'#fff',fontSize:9,fontWeight:900,
+                  minWidth:18,height:18,borderRadius:9,
+                  display:'flex',alignItems:'center',justifyContent:'center',
+                  padding:'0 4px',border:'2px solid #fff',
+                  boxShadow:'0 2px 8px rgba(229,107,0,.4)',
+                }}>{wishlistCount}</span>}
             </Link>
-            <button type="button" onClick={handleCartClick} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-brand shadow-sm transition-colors hover:text-gold focus:outline-none md:h-auto md:w-auto md:bg-transparent md:shadow-none block shrink-0 cursor-pointer" aria-label={copy.cart}>
+            <div className="relative">
+            <button type="button" onClick={()=>{if(inShop && window.matchMedia('(min-width:801px)').matches && cartPopover.current?.showPopover)cartPopover.current.togglePopover();else handleCartClick()}} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-brand shadow-sm transition-colors hover:text-gold focus:outline-none md:h-auto md:w-auto md:bg-transparent md:shadow-none block shrink-0 cursor-pointer" aria-label={copy.cart}>
                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
-               {cartItemCount > 0 && <span className="absolute -top-1 -right-2 bg-gold text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full leading-none">{cartItemCount}</span>}
+               {cartItemCount > 0 && <span style={{
+                  position:'absolute',top:-6,right:-8,
+                  background:'linear-gradient(135deg,#e56b00,#f5920a)',
+                  color:'#fff',fontSize:9,fontWeight:900,
+                  minWidth:18,height:18,borderRadius:9,
+                  display:'flex',alignItems:'center',justifyContent:'center',
+                  padding:'0 4px',
+                  boxShadow:'0 2px 8px rgba(229,107,0,.5)',
+                  border:'2px solid #fff',
+                  animation: cartItemCount > 0 ? 'cartBounce .4s cubic-bezier(.34,1.56,.64,1)' : 'none',
+                }}>{cartItemCount}</span>}
             </button>
             
+            <div popover="auto" ref={cartPopover} className="aram-cart-peek"><strong>{copy.cart} ({cartItemCount})</strong>
+              {cartItems.slice(0,3).map((item,index)=><p key={index}>{item.name?.[language] || item.name?.en} × {item.quantity} · {formatPrice(item.price*item.quantity)}</p>)}
+              <Link to="/cart" onClick={()=>cartPopover.current?.hidePopover()}>{shopText.cart}</Link></div></div>
             {isAuthenticated ? (
               <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
                 {user?.role === 'admin' ? (
@@ -246,7 +262,7 @@ const Navbar = () => {
             <button 
               type="button"
               onClick={() => setTheme(colorTheme)}
-              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#ead9c5] bg-[#fff8ec] text-[#6f4a1f] shadow-sm transition-all duration-300 hover:border-[#c99b4f] hover:bg-[#f7dfb1] hover:text-[#2f2117] dark:border-[#d8ad63]/55 dark:bg-[#2a2117] dark:text-[#f4d7a1] dark:shadow-[0_0_18px_rgba(216,173,99,0.18)] dark:hover:bg-[#d8ad63] dark:hover:text-[#17110b] md:h-9 md:w-9"
+              className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#cadcf0] bg-[#f8fbff] text-[#235397] shadow-sm transition-all duration-300 hover:border-[#3869a0] hover:bg-[#cadcf0] hover:text-[#112748] dark:border-[#87acd5]/55 dark:bg-[#112748] dark:text-[#cadcf0] dark:shadow-[0_0_18px_rgba(216,173,99,0.18)] dark:hover:bg-[#87acd5] dark:hover:text-[#112748] md:h-9 md:w-9"
               aria-label="Toggle Dark Mode"
             >
               {colorTheme === 'light' ? (
@@ -266,7 +282,7 @@ const Navbar = () => {
             <button 
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="md:hidden flex h-11 w-11 items-center justify-center rounded-full bg-[#2f2117] text-[#f8efe2] shadow-[0_12px_24px_rgba(47,33,23,0.22)] transition-all hover:bg-[#8b5e34] active:scale-95 shrink-0 cursor-pointer"
+              className="md:hidden flex h-11 w-11 items-center justify-center rounded-full bg-[#112748] text-[#eef5fc] shadow-[0_12px_24px_rgba(25,58,99,0.22)] transition-all hover:bg-[#235397] active:scale-95 shrink-0 cursor-pointer"
               aria-label={copy.menu}
             >
               {isMobileMenuOpen ? (
@@ -306,15 +322,15 @@ const Navbar = () => {
             <div className="mt-4 max-h-96 overflow-y-auto rounded border border-[var(--border-color)] bg-[var(--bg-card)] shadow-lg">
               <div className="border-b border-[var(--border-color)] px-4 p-2 text-xs font-bold uppercase tracking-widest text-[var(--text-secondary)]">{copy.searchResults}</div>
               {searchResults.map((prod) => {
-                const img = resolveProductImage(prod, 'https://via.placeholder.com/60');
+                const img = resolveProductImage(prod, '/placeholder.svg');
                 return (
-                  <div key={prod._id} onClick={() => { setIsSearchOpen(false); navigate(`/product/${prod.slug || prod._id || prod.id}`); }} className="flex cursor-pointer items-center gap-4 border-b border-[var(--border-color)] p-4 transition-colors last:border-0 hover:bg-[var(--bg-secondary)]">
+                  <Link to={`/product/${prod.slug || prod._id}`} key={prod._id} onClick={() => { setIsSearchOpen(false);  }} className="flex cursor-pointer items-center gap-4 border-b border-[var(--border-color)] p-4 transition-colors last:border-0 hover:bg-[var(--bg-secondary)]">
                     <img loading="lazy" src={img} alt={prod.name?.en} className="w-12 h-12 object-cover rounded shadow-sm" />
                     <div className="flex-1">
                       <h4 className="text-sm font-medium text-brand">{language === 'ar' ? prod.name?.ar : language === 'tr' ? prod.name?.tr : prod.name?.en}</h4>
                       <p className="text-gold font-bold text-xs mt-1">{formatPrice(prod.salePrice || prod.price)}</p>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
               <div className="cursor-pointer bg-[var(--bg-secondary)] p-3 text-center transition-colors hover:opacity-90" onClick={handleSearchSubmit}>
@@ -324,6 +340,11 @@ const Navbar = () => {
           )}
         </div>
       </div>
+      <div className={inShop ? 'hidden' : 'aram-nav-brands xl:hidden'}>
+        {showcaseBrands.map(([name,key,ar]) => <Link key={key} to={'/brand/' + key}>{language === 'ar' ? ar : name}</Link>)}
+        <Link to="/shop?offers=1">{({ ar: 'العروض', en: 'Deals', tr: 'Fırsatlar' })[language] || 'Deals'}</Link>
+        <Link to="/brands">{({ ar: 'كل الماركات', en: 'All brands', tr: 'Tüm markalar' })[language] || 'All brands'}</Link>
+      </div>
     </nav>
 
     {/* Mobile Slide-In Drawer */}
@@ -332,7 +353,7 @@ const Navbar = () => {
         onClick={() => setIsMobileMenuOpen(false)}
     ></div>
 
-    <div className={`fixed top-[4.5rem] bottom-0 right-0 w-[92%] max-w-[360px] rounded-l-[2rem] border-l border-[#eadcc8] bg-[linear-gradient(180deg,#fffaf5_0%,#f7efe4_100%)] dark:bg-[#0a0a0a] dark:border-gold/20 shadow-2xl z-[110] transform transition-transform duration-300 ease-in-out md:hidden ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+    <div className={`fixed top-[4.5rem] bottom-0 right-0 w-[92%] max-w-[360px] rounded-l-[2rem] border-l border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] dark:bg-[#0a0a0a] dark:border-gold/20 shadow-2xl z-[110] transform transition-transform duration-300 ease-in-out md:hidden ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         <div className="flex justify-between items-center px-5 py-4 border-b border-gray-200 dark:border-gray-800">
           <span className="font-serif text-lg text-brand font-bold">{copy.menu}</span>
           <button type="button" onClick={() => setIsMobileMenuOpen(false)} className="text-brand hover:text-gold transition-colors">
@@ -355,12 +376,12 @@ const Navbar = () => {
           <button
             type="button"
             onClick={() => setTheme(colorTheme)}
-            className="flex items-center justify-between rounded-3xl border border-[#ead9c5] bg-[#fff8ec] px-4 py-4 text-[#6f4a1f] shadow-sm transition-all duration-300 hover:border-[#c99b4f] hover:bg-[#f7dfb1] dark:border-[#d8ad63]/45 dark:bg-[#1d1711] dark:text-[#f4d7a1] dark:shadow-[0_14px_28px_rgba(0,0,0,0.18)] dark:hover:bg-[#2a2117]"
+            className="flex items-center justify-between rounded-3xl border border-[#cadcf0] bg-[#f8fbff] px-4 py-4 text-[#235397] shadow-sm transition-all duration-300 hover:border-[#3869a0] hover:bg-[#cadcf0] dark:border-[#87acd5]/45 dark:bg-[#112748] dark:text-[#cadcf0] dark:shadow-[0_14px_28px_rgba(0,0,0,0.18)] dark:hover:bg-[#112748]"
           >
             <span className="text-sm font-semibold uppercase tracking-[0.18em]">
               {language === 'tr' ? 'Koyu Mod' : 'Dark Mode'}
             </span>
-            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#6f4a1f] text-[#fff8ec] shadow-sm dark:bg-[#d8ad63] dark:text-[#17110b] dark:shadow-[0_0_18px_rgba(216,173,99,0.28)]">
+            <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#235397] text-[#f8fbff] shadow-sm dark:bg-[#87acd5] dark:text-[#112748] dark:shadow-[0_0_18px_rgba(216,173,99,0.28)]">
               {colorTheme === 'light' ? (
                 <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -374,31 +395,35 @@ const Navbar = () => {
           </button>
 
           <div className="grid grid-cols-3 gap-3">
-            <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-[#eadcc8] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
+            <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-[#cadcf0] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
               {t.shop}
             </Link>
-            <Link to="/wishlist" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-[#eadcc8] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
+            <Link to="/wishlist" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-[#cadcf0] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
               {copy.wishlist}
             </Link>
-            <button type="button" onClick={handleCartClick} className="rounded-2xl border border-[#eadcc8] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
+            <button type="button" onClick={handleCartClick} className="rounded-2xl border border-[#cadcf0] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
               {copy.cart}
             </button>
           </div>
 
-          <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#eadcc8] hover:bg-white/65 hover:text-gold">{t.home}</Link>
-          <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#eadcc8] hover:bg-white/65 hover:text-gold">{copy.about}</Link>
-          <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#eadcc8] hover:bg-white/65 hover:text-gold">{t.shop}</Link>
-          <Link to="/categories" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#eadcc8] hover:bg-white/65 hover:text-gold">{t.categories || 'Categories'}</Link>
+          <Link to="/" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{t.home}</Link>
+          <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{copy.about}</Link>
+          <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{t.shop}</Link>
+          <Link to="/categories" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{t.categories || 'Categories'}</Link>
+          <Link to="/shop?offers=1" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'العروض والخصومات', en: 'Deals & discounts', tr: 'Fırsatlar ve indirimler' })[language] || 'Deals & discounts'}</Link>
+          <Link to="/brands" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'الماركات', en: 'Brands', tr: 'Markalar' })[language] || ({ ar: 'الماركات', en: 'Brands', tr: 'Markalar' }).en}</Link>
+          <Link to="/shop?category=playstation" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'بلايستيشن وألعاب', en: 'PlayStation & gaming', tr: 'PlayStation ve oyun' })[language] || ({ ar: 'بلايستيشن وألعاب', en: 'PlayStation & gaming', tr: 'PlayStation ve oyun' }).en}</Link>
+          <Link to="/shop?category=used-phones" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'هواتف مستعملة', en: 'Used phones', tr: 'İkinci el telefonlar' })[language] || ({ ar: 'هواتف مستعملة', en: 'Used phones', tr: 'İkinci el telefonlar' }).en}</Link>
           
           <div className="border-t border-gray-100 dark:border-gray-800 my-2"></div>
           
-          <Link to="/wishlist" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium flex items-center justify-between text-lg hover:border-[#eadcc8] hover:bg-white/65 hover:text-gold">{copy.wishlist} {wishlistCount > 0 && <span className="bg-gold text-white text-[12px] px-2 py-0.5 rounded-full">{wishlistCount}</span>}</Link>
-          <button type="button" onClick={handleCartClick} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-left flex items-center justify-between w-full text-lg hover:border-[#eadcc8] hover:bg-white/65 hover:text-gold">{copy.cart} {cartItemCount > 0 && <span className="bg-gold text-white text-[12px] px-2 py-0.5 rounded-full">{cartItemCount}</span>}</button>
+          <Link to="/wishlist" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium flex items-center justify-between text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{copy.wishlist} {wishlistCount > 0 && <span className="bg-gold text-white text-[12px] px-2 py-0.5 rounded-full">{wishlistCount}</span>}</Link>
+          <button type="button" onClick={handleCartClick} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-left flex items-center justify-between w-full text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{copy.cart} {cartItemCount > 0 && <span className="bg-gold text-white text-[12px] px-2 py-0.5 rounded-full">{cartItemCount}</span>}</button>
           
           <div className="border-t border-gray-100 dark:border-gray-800 my-2"></div>
 
           {isAuthenticated ? (
-            <div className="rounded-3xl border border-[#eadcc8] bg-white/70 px-4 py-4 shadow-sm">
+            <div className="rounded-3xl border border-[#cadcf0] bg-white/70 px-4 py-4 shadow-sm">
               <div className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand/60">
                 {copy.account}
               </div>
@@ -406,7 +431,7 @@ const Navbar = () => {
                 <Link
                   to={user?.role === 'admin' ? '/admin' : user?.role === 'cashier' ? '/cashier' : '/'}
                   onClick={() => setIsMobileMenuOpen(false)}
-                  className="rounded-2xl bg-[#2f2117] px-4 py-3 text-center text-sm font-semibold text-[#f8efe2] shadow-[0_12px_24px_rgba(47,33,23,0.18)]"
+                  className="rounded-2xl bg-[#112748] px-4 py-3 text-center text-sm font-semibold text-[#eef5fc] shadow-[0_12px_24px_rgba(25,58,99,0.18)]"
                 >
                   {user?.role === 'admin'
                     ? (language === 'ar' ? 'لوحة الإدارة' : language === 'tr' ? 'Yonetim Paneli' : 'Admin Panel')
@@ -420,7 +445,7 @@ const Navbar = () => {
                     setIsMobileMenuOpen(false);
                     await handleLogout();
                   }}
-                  className="rounded-2xl border border-[#d8c4ac] px-4 py-3 text-sm font-semibold text-brand transition-colors hover:bg-white"
+                  className="rounded-2xl border border-[#87acd5] px-4 py-3 text-sm font-semibold text-brand transition-colors hover:bg-white"
                 >
                   {t.logout}
                 </button>
@@ -430,7 +455,7 @@ const Navbar = () => {
             <Link
               to="/login"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="rounded-3xl bg-[#2f2117] px-4 py-4 text-center text-sm font-semibold uppercase tracking-[0.18em] text-[#f8efe2] shadow-[0_14px_28px_rgba(47,33,23,0.18)]"
+              className="rounded-3xl bg-[#112748] px-4 py-4 text-center text-sm font-semibold uppercase tracking-[0.18em] text-[#eef5fc] shadow-[0_14px_28px_rgba(25,58,99,0.18)]"
             >
               {copy.account}
             </Link>
@@ -442,3 +467,4 @@ const Navbar = () => {
 };
 
 export default Navbar;
+import { showcaseBrands } from '../../utils/catalog';

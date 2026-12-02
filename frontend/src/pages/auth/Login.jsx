@@ -20,15 +20,15 @@ export default function Login() {
   const copy = useMemo(() => {
     const translations = {
       ar: {
-        brand: 'Melora Moda',
+        brand: 'ARAM',
         heroTitle: 'أهلًا بعودتك',
-        heroDescription: 'سجلي الدخول لإدارة الطلبات، والوصول إلى لوحة التحكم، ومتابعة تجربة Melora بسهولة.',
+        heroDescription: 'سجّل الدخول لإدارة الطلبات، والوصول إلى لوحة التحكم، ومتابعة تجربة ARAM بسهولة.',
         heroTags: ['دخول آمن', 'دعم المتجر', 'وصول سريع للحساب'],
         mobileTitle: 'أهلًا بعودتك',
-        mobileDescription: 'سجلي الدخول للوصول إلى حسابك في Melora.',
+        mobileDescription: 'سجّل الدخول للوصول إلى حسابك في ARAM.',
         cardEyebrow: 'دخول الحساب',
         formTitle: 'تسجيل الدخول',
-        formDescription: 'استخدمي بريدك الإلكتروني وكلمة المرور للدخول إلى لوحة الأدمن أو الكاشير أو حساب العميل.',
+        formDescription: 'استخدم بريدك الإلكتروني وكلمة المرور للدخول إلى لوحة الأدمن أو الكاشير أو حساب العميل.',
         emailLabel: 'البريد الإلكتروني',
         passwordLabel: 'كلمة المرور',
         show: 'إظهار',
@@ -47,12 +47,12 @@ export default function Login() {
         },
       },
       tr: {
-        brand: 'Melora Moda',
+        brand: 'ARAM',
         heroTitle: 'Tekrar Hos Geldiniz',
-        heroDescription: 'Siparislerinizi yonetmek, panelinize ulasmak ve Melora deneyimine kolayca devam etmek icin giris yapin.',
-        heroTags: ['Guvenli giris', 'Butik destegi', 'Hizli hesap erisimi'],
+        heroDescription: 'Siparislerinizi yonetmek, panelinize ulasmak ve ARAM deneyimine kolayca devam etmek icin giris yapin.',
+        heroTags: ['Güvenli giriş', 'Mağaza desteği', 'Hızlı hesap erişimi'],
         mobileTitle: 'Tekrar Hos Geldiniz',
-        mobileDescription: 'Melora hesabiniza erismek icin giris yapin.',
+        mobileDescription: 'ARAM hesabiniza erismek icin giris yapin.',
         cardEyebrow: 'Hesap Erisimi',
         formTitle: 'Giris Yap',
         formDescription: 'Yonetici, kasiyer veya musteri alanina devam etmek icin e-posta ve sifrenizi kullanin.',
@@ -74,12 +74,12 @@ export default function Login() {
         },
       },
       en: {
-        brand: 'Melora Moda',
+        brand: 'ARAM',
         heroTitle: 'Welcome Back',
-        heroDescription: 'Sign in to manage your boutique orders, access your dashboard, and continue the Melora experience with ease.',
-        heroTags: ['Secure access', 'Boutique support', 'Fast account access'],
+        heroDescription: 'Sign in to manage orders, open your dashboard and run the ARAM store.',
+        heroTags: ['Secure access', 'Store support', 'Fast account access'],
         mobileTitle: 'Welcome Back',
-        mobileDescription: 'Sign in to access your Melora account.',
+        mobileDescription: 'Sign in to access your ARAM account.',
         cardEyebrow: 'Account Access',
         formTitle: 'Sign In',
         formDescription: 'Use your email and password to continue into the admin, cashier, or customer area.',
@@ -128,19 +128,19 @@ export default function Login() {
   };
 
   return (
-    <div dir={isArabic ? 'rtl' : 'ltr'} className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,#f8efe4_0%,#f9f3eb_38%,#ffffff_100%)] px-4 py-12 sm:px-6 lg:px-8">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(139,94,52,0.09),transparent_26%),radial-gradient(circle_at_80%_18%,rgba(217,192,162,0.16),transparent_24%)]" />
+    <div dir={isArabic ? 'rtl' : 'ltr'} className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,#eef5fc_0%,#eef5fc_38%,#ffffff_100%)] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(35,83,151,0.09),transparent_26%),radial-gradient(circle_at_80%_18%,rgba(217,192,162,0.16),transparent_24%)]" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="hidden rounded-[2rem] border border-[#eadcc8] bg-[linear-gradient(145deg,rgba(255,250,244,0.92),rgba(245,232,218,0.88))] p-10 shadow-[0_24px_70px_rgba(71,45,20,0.10)] lg:block">
-          <img loading="lazy" src="/logo.png" className="h-20 object-contain" alt="Melora Logo" />
-          <p className="mt-8 text-[11px] uppercase tracking-[0.35em] text-[#9d7848]">{copy.brand}</p>
-          <h2 className="mt-4 font-serif text-5xl leading-tight text-[#2f2117]">{copy.heroTitle}</h2>
-          <p className="mt-5 max-w-md text-base leading-8 text-[#7a6653]">
+        <div className="hidden rounded-[2rem] border border-[#cadcf0] bg-[linear-gradient(145deg,rgba(255,250,244,0.92),rgba(245,232,218,0.88))] p-10 shadow-[0_24px_70px_rgba(71,45,20,0.10)] lg:block">
+          <strong className="text-3xl">ARAM</strong>
+          <p className="mt-8 text-[11px] uppercase tracking-[0.35em] text-[#3869a0]">{copy.brand}</p>
+          <h2 className="mt-4 font-serif text-5xl leading-tight text-[#112748]">{copy.heroTitle}</h2>
+          <p className="mt-5 max-w-md text-base leading-8 text-[#235397]">
             {copy.heroDescription}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             {copy.heroTags.map((item) => (
-              <div key={item} className="rounded-full border border-[#e6d7c5] bg-white/85 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d6040]">
+              <div key={item} className="rounded-full border border-[#cadcf0] bg-white/85 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#235397]">
                 {item}
               </div>
             ))}
@@ -149,23 +149,23 @@ export default function Login() {
 
         <div className="mx-auto w-full max-w-md lg:max-w-none">
         <div className="text-center lg:hidden">
-          <img loading="lazy" src="/logo.png" className="mx-auto h-20 mb-5 object-contain" alt="Melora Logo" />
-          <h2 className="text-4xl font-serif text-[#2f2117] mb-2">{copy.mobileTitle}</h2>
-          <p className="text-sm text-[#7a6653]">{copy.mobileDescription}</p>
+          <strong className="text-3xl">ARAM</strong>
+          <h2 className="text-4xl font-serif text-[#112748] mb-2">{copy.mobileTitle}</h2>
+          <p className="text-sm text-[#235397]">{copy.mobileDescription}</p>
         </div>
 
-        <div className="mt-6 border border-[#eadcc8] bg-white/92 py-10 px-5 shadow-[0_24px_70px_rgba(71,45,20,0.10)] backdrop-blur-sm sm:rounded-[2rem] sm:px-10 lg:mt-0">
+        <div className="mt-6 border border-[#cadcf0] bg-white/92 py-10 px-5 shadow-[0_24px_70px_rgba(71,45,20,0.10)] backdrop-blur-sm sm:rounded-[2rem] sm:px-10 lg:mt-0">
           <div className="mb-8 hidden lg:block">
-            <p className="text-[11px] uppercase tracking-[0.32em] text-[#9d7848]">{copy.cardEyebrow}</p>
-            <h3 className="mt-3 font-serif text-4xl text-[#2f2117]">{copy.formTitle}</h3>
-            <p className="mt-3 text-sm leading-7 text-[#7a6653]">{copy.formDescription}</p>
+            <p className="text-[11px] uppercase tracking-[0.32em] text-[#3869a0]">{copy.cardEyebrow}</p>
+            <h3 className="mt-3 font-serif text-4xl text-[#112748]">{copy.formTitle}</h3>
+            <p className="mt-3 text-sm leading-7 text-[#235397]">{copy.formDescription}</p>
           </div>
 
           <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
             
             {/* Email Field */}
             <div>
-              <label htmlFor="email" className="mb-2 block text-sm font-medium text-[#5d4b3b]">
+              <label htmlFor="email" className="mb-2 block text-sm font-medium text-[#235397]">
                 {copy.emailLabel}
               </label>
               <input
@@ -179,7 +179,7 @@ export default function Login() {
                     message: copy.validation.emailInvalid
                   }
                 })}
-                className={`w-full rounded-2xl border bg-[#fffaf5] p-4 text-sm text-[#2f2117] outline-none transition-colors ${errors.email ? 'border-red-400' : 'border-[#d8c8b5] focus:border-[#8b5e34]'}`}
+                className={`w-full rounded-2xl border bg-[#f8fbff] p-4 text-sm text-[#112748] outline-none transition-colors ${errors.email ? 'border-red-400' : 'border-[#cadcf0] focus:border-[#235397]'}`}
               />
               {errors.email && <p className="mt-1 text-sm text-red-500">{errors.email.message}</p>}
             </div>
@@ -187,10 +187,10 @@ export default function Login() {
             {/* Password Field */}
             <div>
               <div className={`mb-2 flex items-center ${isArabic ? 'justify-between flex-row-reverse' : 'justify-between'}`}>
-                <label htmlFor="password" className="block text-sm font-medium text-[#5d4b3b]">
+                <label htmlFor="password" className="block text-sm font-medium text-[#235397]">
                 {copy.passwordLabel}
                 </label>
-                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#8b5e34]">
+                <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#235397]">
                   {showPassword ? copy.hide : copy.show}
                 </span>
               </div>
@@ -203,13 +203,13 @@ export default function Login() {
                     required: copy.validation.passwordRequired,
                     minLength: { value: 6, message: copy.validation.passwordMin }
                   })}
-                  className={`w-full rounded-2xl border bg-[#fffaf5] p-4 text-sm text-[#2f2117] outline-none transition-colors ${isArabic ? 'pl-16' : 'pr-16'} ${errors.password ? 'border-red-400' : 'border-[#d8c8b5] focus:border-[#8b5e34]'}`}
+                  className={`w-full rounded-2xl border bg-[#f8fbff] p-4 text-sm text-[#112748] outline-none transition-colors ${isArabic ? 'pl-16' : 'pr-16'} ${errors.password ? 'border-red-400' : 'border-[#cadcf0] focus:border-[#235397]'}`}
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? copy.hide : copy.show}
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className={`absolute inset-y-0 flex items-center px-5 text-[#a28769] transition hover:text-[#2f2117] ${isArabic ? 'left-0' : 'right-0'}`}
+                  className={`absolute inset-y-0 flex items-center px-5 text-[#3869a0] transition hover:text-[#112748] ${isArabic ? 'left-0' : 'right-0'}`}
                 >
                   {showPassword ? (
                     <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -230,7 +230,7 @@ export default function Login() {
 
             <div className="flex items-center justify-end">
               <div className="text-sm">
-                <Link to="/forgot-password" className="font-medium text-[#2f2117] underline underline-offset-4 transition-colors hover:text-[#8b5e34]">
+                <Link to="/forgot-password" className="font-medium text-[#112748] underline underline-offset-4 transition-colors hover:text-[#235397]">
                   {copy.forgotPassword}
                 </Link>
               </div>
@@ -247,14 +247,14 @@ export default function Login() {
               <button
                 type="submit"
                 disabled={isLoading}
-                className="flex w-full justify-center rounded-full border border-transparent bg-[#2f2117] py-4 text-sm font-medium uppercase tracking-[0.22em] text-white transition-colors duration-300 hover:bg-[#8b5e34] disabled:opacity-50"
+                className="flex w-full justify-center rounded-full border border-transparent bg-[#112748] py-4 text-sm font-medium uppercase tracking-[0.22em] text-white transition-colors duration-300 hover:bg-[#235397] disabled:opacity-50"
               >
                 {isLoading ? copy.submitting : copy.submit}
               </button>
             </div>
           </form>
 
-          <div className="mt-8 rounded-2xl border border-[#eadcc8] bg-[#fff7ef] px-4 py-3 text-center text-sm text-[#7a6653]">
+          <div className="mt-8 rounded-2xl border border-[#cadcf0] bg-[#f8fbff] px-4 py-3 text-center text-sm text-[#235397]">
             {language === 'ar'
               ? 'تسجيل الدخول هنا مخصص فقط للأدمن والكاشير.'
               : language === 'tr'

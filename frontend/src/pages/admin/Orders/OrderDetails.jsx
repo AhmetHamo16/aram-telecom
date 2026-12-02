@@ -6,6 +6,8 @@ import Loader from '../../../components/shared/Loader';
 import useTranslation from '../../../hooks/useTranslation';
 import useCurrencyStore from '../../../store/useCurrencyStore';
 import toast from 'react-hot-toast';
+import { escapeHtml } from '../../../utils/escapeHtml';
+import { orderNumber } from '../../../utils/orderLabels';
 import { resolveAssetUrl as resolveSharedAssetUrl } from '../../../utils/assets';
 
 const OrderDetails = () => {
@@ -171,10 +173,6 @@ const OrderDetails = () => {
 
   const handleStatusChange = async (newStatus) => {
     let trackingNumber = order.trackingNumber || null;
-    if (newStatus === 'shipped' && order.payment?.method === 'iban' && order.payment?.status !== 'paid') {
-      toast.error(language === 'ar' ? 'لا يمكن شحن طلب التحويل البنكي قبل تأكيد الدفع.' : language === 'tr' ? 'Banka havalesi siparisi odeme onayi olmadan kargolanamaz.' : 'This bank-transfer order must be marked paid before shipping.');
-      return;
-    }
     if (newStatus === 'shipped' && !trackingNumber) {
       trackingNumber = window.prompt(
         language === 'ar'
@@ -264,12 +262,13 @@ const OrderDetails = () => {
   };
 
   const printShippingLabel = () => {
-    const customerName = order.user?.name || order.shippingAddress?.fullName || uiText.guestCustomer;
-    const email = order.user?.email || order.shippingAddress?.email || uiText.noEmail;
-    const phone = order.shippingAddress?.phone || 'No phone provided';
-    const street = order.shippingAddress?.street || '';
-    const cityLine = `${order.shippingAddress?.city || ''}${order.shippingAddress?.state ? `, ${order.shippingAddress.state}` : ''} ${order.shippingAddress?.zipCode || ''}`.trim();
-    const country = order.shippingAddress?.country || '';
+    const customerName = escapeHtml(order.user?.name || order.shippingAddress?.fullName || uiText.guestCustomer);
+    const email = escapeHtml(order.user?.email || order.shippingAddress?.email || uiText.noEmail);
+    const phone = escapeHtml(order.shippingAddress?.phone || '');
+    const street = escapeHtml(order.shippingAddress?.street || '');
+    const cityLine = escapeHtml(`${order.shippingAddress?.city || ''}${order.shippingAddress?.state ? `, ${order.shippingAddress.state}` : ''} ${order.shippingAddress?.zipCode || ''}`.trim());
+    const country = escapeHtml(order.shippingAddress?.country || '');
+    const number = escapeHtml(orderNumber(order));
 
     const printWindow = window.open('', '_blank', 'width=720,height=900');
     if (!printWindow) {
@@ -280,20 +279,20 @@ const OrderDetails = () => {
     printWindow.document.write(`<!DOCTYPE html>
       <html>
         <head>
-          <title>Shipping Label - ${order._id}</title>
+          <meta charset="utf-8" /><title>ARAM - ${number}</title>
           <style>
-            body { font-family: Georgia, 'Times New Roman', serif; padding: 28px; color: #24150f; background: #f7f0e7; }
-            .card { border: 1px solid #c8ab86; padding: 28px; max-width: 540px; background: linear-gradient(180deg, #fffdf8 0%, #f8f1e7 100%); box-shadow: 0 18px 40px rgba(74, 44, 23, 0.12); }
+            body { font-family: Georgia, 'Times New Roman', serif; padding: 28px; color: #24150f; background: #f1f5fa; }
+            .card { border: 1px solid #8fb0d8; padding: 28px; max-width: 540px; background: linear-gradient(180deg, #fffdf8 0%, #f1f5fa 100%); box-shadow: 0 18px 40px rgba(15,42,77, 0.12); }
             .muted { color: #8b6b46; font-size: 11px; text-transform: uppercase; letter-spacing: 0.28em; margin: 0 0 10px; }
             .value { font-size: 18px; line-height: 1.8; }
-            .title { font-size: 30px; margin: 0 0 20px; color: #2c1810; }
+            .title { font-size: 30px; margin: 0 0 20px; color: #0F1F38; }
             .order { margin-top: 20px; font-size: 13px; color: #6e5437; letter-spacing: 0.08em; text-transform: uppercase; }
-            .rule { height: 1px; background: linear-gradient(90deg, #c8ab86 0%, transparent 100%); margin: 16px 0; }
+            .rule { height: 1px; background: linear-gradient(90deg, #8fb0d8 0%, transparent 100%); margin: 16px 0; }
           </style>
         </head>
         <body>
           <div class="card">
-            <p class="muted">Shipping Label</p>
+            <p class="muted">ARAM Telecom</p>
             <h1 class="title">${customerName}</h1>
             <div class="rule"></div>
             <div class="value">
@@ -303,7 +302,7 @@ const OrderDetails = () => {
               <div>${cityLine}</div>
               <div>${country}</div>
             </div>
-            <div class="order">Order: ${order._id}</div>
+            <div class="order">ARAM · ${number}</div>
           </div>
           <script>window.onload = () => window.print();</script>
         </body>
@@ -356,24 +355,8 @@ const OrderDetails = () => {
             </button>
           )}
 
-          {order.payment?.method === 'iban' && order.status === 'pending_payment' && (
-            <>
-              <button 
-                onClick={() => handleStatusChange('confirmed')}
-                className="px-4 py-2 bg-green-600 text-white hover:bg-green-700 text-sm font-bold rounded shadow-sm transition-colors"
-              >
-                {uiText.confirmPayment}
-              </button>
-              <button 
-                onClick={() => handleStatusChange('cancelled')}
-                className="px-4 py-2 bg-red-600 text-white hover:bg-red-700 text-sm font-bold rounded shadow-sm transition-colors"
-              >
-                {uiText.rejectPayment}
-              </button>
-            </>
-          )}
 
-          {order.status === 'processing' && (
+          {['confirmed','processing'].includes(order.status) && (
             <button 
               onClick={() => handleStatusChange('shipped')}
               className="px-4 py-2 bg-blue-600 text-white hover:bg-blue-700 text-sm font-bold rounded shadow-sm transition-colors"
@@ -393,14 +376,14 @@ const OrderDetails = () => {
           
           <button 
             onClick={printShippingLabel}
-            className="rounded-full border border-[#c9ab83] bg-gradient-to-r from-[#1f130d] via-[#4a2c17] to-[#7b5532] px-5 py-2.5 text-sm font-bold uppercase tracking-[0.24em] text-[#f7efe4] shadow-[0_12px_30px_rgba(74,44,23,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(74,44,23,0.24)]"
+            className="rounded-full border border-[#8fb0d8] bg-gradient-to-r from-[#0c1a30] via-[#0F2A4D] to-[#1d4f8f] px-5 py-2.5 text-sm font-bold uppercase tracking-[0.24em] text-[#eef3f9] shadow-[0_12px_30px_rgba(15,42,77,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(15,42,77,0.24)]"
           >
             {uiText.printAddress}
           </button>
 
           <button 
             onClick={printInvoice}
-            className="flex items-center gap-2 rounded-full border border-[#d9c8af] bg-white px-5 py-2.5 text-sm font-bold uppercase tracking-[0.24em] text-[#2c1810] shadow-[0_10px_24px_rgba(36,21,15,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#fcf7f0]"
+            className="flex items-center gap-2 rounded-full border border-[#cad8ea] bg-white px-5 py-2.5 text-sm font-bold uppercase tracking-[0.24em] text-[#0F1F38] shadow-[0_10px_24px_rgba(36,21,15,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#fcf7f0]"
           >
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-4 h-4">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6.728 9H17.27a.75.75 0 01.75.75v5.5a.75.75 0 01-.75.75H6.728a.75.75 0 01-.75-.75v-5.5a.75.75 0 01.75-.75z" />
@@ -450,9 +433,10 @@ const OrderDetails = () => {
                       </td>
                       <td className="py-4">
                         <div className="font-medium text-black">{item.name}</div>
-                        <div className="text-xs text-gray-500 mt-1 capitalize">
-                          {item.color && <span>Color: {item.color} </span>}
-                          {item.size && <span> | Size: {item.size}</span>}
+                        <div className="mt-1 flex flex-wrap gap-2 text-sm">
+                          {item.color && <span>{{ ar:'اللون', en:'Color', tr:'Renk' }[language]}: {item.color}</span>}
+                          {item.size && <span>{{ ar:'السعة / المقاس', en:'Capacity / size', tr:'Kapasite / beden' }[language]}: {item.size}</span>}
+                          <strong>× {item.quantity}</strong>
                         </div>
                       </td>
                       <td className="py-4 text-xs font-mono text-gray-400">
@@ -498,7 +482,8 @@ const OrderDetails = () => {
                  className="w-full border border-gray-300 p-2 text-sm font-medium uppercase tracking-wide bg-gray-50 print:appearance-none print:border-none print:bg-white"
               >
                  <option value="pending">{t?.common?.pending || 'Pending'}</option>
-                 <option value="processing">{t?.common?.processing || 'Processing'}</option>
+                 <option value="confirmed">{{ar:'مؤكد',en:'Confirmed',tr:'Onaylandı'}[language]}</option>
+                 <option value="returned">{{ar:'مرتجع',en:'Returned',tr:'İade'}[language]}</option>
                  <option value="shipped">{t?.common?.shipped || 'Shipped'}</option>
                  <option value="delivered">{t?.common?.delivered || 'Delivered'}</option>
                  <option value="cancelled">{t?.common?.cancelled || 'Cancelled'}</option>
@@ -516,10 +501,10 @@ const OrderDetails = () => {
                       {order.payment?.method}
                    </span>
                  </div>
-                 {order.payment?.receiptImage && (
+                 {(order.receiptUrl || order.payment?.receiptImage) && (
                    <div className="mt-2">
                      <p className="text-xs text-gray-400 uppercase mb-1">Transfer Receipt</p>
-                     <img loading="lazy" src={resolveAssetUrl(order.payment.receiptImage)} alt="Receipt" className="w-full max-w-xs border border-gray-200 rounded shadow-sm cursor-pointer" onClick={() => window.open(resolveAssetUrl(order.payment.receiptImage), '_blank')} />
+                     <a href={resolveAssetUrl(order.receiptUrl || order.payment?.receiptImage)} target="_blank" rel="noreferrer">{{ar:'عرض الإيصال المحفوظ',tr:'Arşiv dekontu',en:'View archived receipt'}[language]}</a>
                      <p className="text-[10px] text-gray-400 mt-1">{uiText.enlargeHint}</p>
                    </div>
                  )}
@@ -562,7 +547,7 @@ const OrderDetails = () => {
           <div className="bg-white border border-gray-200 rounded p-6 shadow-sm print:border-black print:shadow-none">
             <div className="mb-4 flex items-center justify-between gap-3 border-b pb-2">
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500">{uiText.shippingDestination}</h2>
-              <button onClick={printShippingLabel} className="print:hidden rounded-full border border-[#c9ab83] bg-gradient-to-r from-[#1f130d] via-[#4a2c17] to-[#7b5532] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f7efe4] shadow-[0_10px_26px_rgba(74,44,23,0.15)] transition-all duration-300 hover:-translate-y-0.5">
+              <button onClick={printShippingLabel} className="print:hidden rounded-full border border-[#8fb0d8] bg-gradient-to-r from-[#0c1a30] via-[#0F2A4D] to-[#1d4f8f] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.25em] text-[#eef3f9] shadow-[0_10px_26px_rgba(15,42,77,0.15)] transition-all duration-300 hover:-translate-y-0.5">
                 {uiText.printAddress}
               </button>
             </div>

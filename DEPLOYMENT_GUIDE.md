@@ -1,57 +1,77 @@
-# Melora Deployment Guide
+# ARAM Telecom – Deployment Guide
 
-## 1. Backend Environment
-Create `backend/.env` from [backend/.env.example](C:\Users\Lenovo\Desktop\Melora\luxbag\backend\.env.example).
+ARAM is an online store for new phones, used phones, PlayStation and mobile accessories,
+with an admin panel and an in-store cashier (POS).
 
-Required values:
-- `NODE_ENV=production`
-- `PORT=5000`
-- `CLIENT_URL=https://your-domain.com`
-- `CLIENT_URLS=https://your-domain.com,https://www.your-domain.com`
-- `MONGODB_URI=...`
-- `JWT_SECRET=...`
-- `JWT_REFRESH_SECRET=...`
+- `backend/` – Express 5 + MongoDB API
+- `frontend/` – React 19 + Vite storefront, admin panel and cashier
 
-Optional but recommended:
-- Email settings for order/admin notifications
-- Cloudinary settings if you later move uploads away from local disk
+## 1. Backend environment
+Copy `backend/.env.example` to `backend/.env` and fill it in.
 
-## 2. Frontend Environment
-Create `frontend/.env` from [frontend/.env.example](C:\Users\Lenovo\Desktop\Melora\luxbag\frontend\.env.example).
+Required:
+- `NODE_ENV=production`, `PORT=5000`
+- `CLIENT_URL` and `SITE_URL` – the public store address, e.g. `https://aram-telecom.com`
+- `CLIENT_URLS` – extra origins (e.g. the `www` variant), comma separated
+- `MONGODB_URI`
+- `JWT_SECRET`, `JWT_REFRESH_SECRET` – long random strings
 
-Recommended:
+Email (order status and password reset):
+- Resend: `RESEND_API_KEY` and `RESEND_FROM` (an address on a domain verified in Resend), or
+- SMTP: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`
+
+Images: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
+
+## 2. Frontend environment
+Copy `frontend/.env.example` to `frontend/.env`:
 - `VITE_API_URL=https://your-domain.com/api`
+- `VITE_SITE_URL=https://your-domain.com` (needed to generate `sitemap.xml`)
+- `VITE_WHATSAPP_NUMBER` (optional fallback; the live number is set in Admin → Content)
 
-## 3. Build and Run
-From the project root:
+## 3. First-time setup
+```powershell
+cd backend
+npm install
+npm run setup:catalog          # creates the store categories (phones, used phones, PlayStation, ...)
+$env:STAFF_PASSWORD = "a-strong-password"
+npm run create:staff -- --role admin --email admin@your-domain.com --name "Admin"
+npm run create:staff -- --role cashier --email cashier@your-domain.com --name "Cashier"
+```
+`setup:catalog` only adds missing categories and `create:staff` never deletes users, so both are safe to re-run.
 
+## 4. Build and run
 ```powershell
 npm install
-npm run build
+npm run build:web
 pm2 start ecosystem.config.cjs
 pm2 save
 ```
 
-## 4. Nginx
-Use [nginx.melora.conf.example](C:\Users\Lenovo\Desktop\Melora\luxbag\nginx.melora.conf.example) as the base config.
+## 5. Nginx
+Use `nginx.aram.conf.example` as the base config:
+- serve `frontend/dist`
+- proxy `/api` and `/uploads` to the backend on `127.0.0.1:5000`
 
-Important:
-- frontend files should point to `frontend/dist`
-- `/api` and `/uploads` should proxy to the backend on `127.0.0.1:5000`
+## 6. Store catalog
+| Section | Slug |
+|---|---|
+| Phones | `phones` |
+| Used phones | `used-phones` |
+| PlayStation & gaming | `playstation` |
+| Tablets | `tablets` |
+| Smartwatches | `smartwatches` |
+| Audio | `audio` |
+| Chargers & cables | `chargers` |
+| Power banks | `power-banks` |
+| Cases & protection | `cases` |
+| Accessories | `accessories` |
 
-## 5. MongoDB Atlas on Free Tier
-Until you upgrade:
-- keep the cluster on Free
-- keep the database user as-is
-- keep `IP Access List` working
-- expect lower performance than `M10`, but the app can still launch correctly
+A phone with condition *used* or *refurbished* is shown under **Used phones** even if it is in the Phones category.
+For used phones, fill in battery health and warranty in the product form.
 
-## 6. Final Launch Checklist
-- Open `/healthz`
-- Open `/readyz`
-- Test login
-- Test add to cart
-- Test checkout with IBAN upload
-- Test admin order review
-- Test product images from `/uploads`
-- Test one coupon of each type
+## 7. Development
+```powershell
+npm run dev                      # backend + frontend
+cd backend; npm run test:orders  # order service tests (in-memory MongoDB)
+```
+Set `ARAM_DEV_DB=1` to use a local database at `mongodb://127.0.0.1:27019/aram_dev`; `npm run seed:dev` fills it with sample products.

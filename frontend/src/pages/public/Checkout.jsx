@@ -12,18 +12,16 @@ import useAuthStore from '../../store/authStore';
 import toast from 'react-hot-toast';
 import { resolveProductImage } from '../../utils/assets';
 import { couponService } from '../../services/couponService';
+import { apiErrorMessage } from '../../utils/apiErrors';
 
 const Checkout = () => {
   const [step, setStep] = useState(1);
   const [shippingData, setShippingData] = useState(null);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('cod');
   const [couponCode, setCouponCode] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(-1);
-  const [receiptFile, setReceiptFile] = useState(null);
-  const [receiptPreview, setReceiptPreview] = useState(null);
   const [isUploading, setIsUploading] = useState(false);
 
   const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm();
@@ -44,141 +42,76 @@ const Checkout = () => {
       savedAddresses: 'Saved Addresses',
       paymentMethod: 'Payment Method',
       editShipping: 'Edit Shipping',
-      bankTransfer: 'Direct Bank Transfer',
       cashOnDelivery: 'Cash on Delivery',
-      choosePaymentMethod: 'Choose how you would like to pay',
-      transferDescription: 'Transfer the full amount, then upload the receipt to confirm your order.',
       codDescription: 'Place your order now and pay in cash when it arrives at your door.',
-      codBadge: 'No receipt upload required',
       placeCodOrder: 'Place Cash on Delivery Order',
-      accountHolder: 'Account Holder',
-      amountToTransfer: 'Amount To Transfer',
-      uploadPrompt: 'Upload a clear screenshot of your bank transfer receipt (JPEG, PNG)',
-      uploading: 'Uploading...',
-      browseFiles: 'Browse Files',
       processing: 'Processing...',
-      submitTransfer: 'I Transferred - Submit Order',
       apply: 'Apply',
       shippingDiscount: 'Shipping Discount',
       discount: 'Discount',
-      copy: 'Copy',
-      copied: 'copied',
-      copyFailed: 'Failed to copy',
       cartEmpty: 'Your cart is empty',
       returnToShop: 'Return to Shop',
-      accountHolderLabel: 'Account holder',
     },
     ar: {
       savedAddresses: 'العناوين المحفوظة',
       paymentMethod: 'طريقة الدفع',
       editShipping: 'تعديل الشحن',
-      bankTransfer: 'تحويل بنكي مباشر',
-      accountHolder: 'اسم صاحب الحساب',
-      amountToTransfer: 'المبلغ المطلوب تحويله',
-      uploadPrompt: 'ارفعي صورة واضحة لإيصال التحويل البنكي بصيغة JPEG أو PNG',
-      uploading: 'جارٍ الرفع...',
-      browseFiles: 'اختيار الملف',
       processing: 'جارٍ المعالجة...',
-      submitTransfer: 'حوّلت المبلغ - تأكيد الطلب',
       apply: 'تطبيق',
       shippingDiscount: 'خصم الشحن',
       discount: 'الخصم',
-      copy: 'نسخ',
-      copied: 'تم النسخ',
-      copyFailed: 'فشل النسخ',
       cartEmpty: 'سلتك فارغة',
       returnToShop: 'العودة إلى المتجر',
-      accountHolderLabel: 'اسم الحساب',
     },
     tr: {
       savedAddresses: 'Kayitli Adresler',
       paymentMethod: 'Odeme Yontemi',
       editShipping: 'Teslimati Duzenle',
-      bankTransfer: 'Havale / EFT',
       cashOnDelivery: 'Kapida Odeme',
-      choosePaymentMethod: 'Odeme yontemini secin',
-      transferDescription: 'Tam tutari gonderin, sonra siparisi onaylamak icin dekontu yukleyin.',
       codDescription: 'Siparisini simdi tamamla, kapiya geldiginde nakit olarak ode.',
-      codBadge: 'Dekont gerekmez',
       placeCodOrder: 'Kapida Odeme Siparisini Tamamla',
-      accountHolder: 'Hesap Sahibi',
-      amountToTransfer: 'Transfer Edilecek Tutar',
-      uploadPrompt: 'Banka transfer dekontunun net bir ekran goruntusunu yukleyin (JPEG, PNG)',
-      uploading: 'Yukleniyor...',
-      browseFiles: 'Dosya Sec',
       processing: 'Isleniyor...',
-      submitTransfer: 'Transferi Yaptim - Siparisi Gonder',
       apply: 'Uygula',
       shippingDiscount: 'Kargo Indirimi',
       discount: 'Indirim',
-      copy: 'Kopyala',
-      copied: 'kopyalandi',
-      copyFailed: 'Kopyalanamadi',
       cartEmpty: 'Sepetiniz bos',
       returnToShop: 'Magazaya Don',
-      accountHolderLabel: 'Hesap sahibi',
     },
   }[language];
   if (language === 'ar') {
     Object.assign(ui, {
-      cashOnDelivery: 'الدفع عند الباب',
-      choosePaymentMethod: 'اختاري طريقة الدفع المناسبة',
-      transferDescription: 'حوّلي المبلغ كاملًا ثم ارفعي إيصال التحويل لتأكيد الطلب.',
-      codDescription: 'أكملي طلبك الآن وادفعي نقدًا عند وصول الطلب إلى بابك.',
-      codBadge: 'لا يلزم رفع إيصال',
+      cashOnDelivery: 'الدفع عند الاستلام',
+      codDescription: 'أكمل طلبك الآن وادفعي نقدًا عند وصول الطلب إلى بابك.',
       placeCodOrder: 'تأكيد طلب الدفع عند الباب',
       savedAddresses: 'العناوين المحفوظة',
       paymentMethod: 'طريقة الدفع',
       editShipping: 'تعديل الشحن',
-      bankTransfer: 'تحويل بنكي مباشر',
-      accountHolder: 'اسم صاحب الحساب',
-      amountToTransfer: 'المبلغ المطلوب تحويله',
-      uploadPrompt: 'ارفعي صورة واضحة لإيصال التحويل البنكي بصيغة JPEG أو PNG',
-      uploading: 'جارٍ الرفع...',
-      browseFiles: 'اختيار الملف',
       processing: 'جارٍ المعالجة...',
-      submitTransfer: 'حوّلت المبلغ - تأكيد الطلب',
       apply: 'تطبيق',
       shippingDiscount: 'خصم الشحن',
       discount: 'الخصم',
-      copy: 'نسخ',
-      copied: 'تم النسخ',
-      copyFailed: 'فشل النسخ',
       cartEmpty: 'سلتك فارغة',
       returnToShop: 'العودة إلى المتجر',
-      accountHolderLabel: 'اسم الحساب',
       confirmation: 'التأكيد',
       securePayment: 'دفع آمن ومشفر',
-      transferHelp: 'يرجى تحويل المبلغ بالكامل إلى الآيبان أدناه ثم رفع إيصال التحويل لإكمال الطلب.',
-      changeReceipt: 'تغيير الإيصال',
       required: 'مطلوب',
     });
   } else if (language === 'tr') {
     Object.assign(ui, {
       cashOnDelivery: 'Kapida Odeme',
-      choosePaymentMethod: 'Odeme yontemini secin',
-      transferDescription: 'Tam tutari gonderin, sonra siparisi onaylamak icin dekontu yukleyin.',
       codDescription: 'Siparisini simdi tamamla, kapiya geldiginde nakit olarak ode.',
-      codBadge: 'Dekont gerekmez',
       placeCodOrder: 'Kapida Odeme Siparisini Tamamla',
       confirmation: 'Onay',
       securePayment: '256-Bit SSL Guvenli Odeme',
-      transferHelp: 'Lutfen tutarin tamamini asagidaki IBAN numarasina gonderin ve siparisi tamamlamak icin dekontu yukleyin.',
-      changeReceipt: 'Dekontu Degistir',
       required: 'Gerekli',
     });
   } else {
     Object.assign(ui, {
       cashOnDelivery: 'Cash on Delivery',
-      choosePaymentMethod: 'Choose how you would like to pay',
-      transferDescription: 'Transfer the full amount, then upload the receipt to confirm your order.',
       codDescription: 'Place your order now and pay in cash when it arrives at your door.',
-      codBadge: 'No receipt upload required',
       placeCodOrder: 'Place Cash on Delivery Order',
       confirmation: 'Confirmation',
       securePayment: '256-Bit SSL Secure Payment',
-      transferHelp: 'Please transfer the exact amount to the IBAN below, then upload your receipt.',
-      changeReceipt: 'Change Receipt',
       required: 'Required',
     });
   }
@@ -186,7 +119,6 @@ const Checkout = () => {
     en: {
       couponApplied: 'Coupon applied successfully!',
       couponInvalid: 'Invalid coupon code.',
-      uploadReceiptRequired: 'Please upload your transfer receipt before submitting.',
       codOrderCreated: 'Cash on delivery order created successfully!',
       createOrderFailed: 'Failed to create order, please try again.',
       paymentMethodUnavailable: 'This payment method is currently unavailable.',
@@ -194,13 +126,11 @@ const Checkout = () => {
     ar: {
       couponApplied: 'تم تطبيق الكوبون بنجاح',
       couponInvalid: 'رمز الكوبون غير صحيح',
-      uploadReceiptRequired: 'ارفعي إيصال التحويل قبل إرسال الطلب',
-      createOrderFailed: 'تعذر إنشاء الطلب، حاولي مرة أخرى',
+      createOrderFailed: 'تعذر إنشاء الطلب، حاول مرة أخرى',
     },
     tr: {
       couponApplied: 'Kupon basariyla uygulandi!',
       couponInvalid: 'Gecersiz kupon kodu.',
-      uploadReceiptRequired: 'Siparisi gondermeden once transfer dekontunu yukleyin.',
       codOrderCreated: 'Kapida odeme siparisi basariyla olusturuldu!',
       createOrderFailed: 'Siparis olusturulamadi, lutfen tekrar deneyin.',
       paymentMethodUnavailable: 'Bu odeme yontemi su anda kullanilamiyor.',
@@ -208,7 +138,6 @@ const Checkout = () => {
   }[language] || {
     couponApplied: 'Coupon applied successfully!',
     couponInvalid: 'Invalid coupon code.',
-    uploadReceiptRequired: 'Please upload your transfer receipt before submitting.',
     codOrderCreated: 'Cash on delivery order created successfully!',
     createOrderFailed: 'Failed to create order, please try again.',
     paymentMethodUnavailable: 'This payment method is currently unavailable.',
@@ -217,9 +146,8 @@ const Checkout = () => {
     Object.assign(feedbackCopy, {
       couponApplied: 'تم تطبيق الكوبون بنجاح',
       couponInvalid: 'رمز الكوبون غير صحيح',
-      uploadReceiptRequired: 'ارفعي إيصال التحويل قبل إرسال الطلب',
       codOrderCreated: 'تم إنشاء طلب الدفع عند الباب بنجاح',
-      createOrderFailed: 'تعذر إنشاء الطلب، حاولي مرة أخرى',
+      createOrderFailed: 'تعذر إنشاء الطلب، حاول مرة أخرى',
       paymentMethodUnavailable: 'طريقة الدفع غير متاحة حاليًا.',
     });
   }
@@ -282,7 +210,7 @@ const Checkout = () => {
   const handleApplyCoupon = (e) => {
     e.preventDefault();
     couponService.validateCoupon({
-      code: couponCode,
+      code: couponCode.trim(),
       purchaseAmount: subtotal,
       shippingCost
     }).then((response) => {
@@ -292,11 +220,11 @@ const Checkout = () => {
     }).catch((error) => {
       setDiscountAmount(0);
       setAppliedCoupon(null);
-      toast.error(error?.response?.data?.message || feedbackCopy.couponInvalid);
+      toast.error(apiErrorMessage(error, language, feedbackCopy.couponInvalid));
     });
   };
 
-  const createOrderWithPaymentMethod = async (paymentMethod) => {
+  const handleCODSubmit = async () => {
     try {
       setIsUploading(true);
       
@@ -307,11 +235,8 @@ const Checkout = () => {
       }
 
       const cleanItems = rawItems.map(item => ({
-        product: item._id || item.product?._id || item.product,
-        name: item.name?.en || item.name?.ar || item.name?.tr || item.name || item.product?.name?.en || item.product?.name || 'Melora Product',
-        quantity: item.quantity,
-        price: item.price || item.product?.price,
-        image: resolveProductImage(item, '')
+        product:item._id || item.product?._id || item.product,
+        variant:item._variantId || undefined, quantity:item.quantity
       }));
 
       const orderData = {
@@ -325,42 +250,24 @@ const Checkout = () => {
           zipCode: shippingData.zipCode || '00000',
           country: shippingData.country || 'TR',
         },
-        payment: {
-          method: paymentMethod,
-          receiptImage: '' // Handled by backend multer
-        },
-        coupon: {
-          code: appliedCoupon?.code || couponCode || null,
-          discount: discountAmount
-        },
+        couponCode: appliedCoupon?.code || undefined,
         preferredLanguage: language,
-        subtotal,
-        shippingCost,
-        discountAmount,
-        total,
       };
-
-      const formData = new FormData();
-      formData.append('orderData', JSON.stringify(orderData));
-
-      const response = await orderService.createOrder(formData);
+      const response = await orderService.createOrder(orderData);
 
       if (response.success) {
-        if (paymentMethod === 'cod') {
-          toast.success(feedbackCopy.codOrderCreated);
-        }
+        toast.success(feedbackCopy.codOrderCreated);
         clearCart();
         navigate(`/order-confirmation/${response.order._id}`);
       }
     } catch (error) {
       console.error("=== CHECKOUT SUBMIT ERROR ===", error.response?.data || error.message);
-      toast.error(error.response?.data?.message || feedbackCopy.createOrderFailed);
+      toast.error(apiErrorMessage(error, language, feedbackCopy.createOrderFailed));
     } finally {
       setIsUploading(false);
     }
   };
 
-  const handleCODSubmit = async () => createOrderWithPaymentMethod('cod');
 
   if (cartItems.length === 0 && step === 1) {
     return (
@@ -376,18 +283,18 @@ const Checkout = () => {
       
       {/* Checkout Progress */}
       <div className="mb-10 flex flex-wrap items-center justify-center gap-3 sm:mb-12 sm:gap-0">
-        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 1 ? 'bg-[#2f2117] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 1 ? 'bg-white text-[#2f2117]' : 'bg-gray-200 text-gray-500'}`}>1</span>
+        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 1 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
+          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 1 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>1</span>
           {t.shippingInfo}
         </div>
         <div className={`hidden h-px w-12 mx-4 sm:block ${step >= 2 ? 'bg-black' : 'bg-gray-200'}`}></div>
-        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 2 ? 'bg-[#2f2117] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 2 ? 'bg-white text-[#2f2117]' : 'bg-gray-200 text-gray-500'}`}>2</span>
+        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 2 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
+          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 2 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>2</span>
           {t.paymentInfo}
         </div>
         <div className={`hidden h-px w-12 mx-4 sm:block ${step >= 3 ? 'bg-black' : 'bg-gray-200'}`}></div>
-        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 3 ? 'bg-[#2f2117] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 3 ? 'bg-white text-[#2f2117]' : 'bg-gray-200 text-gray-500'}`}>3</span>
+        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 3 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
+          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 3 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>3</span>
           {ui.confirmation}
         </div>
       </div>
@@ -508,149 +415,13 @@ const Checkout = () => {
                 <p className="text-sm text-gray-600">{shippingData?.address}, {shippingData?.city} {shippingData?.zipCode}</p>
               </div>
 
-              <div className="mb-8">
-                <p className="mb-4 text-sm font-medium text-gray-600">{ui.choosePaymentMethod}</p>
-                <div className="grid gap-4 md:grid-cols-2">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPaymentMethod('cod')}
-                    className="hidden"
-                  >
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.28em] text-[#8f6b43]">IBAN</p>
-                        <h3 className="mt-2 font-serif text-xl text-[#2b1911]">{ui.bankTransfer}</h3>
-                      </div>
-                      <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${selectedPaymentMethod === 'iban' ? 'border-[#8B6914] bg-[#8B6914]' : 'border-gray-300 bg-white'}`}>
-                        {selectedPaymentMethod === 'iban' && <span className="h-2 w-2 rounded-full bg-white" />}
-                      </span>
-                    </div>
-                    <p className="mt-3 text-sm leading-6 text-gray-600">{ui.transferDescription}</p>
-                  </button>
-
-                  {(adminSettings?.paymentMethods?.cod ?? true) && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedPaymentMethod('cod')}
-                      className={`rounded-[24px] border p-5 text-left transition-all ${selectedPaymentMethod === 'cod' ? 'border-[#8B6914] bg-[#fff7ed] shadow-[0_18px_45px_rgba(139,105,20,0.08)]' : 'border-gray-200 bg-white hover:border-[#c9ab7b]'}`}
-                    >
-                      <div className="flex items-center justify-between gap-4">
-                        <div>
-                          <span className="inline-flex rounded-full bg-[#2f2117] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-[#fff3e0]">
-                            {ui.codBadge}
-                          </span>
-                          <h3 className="mt-3 font-serif text-xl text-[#2b1911]">{ui.cashOnDelivery}</h3>
-                        </div>
-                        <span className={`flex h-5 w-5 items-center justify-center rounded-full border ${selectedPaymentMethod === 'cod' ? 'border-[#8B6914] bg-[#8B6914]' : 'border-gray-300 bg-white'}`}>
-                          {selectedPaymentMethod === 'cod' && <span className="h-2 w-2 rounded-full bg-white" />}
-                        </span>
-                      </div>
-                      <p className="mt-3 text-sm leading-6 text-gray-600">{ui.codDescription}</p>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {selectedPaymentMethod === 'iban' && (
-               <div className="mb-6 overflow-hidden rounded-[28px] border border-[#e9dcc9] bg-gradient-to-br from-[#fffaf4] via-[#fbf4eb] to-[#f4eadf] text-center shadow-[0_24px_80px_rgba(74,44,23,0.08)]">
-                  <div className="border-b border-[#eadcc6] bg-[radial-gradient(circle_at_top,#fff6ea,transparent_65%)] px-6 py-6">
-                    <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.45em] text-[#8f6b43]">Melora Bank Transfer</p>
-                    <h3 className="font-serif text-[30px] text-[#2d1a12]">{ui.bankTransfer}</h3>
-                  </div>
-                  <div className="px-6 py-6">
-                  {language === 'ar' && <p className="text-sm mb-4">يرجى تحويل المبلغ بالضبط إلى الآيبان أدناه ثم رفع إيصال التحويل</p>}
-                  {language === 'tr' && <p className="text-sm mb-4">Lütfen tam tutarı aşağıdaki IBAN'a transfer edin ve dekontu yükleyin</p>}
-                  {language === 'en' && <p className="text-sm mb-4">Please transfer the exact amount to the IBAN below, then upload your receipt.</p>}
-                  
-                  <div className="mb-4 rounded-[24px] border border-[#e8d7c2] bg-white/90 p-4 text-left text-black shadow-[0_18px_45px_rgba(74,44,23,0.08)] backdrop-blur-sm sm:p-5">
-                     <div className="mb-4 flex flex-col items-start justify-between gap-4 border-b border-[#f0e5d7] pb-4 sm:flex-row">
-                       <div>
-                         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8b6b46]">{ui.accountHolder}</p>
-                         <p className="font-serif text-lg text-[#2b1911]">{adminSettings?.accountHolder || 'Muhammed Nur Deri'}</p>
-                       </div>
-                       <button
-                         type="button"
-                         onClick={() => copyText(adminSettings?.accountHolder || 'Muhammed Nur Deri', ui.accountHolderLabel)}
-                         className={luxeCopyButtonClass}
-                       >
-                         {ui.copy}
-                       </button>
-                     </div>
-                     <div className="mb-4 flex flex-col items-start justify-between gap-4 border-b border-[#f0e5d7] pb-4 sm:flex-row">
-                       <div>
-                         <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8b6b46]">IBAN</p>
-                         <p className="break-all font-mono text-[15px] leading-7 text-[#2b1911]">{adminSettings?.iban || 'TR60 0006 4000 0012 2110 7488 53'}</p>
-                       </div>
-                       <button
-                         type="button"
-                         onClick={() => copyText(adminSettings?.iban || 'TR60 0006 4000 0012 2110 7488 53', 'IBAN')}
-                         className={luxeCopyButtonClass}
-                       >
-                         {ui.copy}
-                       </button>
-                     </div>
-                     <div className="flex items-end justify-between gap-4">
-                       <div>
-                         <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8b6b46]">{ui.amountToTransfer}</p>
-                         <p className="mt-2 font-serif text-3xl text-[#8B6914]">{formatPrice(total)}</p>
-                       </div>
-                       <div className="hidden h-16 w-16 rounded-full border border-[#ead7bf] bg-[radial-gradient(circle,#fff4e8_0%,#f3e8db_65%,#ebdfd0_100%)] md:block" />
-                     </div>
-                  </div>
-
-                  <div className="mt-6 flex flex-col items-center w-full border-2 border-dashed border-gray-300 p-6 rounded bg-gray-50">
-                    {receiptPreview ? (
-                      <>
-                        <div className="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-3">
-                          <svg className="w-6 h-6 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7"></path></svg>
-                        </div>
-                        <img src={receiptPreview} alt="Receipt Preview" className="w-48 object-contain mb-3 border border-gray-200 shadow-sm rounded-sm" />
-                        <p className="text-sm font-bold text-brand">{receiptFile?.name}</p>
-                        <label className="mt-3 cursor-pointer text-brand underline text-sm font-medium hover:text-gold transition-colors">
-                          {ui.changeReceipt}
-                          <input type="file" accept="image/*" className="hidden" onChange={handleReceiptUpload} />
-                        </label>
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-10 h-10 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
-                        <p className="text-gray-500 text-sm mb-4 text-center">{ui.uploadPrompt}</p>
-                        <label className={`cursor-pointer px-6 py-2 rounded uppercase tracking-widest text-xs font-bold transition-colors w-full sm:w-auto text-center ${isUploading ? 'bg-gray-400 text-white' : 'bg-[#4A2C17] text-white hover:bg-[#8B6914]'}`}>
-                          {isUploading ? ui.uploading : ui.browseFiles}
-                          <input type="file" className="hidden" accept="image/*" onChange={handleReceiptUpload} disabled={isUploading} />
-                        </label>
-                      </>
-                    )}
-                  </div>
-                  </div>
-               </div>
-              )}
-
-              {selectedPaymentMethod === 'cod' && (
-                <div className="mb-6 overflow-hidden rounded-[28px] border border-[#e9dcc9] bg-gradient-to-br from-[#fffaf4] via-[#fbf4eb] to-[#f4eadf] shadow-[0_24px_80px_rgba(74,44,23,0.08)]">
-                  <div className="border-b border-[#eadcc6] bg-[radial-gradient(circle_at_top,#fff6ea,transparent_65%)] px-6 py-6 text-center">
-                    <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.45em] text-[#8f6b43]">Melora Cash On Delivery</p>
-                    <h3 className="font-serif text-[30px] text-[#2d1a12]">{ui.cashOnDelivery}</h3>
-                  </div>
-                  <div className="space-y-5 px-6 py-6">
-                    <div className="rounded-[24px] border border-[#e8d7c2] bg-white/90 p-5 shadow-[0_18px_45px_rgba(74,44,23,0.08)]">
-                      <span className="inline-flex rounded-full bg-[#2f2117] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.24em] text-[#fff3e0]">
-                        {ui.codBadge}
-                      </span>
-                      <p className="mt-4 text-sm leading-7 text-gray-700">{ui.codDescription}</p>
-                      <div className="mt-5 rounded-[18px] border border-[#f0e5d7] bg-[#fffaf4] p-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.32em] text-[#8b6b46]">{t.total || 'Total'}</p>
-                        <p className="mt-2 font-serif text-3xl text-[#8B6914]">{formatPrice(total)}</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
+              <h3 className="font-bold">{ui.cashOnDelivery}</h3>
+              <p>{{ar:'ادفع للمندوب عند وصول طلبك.',tr:'Siparişiniz geldiğinde kuryeye ödeme yapın.',en:'Pay the courier when your order arrives.'}[language]}</p>
                
                <button 
                  onClick={handleCODSubmit} 
                  disabled={isUploading}
-                 className="w-full bg-[#4A2C17] text-white py-4 uppercase tracking-widest text-sm font-medium hover:bg-[#8B6914] transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed mt-4"
+                 className="w-full bg-[#153962] text-white py-4 uppercase tracking-widest text-sm font-medium hover:bg-[#235397] transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed mt-4"
                >
                  {isUploading ? ui.processing : ui.placeCodOrder}
                </button>
@@ -673,14 +444,14 @@ const Checkout = () => {
             
             <div className="space-y-4 mb-6">
               {cartItems.map((item) => (
-                <div key={item.id || item._id} className="flex justify-between items-center">
+                <div key={item._variantId || [item._id || item.id, item.selectedColor].join(":")} className="flex justify-between items-center">
                   <div className="flex items-center space-x-4">
                     <div className="w-12 h-16 bg-gray-200 overflow-hidden relative">
-                      <img loading="lazy" src={resolveProductImage(item, 'https://via.placeholder.com/120')} alt={item.name?.[language] || item.name?.en || item.name || 'Melora bag'} className="w-full h-full object-cover" />
+                      <img loading="lazy" src={resolveProductImage(item, '/placeholder.svg')} alt={item.name?.[language] || item.name?.en || item.name || 'ARAM product'} className="w-full h-full object-cover" />
                       
                       <span className="absolute -top-2 -right-2 bg-black text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full z-10">{item.quantity}</span>
                     </div>
-                    <span className="text-sm font-medium truncate max-w-[120px]">{item.name?.[language] || item.name?.en || item.name}</span>
+                    <span className="text-sm font-medium truncate max-w-[120px]">{item.name?.[language] || item.name?.en || item.name}<small className="block">{[item.selectedColor, item.size].filter(Boolean).join(' / ')}</small></span>
                   </div>
                   <span className="text-sm font-medium">{formatPrice(item.price * item.quantity)}</span>
                 </div>
@@ -697,7 +468,7 @@ const Checkout = () => {
                       type="text" 
                       placeholder={t.promoCode || 'Promo Code'} 
                       value={couponCode} 
-                      onChange={(e) => setCouponCode(e.target.value)}
+                      onChange={(e) => { setCouponCode(e.target.value); setAppliedCoupon(null); setDiscountAmount(0); }}
                       className="w-full border border-gray-300 p-2 text-sm focus:outline-none focus:border-black"
                     />
                     <button type="submit" className="bg-black text-white px-4 py-2 text-sm hover:bg-gold transition-colors">{ui.apply}</button>
@@ -714,7 +485,7 @@ const Checkout = () => {
                 <span className="font-medium">{formatPrice(Math.max(0, shippingCost - (appliedCoupon?.discountType === 'free_shipping' ? discountAmount : 0)).toFixed(2))}</span>
               </div>
               {threshold > 0 && (
-                <div className="rounded border border-[#eadcc6] bg-[#fff9f1] px-3 py-2 text-xs text-[#6e4d2b]">
+                <div className="rounded border border-[#cadcf0] bg-[#f8fbff] px-3 py-2 text-xs text-[#235397]">
                   {subtotal >= threshold
                     ? shippingMessage.unlocked.replace('{threshold}', formatPrice(threshold))
                     : shippingMessage.remaining.replace('{remaining}', formatPrice(freeShippingRemaining))}

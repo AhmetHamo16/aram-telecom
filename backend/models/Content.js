@@ -21,6 +21,10 @@ const contentSchema = new mongoose.Schema({
 
   // Section 3: Contact & Store Metadata
   contactInfo: {
+    storeIntro: { ...localizedString },
+    shippingPolicy: { ...localizedString },
+    warrantyPolicy: { ...localizedString },
+    returnsPolicy: { ...localizedString },
     phone: { type: String, default: '' },
     email: { type: String, default: '' },
     whatsapp: { type: String, default: '' },

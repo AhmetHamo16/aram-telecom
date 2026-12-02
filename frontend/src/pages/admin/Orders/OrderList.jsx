@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { backendOrigin } from '../../../services/api';
 import { orderService } from '../../../services/orderService';
 import Loader from '../../../components/shared/Loader';
 import useTranslation from '../../../hooks/useTranslation';
 import toast from 'react-hot-toast';
+import { orderStatusLabel, paymentStatusLabel, paymentMethodLabel, orderNumber } from '../../../utils/orderLabels';
 import ConfirmationModal from '../../../components/shared/ConfirmationModal';
 import useCurrencyStore from '../../../store/useCurrencyStore';
 import { resolveAssetUrl as resolveSharedAssetUrl } from '../../../utils/assets';
@@ -30,8 +30,6 @@ const OrderList = () => {
       orderItems: 'Order Items',
       printAddress: 'Print Address',
       printInvoice: 'Print Invoice',
-      verifyReceipt: 'Verify Receipt',
-      rejectReceipt: 'Reject Receipt',
       fullPageView: 'Full Page View',
       name: 'Name',
       email: 'Email',
@@ -61,8 +59,6 @@ const OrderList = () => {
       orderItems: 'عناصر الطلب',
       printAddress: 'طباعة العنوان',
       printInvoice: 'طباعة الفاتورة',
-      verifyReceipt: 'تأكيد الإيصال',
-      rejectReceipt: 'رفض الإيصال',
       fullPageView: 'عرض الصفحة الكاملة',
       name: 'الاسم',
       email: 'البريد',
@@ -92,8 +88,6 @@ const OrderList = () => {
       orderItems: 'Siparis Urunleri',
       printAddress: 'Adres Yazdir',
       printInvoice: 'Fatura Yazdir',
-      verifyReceipt: 'Dekontu Onayla',
-      rejectReceipt: 'Dekontu Reddet',
       fullPageView: 'Tam Sayfa Ac',
       name: 'Ad',
       email: 'E-posta',
@@ -125,8 +119,6 @@ const OrderList = () => {
       orderItems: 'عناصر الطلب',
       printAddress: 'طباعة العنوان',
       printInvoice: 'طباعة الفاتورة',
-      verifyReceipt: 'تأكيد الإيصال',
-      rejectReceipt: 'رفض الإيصال',
       fullPageView: 'عرض الصفحة الكاملة',
       name: 'الاسم',
       email: 'البريد',
@@ -195,7 +187,13 @@ const OrderList = () => {
       cancelled: 'Iptal edildi',
     },
   };
-  const getStatusLabel = (status) => statusLabels[language]?.[status] || t?.common?.[status] || status;
+  const getStatusLabel = (status) => (status === 'All' ? (statusLabels[language]?.All || 'All') : orderStatusLabel(status, language));
+  const listText = {
+    ar: { selected: 'محدد', items: 'منتج', total: (n) => `إجمالي الطلبات: ${n}`, page: (p, n) => `صفحة ${p} من ${n}`, orderCol: 'الطلب / العميل', dateCol: 'التاريخ', statusCol: 'الحالة', label: 'ملصق الشحن', order: 'الطلب', guest: 'زائر', noEmail: 'لا يوجد بريد', noPhone: 'لا يوجد هاتف' },
+    en: { selected: 'selected', items: 'items', total: (n) => `Total orders: ${n}`, page: (p, n) => `Page ${p} of ${n}`, orderCol: 'Order / customer', dateCol: 'Date', statusCol: 'Status', label: 'Shipping label', order: 'Order', guest: 'Guest', noEmail: 'No email', noPhone: 'No phone' },
+    tr: { selected: 'seçili', items: 'ürün', total: (n) => `Toplam sipariş: ${n}`, page: (p, n) => `Sayfa ${p} / ${n}`, orderCol: 'Sipariş / müşteri', dateCol: 'Tarih', statusCol: 'Durum', label: 'Kargo etiketi', order: 'Sipariş', guest: 'Misafir', noEmail: 'E-posta yok', noPhone: 'Telefon yok' },
+  }[language] || {};
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const resolveOrderItemImage = (item) => resolveSharedAssetUrl(
     item?.image || item?.product?.images?.[0]?.url || item?.product?.images?.[0],
     ''
@@ -277,13 +275,6 @@ const OrderList = () => {
 
 
   const handleStatusChangeClick = (id, newStatus) => {
-    const currentOrder = orders.find((entry) => entry._id === id) || selectedOrder;
-    if (['out_for_delivery', 'shipped'].includes(newStatus) && currentOrder?.payment?.method === 'iban' && currentOrder?.payment?.status !== 'paid') {
-      toast.error(language === 'ar' ? 'لا يمكن شحن طلب التحويل البنكي قبل تأكيد الدفع.' : language === 'tr' ? 'Banka havalesi siparişi ödeme onayı olmadan kargolanamaz.' : 'This bank-transfer order must be marked paid before shipping.');
-      return;
-      toast.error(language === 'ar' ? 'لا يمكن شحن طلب التحويل البنكي قبل تأكيد الدفع.' : language === 'tr' ? 'Banka havalesi siparisi odeme onayi olmadan kargolanamaz.' : 'This bank-transfer order must be marked paid before shipping.');
-      return;
-    }
 
     const title = language === 'ar'
       ? 'تحديث حالة الطلب'
@@ -340,37 +331,6 @@ const OrderList = () => {
     } catch (err) {
       console.error(err);
       toast.error(uiText.failedStatus);
-    }
-    return;
-
-    if (['out_for_delivery', 'shipped'].includes(newStatus)) {
-       trackingNumber = window.prompt(
-         language === 'ar'
-           ? 'أدخل رقم التتبع لهذا الشحن. يمكنك تركه فارغًا إذا أردت.'
-           : language === 'tr'
-             ? 'Bu kargo icin takip numarasini girin. Isterseniz bos birakabilirsiniz.'
-             : (t?.orders?.trackingPrompt || 'Enter tracking number for this shipment (optional):'),
-         ''
-       );
-       if (trackingNumber === null) return;
-    }
-
-    try {
-      await orderService.updateOrderStatus(id, newStatus, trackingNumber);
-      toast.success(
-        language === 'ar'
-          ? `تم تحديث حالة الطلب إلى ${newStatus}`
-          : language === 'tr'
-            ? `Siparis durumu ${newStatus} olarak guncellendi`
-            : `Order marked as ${getStatusLabel(newStatus)}`
-      );
-      fetchOrders();
-      if (selectedOrder && selectedOrder._id === id) {
-        fetchOrderDetails(id);
-      }
-    } catch (err) {
-      console.error(err);
-      toast.error(ui.failedStatus);
     }
   };
 
@@ -480,45 +440,33 @@ const OrderList = () => {
     'cancelled': 'bg-red-100 text-red-800',
   };
 
-  const resolveAssetUrl = (value) => {
-    if (!value) return '';
-    if (typeof value === 'object') {
-      return value.url ? resolveAssetUrl(value.url) : '';
-    }
-    if (typeof value === 'string' && value.includes('\\uploads\\')) {
-      return `${backendOrigin}${value.slice(value.lastIndexOf('\\uploads\\')).replace(/\\/g, '/')}`;
-    }
-    if (typeof value === 'string' && value.startsWith('/uploads/')) {
-      return `${backendOrigin}${value}`;
-    }
-    return value;
-  };
 
   const getShippingLabelHtml = (order) => {
-    const customerName = order.user?.name || order.shippingAddress?.fullName || 'Guest Customer';
-    const email = order.user?.email || order.shippingAddress?.email || 'No email provided';
-    const phone = order.shippingAddress?.phone || 'No phone provided';
-    const street = order.shippingAddress?.street || '';
-    const cityLine = `${order.shippingAddress?.city || ''}${order.shippingAddress?.state ? `, ${order.shippingAddress.state}` : ''} ${order.shippingAddress?.zipCode || ''}`.trim();
-    const country = order.shippingAddress?.country || '';
+    const customerName = escapeHtml(order.user?.name || order.shippingAddress?.fullName || listText.guest);
+    const email = escapeHtml(order.user?.email || order.shippingAddress?.email || listText.noEmail);
+    const phone = escapeHtml(order.shippingAddress?.phone || listText.noPhone);
+    const street = escapeHtml(order.shippingAddress?.street || '');
+    const cityLine = escapeHtml(`${order.shippingAddress?.city || ''}${order.shippingAddress?.state ? `, ${order.shippingAddress.state}` : ''} ${order.shippingAddress?.zipCode || ''}`.trim());
+    const country = escapeHtml(order.shippingAddress?.country || '');
+    const number = escapeHtml(orderNumber(order));
 
     return `<!DOCTYPE html>
-      <html>
+      <html dir="${language === 'ar' ? 'rtl' : 'ltr'}">
         <head>
-          <title>Shipping Label - ${order._id}</title>
+          <meta charset="utf-8" /><title>${escapeHtml(listText.label)} - ${number}</title>
           <style>
-            body { font-family: Georgia, 'Times New Roman', serif; padding: 28px; color: #24150f; background: #f7f0e7; }
-            .card { border: 1px solid #c8ab86; padding: 28px; max-width: 540px; background: linear-gradient(180deg, #fffdf8 0%, #f8f1e7 100%); box-shadow: 0 18px 40px rgba(74, 44, 23, 0.12); }
+            body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; padding: 28px; color: #24150f; background: #f1f5fa; }
+            .card { border: 1px solid #8fb0d8; padding: 28px; max-width: 540px; background: linear-gradient(180deg, #fffdf8 0%, #f1f5fa 100%); box-shadow: 0 18px 40px rgba(15,42,77, 0.12); }
             .muted { color: #8b6b46; font-size: 11px; text-transform: uppercase; letter-spacing: 0.28em; margin: 0 0 10px; }
             .value { font-size: 18px; line-height: 1.8; }
-            .title { font-size: 30px; margin: 0 0 20px; color: #2c1810; }
+            .title { font-size: 30px; margin: 0 0 20px; color: #0F1F38; }
             .order { margin-top: 20px; font-size: 13px; color: #6e5437; letter-spacing: 0.08em; text-transform: uppercase; }
-            .rule { height: 1px; background: linear-gradient(90deg, #c8ab86 0%, transparent 100%); margin: 16px 0; }
+            .rule { height: 1px; background: linear-gradient(90deg, #8fb0d8 0%, transparent 100%); margin: 16px 0; }
           </style>
         </head>
         <body>
           <div class="card">
-            <p class="muted">Shipping Label</p>
+            <p class="muted">${escapeHtml(listText.label)}</p>
             <h1 class="title">${customerName}</h1>
             <div class="rule"></div>
             <div class="value">
@@ -528,7 +476,7 @@ const OrderList = () => {
               <div>${cityLine}</div>
               <div>${country}</div>
             </div>
-            <div class="order">Order: ${order._id}</div>
+            <div class="order">${escapeHtml(listText.order)}: ${number}</div>
           </div>
           <script>window.onload = () => window.print();</script>
         </body>
@@ -559,7 +507,7 @@ const OrderList = () => {
         {/* Toolbar / Search Header */}
         <div className="p-4 border-b border-gray-100 bg-white flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-4 w-full md:w-auto">
-            <span className="text-sm font-medium text-gray-700 whitespace-nowrap">{selectedIds.length} Selected</span>
+            <span className="text-sm font-medium text-gray-700 whitespace-nowrap">{selectedIds.length} {listText.selected}</span>
             <select 
               value={bulkStatus} 
               onChange={(e) => setBulkStatus(e.target.value)} 
@@ -615,12 +563,12 @@ const OrderList = () => {
               <thead>
                 <tr className="bg-[#1a1a2e] text-white text-xs uppercase tracking-wider">
                   <th className="px-4 py-4 w-10 text-center rounded-tl-sm">
-                    <input type="checkbox" onChange={handleSelectAll} checked={orders.length > 0 && selectedIds.length === orders.length} className="w-4 h-4 accent-[#8B6914]" />
+                    <input type="checkbox" onChange={handleSelectAll} checked={orders.length > 0 && selectedIds.length === orders.length} className="w-4 h-4 accent-[#1D6FE0]" />
                   </th>
-                  <th className="px-6 py-4 font-medium">{t?.orders?.orderId || 'Order UUID'} / {t?.orders?.customer || 'Customer'}</th>
-                  <th className="px-6 py-4 font-medium">{t?.common?.date || 'Date Issued'}</th>
+                  <th className="px-6 py-4 font-medium">{listText.orderCol}</th>
+                  <th className="px-6 py-4 font-medium">{listText.dateCol}</th>
                   <th className="px-6 py-4 font-medium">{t?.orders?.items || 'Items'} / {t?.orders?.total || 'Total'}</th>
-                  <th className="px-6 py-4 font-medium">{t?.common?.status || 'Status Check'}</th>
+                  <th className="px-6 py-4 font-medium">{listText.statusCol}</th>
                   <th className="px-6 py-4 font-medium text-right rounded-tr-sm">{t?.common?.actions || 'Actions'}</th>
                 </tr>
               </thead>
@@ -628,11 +576,11 @@ const OrderList = () => {
                 {orders.length > 0 ? orders.map((order, index) => (
                   <tr key={order._id} className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-gray-100 transition-colors cursor-pointer group`} onClick={(e) => openModal(order._id, e)}>
                     <td className="px-4 py-4 text-center" onClick={(e) => e.stopPropagation()}>
-                      <input type="checkbox" checked={selectedIds.includes(order._id)} onChange={(e) => handleSelectOne(order._id, e)} className="w-4 h-4 accent-[#8B6914]" />
+                      <input type="checkbox" checked={selectedIds.includes(order._id)} onChange={(e) => handleSelectOne(order._id, e)} className="w-4 h-4 accent-[#1D6FE0]" />
                     </td>
                     
                     <td className="px-6 py-4">
-                      <div className="text-sm font-medium text-black truncate max-w-[150px] font-mono">{order._id}</div>
+                      <div className="text-sm font-medium text-black truncate max-w-[190px] font-mono">{orderNumber(order)}</div>
                       <div className="text-sm text-gray-800 font-medium mt-1">{order.user?.name || order.shippingAddress?.fullName || uiText.guestCustomer}</div>
                       <div className="text-xs text-gray-500">{order.user?.email || order.shippingAddress?.email || uiText.noEmail}</div>
                     </td>
@@ -640,7 +588,7 @@ const OrderList = () => {
                     <td className="px-6 py-4 text-sm text-gray-500">{new Date(order.createdAt).toLocaleString()}</td>
                     
                     <td className="px-6 py-4">
-                      <div className="text-sm text-gray-600 font-medium">{order.items?.length || 0} Items</div>
+                      <div className="text-sm text-gray-600 font-medium">{order.items?.length || 0} {listText.items}</div>
                       <div className="text-sm font-bold text-black mt-1">{formatPrice(order.total || 0)}</div>
                     </td>
                     
@@ -650,21 +598,10 @@ const OrderList = () => {
                           {order.status === 'pending_payment' ? `● ${uiText.pendingPayment}` : getStatusLabel(order.status)}
                         </span>
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase ${order.payment?.status === 'paid' ? 'bg-green-100 text-green-800' : 'bg-red-50 text-red-800 border border-red-100'}`}>
-                          PAY: {order.payment?.status || 'UNKNOWN'}
+                          {paymentStatusLabel(order.payment?.status, language)}
                         </span>
-                        {(order.receiptUrl || order.payment?.receiptImage) && (
-                          <a 
-                            href={resolveAssetUrl(order.receiptUrl || order.payment?.receiptImage)} 
-                            target="_blank" 
-                            rel="noreferrer" 
-                            className="px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase bg-green-600 text-white shadow-sm hover:bg-green-700 transition"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            Receipt Uploaded
-                          </a>
-                        )}
                         <span className="text-[10px] text-gray-500 font-mono uppercase bg-gray-50 px-1 rounded border border-gray-200">
-                          {order.payment?.method || 'N/A'}
+                          {paymentMethodLabel(order.payment?.method, language)}
                         </span>
                       </div>
                     </td>
@@ -678,23 +615,13 @@ const OrderList = () => {
                          >
                            <option value="pending">{getStatusLabel('pending')}</option>
                            <option value="confirmed">{getStatusLabel('confirmed')}</option>
-                           <option value="processing">{getStatusLabel('processing')}</option>
-                           <option value="out_for_delivery">{getStatusLabel('out_for_delivery')}</option>
+                           <option value="shipped">{getStatusLabel('shipped')}</option>
+                           <option value="returned">{{ar:'مرتجع',tr:'İade',en:'Returned'}[language]}</option>
                            <option value="delivered">{getStatusLabel('delivered')}</option>
                            <option value="cancelled">{getStatusLabel('cancelled')}</option>
                          </select>
                          
                          <div className="flex flex-col items-center gap-2 mt-2 w-full justify-end">
-                           {order.payment?.method === 'iban' && order.status === 'pending_payment' && (
-                             <div className="grid w-full grid-cols-2 gap-2">
-                               <button onClick={() => handleStatusChangeClick(order._id, 'confirmed')} className="bg-green-600 text-white w-full px-3 py-1.5 rounded-sm hover:bg-green-700 text-[10px] font-bold uppercase tracking-wider shadow-sm transition-colors text-center">
-                                 {uiText.verify}
-                               </button>
-                               <button onClick={() => handleStatusChangeClick(order._id, 'cancelled')} className="bg-red-600 text-white w-full px-3 py-1.5 rounded-sm hover:bg-red-700 text-[10px] font-bold uppercase tracking-wider shadow-sm transition-colors text-center">
-                                 {uiText.reject}
-                               </button>
-                             </div>
-                           )}
                            <button onClick={(e) => openModal(order._id, e)} className="bg-brand text-white w-full px-3 py-1.5 rounded-sm hover:bg-gold text-xs font-bold uppercase tracking-wider shadow-sm transition-colors text-center">
                              {language === 'ar' ? 'عرض سريع' : language === 'tr' ? 'Hizli Gorunum' : 'Quick View'}
                            </button>
@@ -718,7 +645,7 @@ const OrderList = () => {
         
         {/* Backend Pagination */}
         <div className="px-6 py-4 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center text-sm text-gray-500 gap-4 bg-gray-50">
-           <span>Total Mongoose Matches: <strong className="text-black">{totalRecords}</strong> db records</span>
+           <span>{listText.total(totalRecords)}</span>
            
            <div className="flex space-x-1 items-center">
              <button 
@@ -730,7 +657,7 @@ const OrderList = () => {
              </button>
              
              <span className="px-3 py-1 font-medium text-black">
-                Page {page} of {totalPages === 0 ? 1 : totalPages}
+                {listText.page(page, totalPages === 0 ? 1 : totalPages)}
              </span>
              
              <button 
@@ -799,7 +726,7 @@ const OrderList = () => {
                         <h4 className="font-bold text-sm text-gray-700 uppercase">{uiText.customerShipping}</h4>
                         <button
                           onClick={() => printShippingLabel(selectedOrder)}
-                          className="rounded-full border border-[#c9ab83] bg-gradient-to-r from-[#1f130d] via-[#4a2c17] to-[#7b5532] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.25em] text-[#f7efe4] shadow-[0_10px_26px_rgba(74,44,23,0.15)] transition-all duration-300 hover:-translate-y-0.5"
+                          className="rounded-full border border-[#8fb0d8] bg-gradient-to-r from-[#0c1a30] via-[#0F2A4D] to-[#1d4f8f] px-4 py-2 text-[11px] font-bold uppercase tracking-[0.25em] text-[#eef3f9] shadow-[0_10px_26px_rgba(15,42,77,0.15)] transition-all duration-300 hover:-translate-y-0.5"
                         >
                           {uiText.printAddress}
                         </button>
@@ -823,14 +750,6 @@ const OrderList = () => {
                       </p>
                       <p className="text-sm mt-2"><strong>Method:</strong> {selectedOrder.payment?.method?.toUpperCase()}</p>
                       <p className="text-sm mt-2"><strong>Total Amount:</strong> <span className="font-bold border-b border-gray-300 pb-0.5">{formatPrice(selectedOrder.totalAmount || selectedOrder.total || 0)}</span></p>
-                      {selectedOrder.payment?.receiptImage && (
-                        <div className="mt-3">
-                          <p className="text-sm font-medium mb-2"><strong>Transfer Receipt:</strong></p>
-                          <a href={resolveAssetUrl(selectedOrder.payment.receiptImage)} target="_blank" rel="noreferrer" className="inline-block">
-                            <img loading="lazy" src={resolveAssetUrl(selectedOrder.payment.receiptImage)} alt="Transfer receipt" className="w-32 h-32 object-cover rounded border border-gray-200 shadow-sm" />
-                          </a>
-                        </div>
-                      )}
                       {selectedOrder.trackingNumber && (
                         <p className="text-sm mt-2"><strong>Tracking:</strong> {selectedOrder.trackingNumber}</p>
                       )}
@@ -859,15 +778,9 @@ const OrderList = () => {
                   </div>
                   
                   <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
-                     {selectedOrder.payment?.method === 'iban' && selectedOrder.status === 'pending_payment' && (
-                       <>
-                         <button onClick={() => handleStatusChangeClick(selectedOrder._id, 'confirmed')} className="px-4 py-2 bg-green-600 text-white text-sm font-medium hover:bg-green-700 rounded">{uiText.verifyReceipt}</button>
-                         <button onClick={() => handleStatusChangeClick(selectedOrder._id, 'cancelled')} className="px-4 py-2 bg-red-600 text-white text-sm font-medium hover:bg-red-700 rounded">{uiText.rejectReceipt}</button>
-                       </>
-                     )}
                      <Link to={`/admin/orders/${selectedOrder._id}`} className="px-4 py-2 border border-gray-300 text-sm font-medium hover:bg-gray-50 rounded">{uiText.fullPageView}</Link>
-                     <button onClick={() => printShippingLabel(selectedOrder)} className="rounded-full border border-[#c9ab83] bg-gradient-to-r from-[#1f130d] via-[#4a2c17] to-[#7b5532] px-5 py-2.5 text-sm font-bold uppercase tracking-[0.24em] text-[#f7efe4] shadow-[0_12px_30px_rgba(74,44,23,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(74,44,23,0.24)]">{uiText.printAddress}</button>
-                     <button onClick={() => window.open(`/admin/orders/${selectedOrder._id}?print=true`, '_blank')} className="rounded-full border border-[#d9c8af] bg-white px-5 py-2.5 text-sm font-bold uppercase tracking-[0.24em] text-[#2c1810] shadow-[0_10px_24px_rgba(36,21,15,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#fcf7f0]">{uiText.printInvoice}</button>
+                     <button onClick={() => printShippingLabel(selectedOrder)} className="rounded-full border border-[#8fb0d8] bg-gradient-to-r from-[#0c1a30] via-[#0F2A4D] to-[#1d4f8f] px-5 py-2.5 text-sm font-bold uppercase tracking-[0.24em] text-[#eef3f9] shadow-[0_12px_30px_rgba(15,42,77,0.18)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(15,42,77,0.24)]">{uiText.printAddress}</button>
+                     <button onClick={() => window.open(`/admin/orders/${selectedOrder._id}?print=true`, '_blank')} className="rounded-full border border-[#cad8ea] bg-white px-5 py-2.5 text-sm font-bold uppercase tracking-[0.24em] text-[#0F1F38] shadow-[0_10px_24px_rgba(36,21,15,0.08)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#fcf7f0]">{uiText.printInvoice}</button>
                   </div>
                 </div>
               )}

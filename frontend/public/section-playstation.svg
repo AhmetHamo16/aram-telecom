@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="PlayStation and gaming">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="#2b6fd6"/><stop offset="1" stop-color="#0a1f44"/></radialGradient>
+    <linearGradient id="pad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd9e8"/></linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2433"/><stop offset="1" stop-color="#0b111c"/></linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#bg)"/>
+  <ellipse cx="100" cy="150" rx="70" ry="10" fill="#000" opacity=".25"/>
+  <path d="M52 78c10-10 26-12 48-12s38 2 48 12c10 10 18 38 20 56 2 16-8 24-18 20-8-3-14-14-22-22H70c-8 8-14 19-22 22-10 4-20-4-18-20 2-18 10-46 22-56z" fill="url(#pad)"/>
+  <path d="M74 80h52c6 0 10 4 10 10v14H64V90c0-6 4-10 10-10z" fill="url(#core)"/>
+  <rect x="88" y="86" width="24" height="12" rx="3" fill="#2b6fd6" opacity=".85"/>
+  <g fill="#1c2433"><rect x="58" y="96" width="8" height="22" rx="2"/><rect x="51" y="103" width="22" height="8" rx="2"/></g>
+  <g stroke-width="3" fill="none"><circle cx="143" cy="97" r="4.5" stroke="#3aa76d"/><circle cx="154" cy="107" r="4.5" stroke="#e0565b"/><circle cx="132" cy="107" r="4.5" stroke="#c86ad8"/><circle cx="143" cy="117" r="4.5" stroke="#4d8ff0"/></g>
+  <circle cx="82" cy="124" r="9" fill="#1c2433"/><circle cx="118" cy="124" r="9" fill="#1c2433"/>
+  <circle cx="82" cy="124" r="4" fill="#3b4558"/><circle cx="118" cy="124" r="4" fill="#3b4558"/>
+</svg>

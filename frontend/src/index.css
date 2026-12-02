@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -14,17 +14,17 @@
 @layer base {
   :root {
     --font-sans-ui: 'Tajawal', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --font-serif-ui: 'Cormorant Garamond', Georgia, serif;
-    --bg-primary: #F5EFE6;
-    --bg-secondary: #FDFAF6;
+    --font-serif-ui: 'Alexandria', 'Tajawal', system-ui, sans-serif;
+    --bg-primary: #F4F7FB;
+    --bg-secondary: #FFFFFF;
     --bg-card: #FFFFFF;
-    --text-primary: #2C1810;
-    --text-secondary: #6B5744;
-    --border-color: #E8DDD4;
-    --border-primary: #E8DDD4;
-    --navbar-bg: #F5EFE6;
-    --footer-bg: #4A2C17;
-    --accent: #8B6914;
+    --text-primary: #0F1F38;
+    --text-secondary: #4F6280;
+    --border-color: #DBE3EE;
+    --border-primary: #DBE3EE;
+    --navbar-bg: #FFFFFF;
+    --footer-bg: #0F2A4D;
+    --accent: #1D6FE0;
     --text-color: var(--text-primary);
     --bg-color: var(--bg-primary);
     --card-bg: var(--bg-card);
@@ -32,16 +32,16 @@
   }
 
   .dark {
-    --bg-primary: #18110d;
-    --bg-secondary: #211814;
-    --bg-card: #2a201a;
-    --text-primary: #fff5e7;
-    --text-secondary: #d7c4aa;
-    --border-color: #5a4534;
-    --border-primary: #6b523d;
-    --navbar-bg: #120d0a;
-    --footer-bg: #1f1712;
-    --accent: #d8ad63;
+    --bg-primary: #0B1424;
+    --bg-secondary: #101C31;
+    --bg-card: #14223A;
+    --text-primary: #EAF1FB;
+    --text-secondary: #A9BBD3;
+    --border-color: #24365A;
+    --border-primary: #2C4069;
+    --navbar-bg: #08101E;
+    --footer-bg: #08101E;
+    --accent: #5AA2FF;
     --text-color: var(--text-primary);
     --bg-color: var(--bg-primary);
     --card-bg: var(--bg-card);
@@ -60,7 +60,7 @@
   html[lang='en'],
   html[lang='tr'] {
     --font-sans-ui: 'Tajawal', system-ui, sans-serif;
-    --font-serif-ui: 'Cormorant Garamond', Georgia, serif;
+    --font-serif-ui: 'Alexandria', 'Tajawal', system-ui, sans-serif;
   }
 
   body {
@@ -74,123 +74,123 @@
     color: var(--text-primary);
   }
 
-  .dark .melora-footer {
+  .dark .aram-footer {
     background: #2a1c12 !important;
-    color: #fff8ed !important;
+    color: #f5f8fc !important;
   }
 
-  .dark .melora-footer h1,
-  .dark .melora-footer h2,
-  .dark .melora-footer h3,
-  .dark .melora-footer h4,
-  .dark .melora-footer p,
-  .dark .melora-footer li,
-  .dark .melora-footer a,
-  .dark .melora-footer span {
+  .dark .aram-footer h1,
+  .dark .aram-footer h2,
+  .dark .aram-footer h3,
+  .dark .aram-footer h4,
+  .dark .aram-footer p,
+  .dark .aram-footer li,
+  .dark .aram-footer a,
+  .dark .aram-footer span {
     color: #f4dfc3 !important;
     opacity: 1 !important;
   }
 
-  .dark .melora-footer h3 {
-    color: #fff8ed !important;
+  .dark .aram-footer h3 {
+    color: #f5f8fc !important;
   }
 
-  .dark .melora-footer a:hover,
-  .dark .melora-footer button {
+  .dark .aram-footer a:hover,
+  .dark .aram-footer button {
     color: #f0bd63 !important;
   }
 
-  .dark .melora-footer input {
+  .dark .aram-footer input {
     border-color: #9a754d !important;
-    color: #fff8ed !important;
+    color: #f5f8fc !important;
   }
 
-  .dark .melora-footer input::placeholder {
+  .dark .aram-footer input::placeholder {
     color: #c9aa85 !important;
     opacity: 1 !important;
   }
 
-  .dark .melora-home-hero,
-  .dark .melora-shop-page {
+  .dark .aram-home-hero,
+  .dark .aram-shop-page {
     background: radial-gradient(circle at top, #2a1b12 0%, #18110d 42%, #0f0a07 100%) !important;
-    color: #fff5e7 !important;
+    color: #eaf1fb !important;
   }
 
-  .dark .melora-home-hero [class*="bg-white"],
-  .dark .melora-home-hero [class*="#fff"],
-  .dark .melora-shop-page [class*="bg-white"],
-  .dark .melora-shop-page [class*="#fff"],
-  .dark .melora-shop-page [class*="rgba(255,255,255"] {
+  .dark .aram-home-hero [class*="bg-white"],
+  .dark .aram-home-hero [class*="#fff"],
+  .dark .aram-shop-page [class*="bg-white"],
+  .dark .aram-shop-page [class*="#fff"],
+  .dark .aram-shop-page [class*="rgba(255,255,255"] {
     background: linear-gradient(180deg, #2a1c13 0%, #1a100b 100%) !important;
     border-color: #8f6a44 !important;
-    color: #fff5e7 !important;
+    color: #eaf1fb !important;
   }
 
-  .dark .melora-home-hero h1,
-  .dark .melora-home-hero h2,
-  .dark .melora-home-hero h3,
-  .dark .melora-home-hero p,
-  .dark .melora-home-hero span,
-  .dark .melora-home-hero button,
-  .dark .melora-home-hero a,
-  .dark .melora-shop-page h1,
-  .dark .melora-shop-page h2,
-  .dark .melora-shop-page h3,
-  .dark .melora-shop-page p,
-  .dark .melora-shop-page span,
-  .dark .melora-shop-page button,
-  .dark .melora-shop-page a,
-  .dark .melora-shop-page li,
-  .dark .melora-shop-page div {
-    color: #fff5e7 !important;
+  .dark .aram-home-hero h1,
+  .dark .aram-home-hero h2,
+  .dark .aram-home-hero h3,
+  .dark .aram-home-hero p,
+  .dark .aram-home-hero span,
+  .dark .aram-home-hero button,
+  .dark .aram-home-hero a,
+  .dark .aram-shop-page h1,
+  .dark .aram-shop-page h2,
+  .dark .aram-shop-page h3,
+  .dark .aram-shop-page p,
+  .dark .aram-shop-page span,
+  .dark .aram-shop-page button,
+  .dark .aram-shop-page a,
+  .dark .aram-shop-page li,
+  .dark .aram-shop-page div {
+    color: #eaf1fb !important;
     opacity: 1 !important;
   }
 
-  .dark .melora-home-hero [class*="#8b5e34"],
-  .dark .melora-home-hero [class*="#9d7a52"],
-  .dark .melora-shop-page [class*="#8b5e34"],
-  .dark .melora-shop-page [class*="#9d7a52"],
-  .dark .melora-shop-page [class*="#7a5b3a"],
-  .dark .melora-shop-page [class*="#6d5a48"],
-  .dark .melora-shop-page [class*="#6a5848"] {
-    color: #d9ad6a !important;
+  .dark .aram-home-hero [class*="#235397"],
+  .dark .aram-home-hero [class*="#9d7a52"],
+  .dark .aram-shop-page [class*="#235397"],
+  .dark .aram-shop-page [class*="#9d7a52"],
+  .dark .aram-shop-page [class*="#7a5b3a"],
+  .dark .aram-shop-page [class*="#6d5a48"],
+  .dark .aram-shop-page [class*="#6a5848"] {
+    color: #5aa2ff !important;
   }
 
-  .dark .melora-home-hero a,
-  .dark .melora-home-hero button,
-  .dark .melora-shop-page a,
-  .dark .melora-shop-page button {
-    border-color: #d9ad6a !important;
+  .dark .aram-home-hero a,
+  .dark .aram-home-hero button,
+  .dark .aram-shop-page a,
+  .dark .aram-shop-page button {
+    border-color: #5aa2ff !important;
   }
 
-  .dark .melora-home-hero a[href="/shop"],
-  .dark .melora-shop-page button[class*="bg-[#2c1d12]"],
-  .dark .melora-shop-page a[class*="bg-[#2c1d12]"] {
-    background: #d9ad6a !important;
+  .dark .aram-home-hero a[href="/shop"],
+  .dark .aram-shop-page button[class*="bg-[#2c1d12]"],
+  .dark .aram-shop-page a[class*="bg-[#2c1d12]"] {
+    background: #5aa2ff !important;
     color: #1a100b !important;
-    border-color: #d9ad6a !important;
+    border-color: #5aa2ff !important;
   }
 
-  .dark .melora-home-hero a[href="/categories"],
-  .dark .melora-shop-page input,
-  .dark .melora-shop-page select {
+  .dark .aram-home-hero a[href="/categories"],
+  .dark .aram-shop-page input,
+  .dark .aram-shop-page select {
     background: #fff2dd !important;
     color: #2a180d !important;
-    border-color: #d9ad6a !important;
+    border-color: #5aa2ff !important;
   }
 
-  .dark .melora-shop-page input::placeholder {
+  .dark .aram-shop-page input::placeholder {
     color: #7b5938 !important;
     opacity: 1 !important;
   }
 
-  .dark .melora-shop-page option {
+  .dark .aram-shop-page option {
     background: #fff2dd !important;
     color: #2a180d !important;
   }
 
-  .dark .melora-shop-page img + div,
-  .dark .melora-shop-page [class*="absolute inset-0 bg-[linear-gradient"] {
+  .dark .aram-shop-page img + div,
+  .dark .aram-shop-page [class*="absolute inset-0 bg-[linear-gradient"] {
     background: linear-gradient(180deg, rgba(25,16,10,0.08), rgba(25,16,10,0.74)) !important;
   }
 }

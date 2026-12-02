@@ -1,4 +1,5 @@
-require('dotenv').config();
+require('dotenv').config(require('./config/devDatabase').isDevDatabase() ? { path: '.env.dev', quiet: true } : {});
+process.env.MONGODB_URI = require('./config/devDatabase').selectDatabase() || '';
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -26,7 +27,7 @@ app.use(cors({
         if (!origin || allowedOrigins.includes(origin)) {
             return callback(null, true);
         }
-        return callback(new Error(`CORS blocked for origin: ${origin}`));
+        return callback(Object.assign(new Error('Origin is not allowed'), { code: 'CORS_ORIGIN_DENIED' }));
     },
     credentials: true,
 }));
@@ -47,7 +48,7 @@ app.use('/api/uploads', ...uploadsStaticMiddleware);
 
 // Basic Route for testing
 app.get('/', (req, res) => {
-    res.send('Melora API is running...');
+    res.send('ARAM Telecom API is running...');
 });
 
 app.get('/healthz', (req, res) => {
@@ -89,7 +90,7 @@ app.get('/sitemap.xml', async (req, res) => {
      const mongoose = require('mongoose');
      const Product = mongoose.model('Product');
      const products = await Product.find({}).select('slug _id updatedAt');
-     const siteUrl = process.env.SITE_URL || process.env.CLIENT_URL || 'https://meloramoda.com';
+     const siteUrl = (process.env.SITE_URL || process.env.CLIENT_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
      let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
@@ -139,6 +140,9 @@ app.use('/api/analytics', analyticsRoutes);
 
 // Error Handler Middleware
 app.use((err, req, res, next) => {
+    if (err.code === 'CORS_ORIGIN_DENIED') {
+        return res.status(403).json({ code: err.code, message: err.message });
+    }
     const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
     res.status(statusCode).json({
         message: err.message,

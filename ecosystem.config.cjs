@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'melora-api',
+      name: 'aram-api',
       cwd: './backend',
       script: 'server.js',
       instances: 1,

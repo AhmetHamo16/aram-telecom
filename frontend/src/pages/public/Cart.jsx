@@ -130,17 +130,17 @@ const Cart = () => {
               {cartItems.map(item => {
                 const id = item._id || item.id;
                 const name = item.name?.[language] || item.name?.en || item.name || copy.unknownItem;
-                const image = resolveProductImage(item, 'https://via.placeholder.com/200');
+                const image = resolveProductImage(item, '/placeholder.svg');
                 const availableStock = getAvailableStock(item, item.selectedVariant || null);
                 const atLimit = item.quantity >= availableStock && availableStock > 0;
                 
                 return (
-                <div key={`${id}-${item.selectedColor}`} className="flex flex-col md:grid md:grid-cols-6 gap-4 items-center border-b border-gray-100 pb-8">
+                <div key={`${id}-${item._variantId || item.selectedColor}`} className="flex flex-col md:grid md:grid-cols-6 gap-4 items-center border-b border-gray-100 pb-8">
                   {/* Product Details */}
                   <div className="col-span-3 w-full flex items-center gap-6 relative">
                     {/* Floating Removal Cross */}
                     <button 
-                      onClick={() => handleRemoveItem(id, item.selectedColor)}
+                      onClick={() => handleRemoveItem(id, item._variantId || item.selectedColor)}
                       className="absolute top-0 right-0 p-2 text-gray-400 hover:text-red-500 transition-colors md:hidden"
                       aria-label={copy.removeItem}
                     >
@@ -152,7 +152,7 @@ const Cart = () => {
                       <h3 className="font-medium text-black text-lg mb-1 pr-8">
                         <Link to={`/product/${id}`} className="hover:text-gold transition-colors">{name}</Link>
                       </h3>
-                      {item.selectedColor && <p className="text-sm text-gray-500 mb-2">{copy.color}: {item.selectedColor}</p>}
+                      {item.selectedColor && <p className="text-sm text-gray-500 mb-2">{copy.color}: {[item.selectedColor, item.size].filter(Boolean).join(' / ')}</p>}
                     </div>
                   </div>
 
@@ -165,9 +165,9 @@ const Cart = () => {
                   <div className="col-span-1 flex md:justify-center w-full md:w-auto justify-between items-center mt-4 md:mt-0">
                     <span className="md:hidden text-gray-500 font-medium">{formatPrice(item.price)}</span>
                     <div className="flex items-center border border-gray-300">
-                      <button onClick={() => updateQuantity(id, Math.max(1, item.quantity - 1), item.selectedColor)} className="px-3 py-1 hover:bg-gray-100">-</button>
+                      <button onClick={() => updateQuantity(id, Math.max(1, item.quantity - 1), item._variantId || item.selectedColor)} className="px-3 py-1 hover:bg-gray-100">-</button>
                       <span className="px-3 py-1 min-w-10 text-center">{item.quantity}</span>
-                      <button disabled={atLimit || availableStock === 0} onClick={() => updateQuantity(id, item.quantity + 1, item.selectedColor)} className="px-3 py-1 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+                      <button disabled={atLimit || availableStock === 0} onClick={() => updateQuantity(id, item.quantity + 1, item._variantId || item.selectedColor)} className="px-3 py-1 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed">+</button>
                     </div>
                   </div>
 
@@ -179,7 +179,7 @@ const Cart = () => {
                     </div>
                     {/* Desktop Removal Cross */}
                     <button 
-                      onClick={() => handleRemoveItem(id, item.selectedColor)}
+                      onClick={() => handleRemoveItem(id, item._variantId || item.selectedColor)}
                       className="hidden md:flex text-gray-400 hover:text-red-500 transition-colors"
                       title={copy.removeItem}
                     >

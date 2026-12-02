@@ -1,0 +1,98 @@
+// Turns backend error codes (e.g. OUT_OF_STOCK, COUPON_EXPIRED) into readable messages.
+const MESSAGES = {
+  OUT_OF_STOCK: {
+    ar: 'أحد المنتجات في السلة لم يعد متوفرًا بالكمية المطلوبة.',
+    en: 'One of the items in your cart is no longer available in that quantity.',
+    tr: 'Sepetinizdeki bir ürün bu adette artık mevcut değil.',
+  },
+  PRODUCT_UNAVAILABLE: {
+    ar: 'أحد المنتجات في السلة لم يعد متاحًا للبيع.',
+    en: 'One of the products in your cart is no longer available.',
+    tr: 'Sepetinizdeki bir ürün artık satışta değil.',
+  },
+  VARIANT_UNAVAILABLE: {
+    ar: 'اللون أو السعة المختارة لم تعد متوفرة.',
+    en: 'The selected colour or capacity is no longer available.',
+    tr: 'Seçilen renk veya kapasite artık mevcut değil.',
+  },
+  PRICE_CHANGED: {
+    ar: 'تغيّر سعر أحد المنتجات. يرجى مراجعة السلة والمحاولة مجددًا.',
+    en: 'A price has changed. Please review your cart and try again.',
+    tr: 'Bir ürünün fiyatı değişti. Lütfen sepetinizi kontrol edip tekrar deneyin.',
+  },
+  INVALID_CATALOG_PRICE: {
+    ar: 'تعذّر حساب سعر أحد المنتجات. يرجى التواصل معنا.',
+    en: 'We could not price one of the items. Please contact us.',
+    tr: 'Bir ürünün fiyatı hesaplanamadı. Lütfen bizimle iletişime geçin.',
+  },
+  INVALID_QUANTITY: {
+    ar: 'الكمية المطلوبة غير صالحة.',
+    en: 'The requested quantity is not valid.',
+    tr: 'İstenen adet geçersiz.',
+  },
+  INVALID_ORDER: {
+    ar: 'بيانات الطلب غير مكتملة. يرجى مراجعة الحقول.',
+    en: 'Some order details are missing. Please check the form.',
+    tr: 'Sipariş bilgileri eksik. Lütfen formu kontrol edin.',
+  },
+  COUPON_INVALID: { ar: 'رمز الكوبون غير صحيح.', en: 'Invalid coupon code.', tr: 'Geçersiz kupon kodu.' },
+  COUPON_EXPIRED: { ar: 'انتهت صلاحية هذا الكوبون.', en: 'This coupon has expired.', tr: 'Bu kuponun süresi dolmuş.' },
+  COUPON_LIMIT_REACHED: {
+    ar: 'تم استخدام هذا الكوبون للحد الأقصى.',
+    en: 'This coupon has reached its usage limit.',
+    tr: 'Bu kupon kullanım sınırına ulaştı.',
+  },
+  COUPON_MIN_PURCHASE: {
+    ar: 'قيمة السلة أقل من الحد الأدنى لاستخدام هذا الكوبون.',
+    en: 'Your cart total is below this coupon’s minimum.',
+    tr: 'Sepet tutarı bu kuponun alt limitinin altında.',
+  },
+  COUPON_CONFLICT: {
+    ar: 'تعذّر تطبيق الكوبون الآن. حاول مرة أخرى.',
+    en: 'The coupon could not be applied right now. Please try again.',
+    tr: 'Kupon şu anda uygulanamadı. Lütfen tekrar deneyin.',
+  },
+  COD_AMOUNT_LIMIT: {
+    ar: 'قيمة الطلب تتجاوز الحد المسموح للدفع عند الاستلام. تواصل معنا عبر واتساب لإتمام الطلب.',
+    en: 'This order is above the cash-on-delivery limit. Contact us on WhatsApp to complete it.',
+    tr: 'Sipariş tutarı kapıda ödeme sınırını aşıyor. Tamamlamak için WhatsApp’tan bize yazın.',
+  },
+  COD_DAILY_LIMIT: {
+    ar: 'تم تجاوز عدد طلبات الدفع عند الاستلام المسموح اليوم. تواصل معنا عبر واتساب.',
+    en: 'The daily cash-on-delivery limit has been reached. Please contact us on WhatsApp.',
+    tr: 'Günlük kapıda ödeme sınırına ulaşıldı. Lütfen WhatsApp’tan bize yazın.',
+  },
+  PAYMENT_METHOD_NOT_ALLOWED: {
+    ar: 'طريقة الدفع هذه غير متاحة.',
+    en: 'This payment method is not available.',
+    tr: 'Bu ödeme yöntemi kullanılamıyor.',
+  },
+  ORDER_CONFLICT: {
+    ar: 'تم تعديل الطلب في نفس الوقت. حدّث الصفحة وحاول مجددًا.',
+    en: 'The order was changed at the same time. Refresh and try again.',
+    tr: 'Sipariş aynı anda değiştirildi. Sayfayı yenileyip tekrar deneyin.',
+  },
+  OPEN_SHIFT_REQUIRED: {
+    ar: 'يجب فتح وردية قبل البيع.',
+    en: 'Open a shift before selling.',
+    tr: 'Satıştan önce vardiya açın.',
+  },
+  INVALID_TRANSITION: {
+    ar: 'لا يمكن نقل الطلب إلى هذه الحالة.',
+    en: 'The order cannot move to that status.',
+    tr: 'Sipariş bu duruma geçirilemez.',
+  },
+};
+
+/**
+ * Returns a translated message for an axios error from the API.
+ * Falls back to the server's message only when it is a human sentence, then to `fallback`.
+ */
+export function apiErrorMessage(error, language, fallback) {
+  const data = error?.response?.data || {};
+  const code = data.code || (/^[A-Z][A-Z_]+$/.test(data.message || '') ? data.message : null);
+  const entry = code && MESSAGES[code];
+  if (entry) return entry[language] || entry.en;
+  if (data.message && !/^[A-Z][A-Z_]+$/.test(data.message)) return data.message;
+  return fallback;
+}

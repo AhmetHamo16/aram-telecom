@@ -19,6 +19,8 @@ const ProductList = () => {
   const [filterCategory, setFilterCategory] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
   const [filterStock, setFilterStock] = useState('');
+  const [catalog, setCatalog] = useState('');
+  const catalogLabel = { ar: 'الكتالوج', tr: 'Katalog', en: 'Catalog' }[language];
   const [sortField, setSortField] = useState('createdAt');
   const [sortOrder, setSortOrder] = useState('desc');
   const [currentPage, setCurrentPage] = useState(1);
@@ -90,7 +92,7 @@ const ProductList = () => {
         const isBar = index % 2 === 0;
         const width = token === 'w' ? 6 : 2;
         if (isBar) {
-          elements.push(`<rect x="${x}" y="12" width="${width}" height="96" fill="#25170f" rx="0.5" />`);
+          elements.push(`<rect x="${x}" y="12" width="${width}" height="96" fill="#0f1f38" rx="0.5" />`);
         }
         x += width;
       });
@@ -100,9 +102,9 @@ const ProductList = () => {
     const width = x + 12;
     return `
       <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="152" viewBox="0 0 ${width} 152">
-        <rect width="100%" height="100%" fill="#fffdf9" />
+        <rect width="100%" height="100%" fill="#fbfdff" />
         ${elements.join('')}
-        <text x="${width / 2}" y="138" text-anchor="middle" font-family="monospace" font-size="14" letter-spacing="2" fill="#25170f">${encoded}</text>
+        <text x="${width / 2}" y="138" text-anchor="middle" font-family="monospace" font-size="14" letter-spacing="2" fill="#0f1f38">${encoded}</text>
       </svg>
     `;
   };
@@ -124,19 +126,19 @@ const ProductList = () => {
         <head>
           <title>${ui.barcodeLabel}</title>
           <style>
-            body { margin: 0; padding: 28px; font-family: Arial, sans-serif; background: #f7f0e7; color: #25170f; }
-            .label { background: #fffdf9; border: 1px solid #e6d7c5; border-radius: 24px; padding: 24px; box-shadow: 0 16px 40px rgba(37, 23, 15, 0.08); }
-            .eyebrow { font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: #9d7848; margin-bottom: 14px; }
+            body { margin: 0; padding: 28px; font-family: Arial, sans-serif; background: #f1f5fa; color: #0f1f38; }
+            .label { background: #fbfdff; border: 1px solid #e6d7c5; border-radius: 24px; padding: 24px; box-shadow: 0 16px 40px rgba(15,31,56, 0.08); }
+            .eyebrow { font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: #235397; margin-bottom: 14px; }
             h1 { font-size: 24px; margin: 0 0 10px; line-height: 1.4; }
             .meta { margin-top: 14px; font-size: 13px; color: #6d5a48; }
-            .meta strong { color: #25170f; }
+            .meta strong { color: #0f1f38; }
             .barcode-box { margin-top: 22px; border: 1px dashed #d7c5b0; border-radius: 18px; padding: 18px; background: #fff; text-align: center; }
             .barcode-box svg { max-width: 100%; height: auto; }
           </style>
         </head>
         <body>
           <div class="label">
-            <div class="eyebrow">MELORA POS LABEL</div>
+            <div class="eyebrow">ARAM POS LABEL</div>
             <h1>${name}</h1>
             <div class="meta"><strong>SKU:</strong> ${product?.sku || '-'}</div>
             <div class="meta"><strong>${ui.barcodeValue}:</strong> ${barcode}</div>
@@ -208,8 +210,8 @@ const ProductList = () => {
     }
   };
 
-  const handleSelectAll = (e) => {
-    if (e.target.checked) setSelectedIds(products.map((p) => p._id));
+  const handleSelectAll = (e, visible) => {
+    if (e.target.checked) setSelectedIds(visible.map((p) => p._id));
     else setSelectedIds([]);
   };
 
@@ -281,6 +283,10 @@ const ProductList = () => {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+            <select aria-label={catalogLabel} value={catalog} onChange={e => { setCatalog(e.target.value); setSelectedIds([]); setCurrentPage(1); }} className="border p-2 text-sm">
+              <option value="">{catalogLabel}</option><option value="aram">{{ ar: 'ضمن أقسام المتجر', en: 'In store sections', tr: 'Mağaza bölümlerinde' }[language]}</option>
+              <option value="archive">{{ ar: 'خارج الأقسام (منتجات قديمة)', en: 'Outside sections (old products)', tr: 'Bölüm dışı (eski ürünler)' }[language]}</option>
+            </select>
             <select value={filterCategory} onChange={(e) => setFilterCategory(e.target.value)} className="border border-gray-300 p-2 text-sm focus:outline-none focus:border-black bg-white">
               <option value="">{ui.allCategories}</option>
               {categories.map((c) => <option key={c._id} value={c._id}>{getLocalizedValue(c.name)}</option>)}
@@ -306,6 +312,7 @@ const ProductList = () => {
 
         {(() => {
           let filteredProducts = products.filter((p) => {
+            if (catalog && catalog !== (catalogSection(p) ? 'aram' : 'archive')) return false;
             const nameStr = getLocalizedValue(p.name).toLowerCase();
             const matchesSearch = nameStr.includes(searchQuery.toLowerCase());
             const matchesCategory = filterCategory ? (p.category?._id === filterCategory || p.category === filterCategory) : true;
@@ -316,10 +323,8 @@ const ProductList = () => {
             if (filterStatus === 'featured') matchesStatus = p.isFeatured;
 
             let matchesStock = true;
-            const totalStock = p.variants?.length > 0 ? (p.stockControl?.totalStock || 0) : (p.stock || 0);
-            if (filterStock === 'in_stock') matchesStock = totalStock > 0;
-            if (filterStock === 'out_of_stock') matchesStock = totalStock <= 0;
-            if (filterStock === 'low_stock') matchesStock = totalStock > 0 && totalStock < 5;
+            const quantities = p.variants?.length ? p.variants.map(v => v.stock) : [p.stock || 0];
+            matchesStock = quantities.some(count => matchesStockCount(count, filterStock));
 
             return matchesSearch && matchesCategory && matchesStatus && matchesStock;
           });
@@ -374,15 +379,15 @@ const ProductList = () => {
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-[#231b33] text-xs uppercase tracking-[0.22em] shadow-sm">
-                        <th className="w-10 rounded-tl-sm px-4 py-4 text-center text-[#fff7eb]"><input type="checkbox" onChange={handleSelectAll} checked={products.length > 0 && selectedIds.length === products.length} className="h-4 w-4 accent-[#8B6914]" /></th>
-                        <th className="px-4 py-4 font-semibold text-[#fff7eb]">{t?.common?.image || 'Image'}</th>
-                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#fff7eb] transition-colors hover:bg-white/10" onClick={() => handleSort('name')}>{t?.products?.title || 'Product'} {ui.productDetails} <SortIcon field="name" /></th>
-                        <th className="px-6 py-4 font-semibold text-[#fff7eb]">{t?.common?.category || 'Category'}</th>
-                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#fff7eb] transition-colors hover:bg-white/10" onClick={() => handleSort('price')}>{t?.common?.price || 'Price'} <SortIcon field="price" /></th>
-                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#fff7eb] transition-colors hover:bg-white/10" onClick={() => handleSort('stock')}>{ui.stock} <SortIcon field="stock" /></th>
-                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#fff7eb] transition-colors hover:bg-white/10" onClick={() => handleSort('createdAt')}>{ui.date} <SortIcon field="createdAt" /></th>
-                        <th className="px-6 py-4 font-semibold text-[#fff7eb]">{t?.common?.status || 'Status'}</th>
-                        <th className="rounded-tr-sm px-6 py-4 text-right font-semibold text-[#fff7eb]">{t?.common?.actions || 'Actions'}</th>
+                        <th className="w-10 rounded-tl-sm px-4 py-4 text-center text-[#f3f7fc]"><input type="checkbox" onChange={e => handleSelectAll(e, paginatedProducts)} checked={paginatedProducts.length > 0 && paginatedProducts.every(p => selectedIds.includes(p._id))} className="h-4 w-4 accent-[#1D6FE0]" /></th>
+                        <th className="px-4 py-4 font-semibold text-[#f3f7fc]">{t?.common?.image || 'Image'}</th>
+                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10" onClick={() => handleSort('name')}>{t?.products?.title || 'Product'} {ui.productDetails} <SortIcon field="name" /></th>
+                        <th className="px-6 py-4 font-semibold text-[#f3f7fc]">{t?.common?.category || 'Category'}</th>
+                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10" onClick={() => handleSort('price')}>{t?.common?.price || 'Price'} <SortIcon field="price" /></th>
+                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10" onClick={() => handleSort('stock')}>{ui.stock} <SortIcon field="stock" /></th>
+                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10" onClick={() => handleSort('createdAt')}>{ui.date} <SortIcon field="createdAt" /></th>
+                        <th className="px-6 py-4 font-semibold text-[#f3f7fc]">{t?.common?.status || 'Status'}</th>
+                        <th className="rounded-tr-sm px-6 py-4 text-right font-semibold text-[#f3f7fc]">{t?.common?.actions || 'Actions'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -392,7 +397,7 @@ const ProductList = () => {
                         const productFallbackImage = getProductFallbackImage(product);
                         const resolvedImage = resolveProductImage(product, productFallbackImage);
                         const cacheKey = product.updatedAt ? new Date(product.updatedAt).getTime() : Date.now();
-                        const imageSrc = resolvedImage.includes('via.placeholder.com')
+                        const imageSrc = resolvedImage.includes('/placeholder.svg')
                           ? resolvedImage
                           : `${resolvedImage}${resolvedImage.includes('?') ? '&' : '?'}v=${cacheKey}`;
                         const totalStock = product.variants?.length > 0 ? (product.stockControl?.totalStock || 0) : (product.stock || 0);
@@ -401,7 +406,7 @@ const ProductList = () => {
 
                         return (
                           <tr key={product._id} className={`${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-gray-100 transition-colors`}>
-                            <td className="px-4 py-4 text-center"><input type="checkbox" checked={selectedIds.includes(product._id)} onChange={() => handleSelectOne(product._id)} className="w-4 h-4 accent-[#8B6914]" /></td>
+                            <td className="px-4 py-4 text-center"><input type="checkbox" checked={selectedIds.includes(product._id)} onChange={() => handleSelectOne(product._id)} className="w-4 h-4 accent-[#1D6FE0]" /></td>
                             <td className="px-4 py-4">
                               <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-gray-200 bg-white p-1 shadow-sm">
                                 <img
@@ -422,7 +427,7 @@ const ProductList = () => {
                               </div>
                               <div className="text-xs text-gray-500 font-mono tracking-tight">{product.sku}</div>
                               {product.specs?.barcode ? (
-                                <div className="mt-1 text-[11px] text-[#7a6653] font-mono">{ui.barcodeValue}: {product.specs.barcode}</div>
+                                <div className="mt-1 text-[11px] text-[#52637d] font-mono">{ui.barcodeValue}: {product.specs.barcode}</div>
                               ) : null}
                             </td>
                             <td className="px-6 py-4 text-sm text-gray-600">{categoryName}</td>
@@ -435,6 +440,11 @@ const ProductList = () => {
                                 <div className="flex flex-col">
                                   <span className="font-semibold text-blue-600">{product.variants.length} {ui.variants}</span>
                                   <span className={`text-xs font-bold ${stockTone}`}>{totalStock} {ui.pcsTotal}</span>
+                                  <details><summary className="cursor-pointer">{ui.variants} ({product.variants.length})</summary>
+                                    {product.variants.filter(v => matchesStockCount(v.stock, filterStock)).map(v => <div key={v._id || v.sku} className="border-t py-1 text-xs">
+                                      {v.color} · {v.size} · {formatPrice(v.salePrice ?? product.salePrice ?? product.price)} · <strong>{v.stock} {ui.pcs}</strong>
+                                    </div>)}
+                                  </details>
                                   <span className={`text-[11px] font-medium ${stockTone}`}>{stockNotice}</span>
                                 </div>
                               ) : (
@@ -500,3 +510,4 @@ const ProductList = () => {
 
 export default ProductList;
 
+import { catalogSection, matchesStock as matchesStockCount } from '../../../utils/catalog';

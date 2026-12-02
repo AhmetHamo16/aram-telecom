@@ -42,7 +42,7 @@ const getUploadedFileUrl = (file, req) => {
 const resolveUploadedFileUrl = async (file, req, options = {}) => {
   if (!file) return '';
 
-  const { folder = 'melora/products', resourceType = 'image' } = options;
+  const { folder = 'phonepro/products', resourceType = 'image' } = options;
   const localUrl = getUploadedFileUrl(file, req);
 
   if (!hasCloudinaryConfig || !file.path || /^https?:\/\//i.test(file.path)) {

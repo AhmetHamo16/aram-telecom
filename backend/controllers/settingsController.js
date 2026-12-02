@@ -5,7 +5,7 @@ const Setting = require('../models/Setting');
 // @access  Public
 exports.getSettings = async (req, res) => {
   try {
-    let settings = await Setting.findOne();
+    let settings = await Setting.findOne().select('-iban -accountHolder -paymentMethods');
     if (!settings) {
       // Auto-initialize Default settings instance if none exists
       settings = await Setting.create({});

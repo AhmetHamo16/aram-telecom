@@ -4,6 +4,8 @@ import Loader from '../../../components/shared/Loader';
 import useTranslation from '../../../hooks/useTranslation';
 import useLangStore from '../../../store/useLangStore';
 import toast from 'react-hot-toast';
+import { resolveAssetUrl } from '../../../utils/assets';
+import { sections, catalogSection } from '../../../utils/catalog';
 
 const uiMap = {
   en: {
@@ -33,6 +35,15 @@ const CategoryManager = () => {
   const [imageFile, setImageFile] = useState(null);
   const [editingId, setEditingId] = useState(null);
   const [isReordering, setIsReordering] = useState(false);
+  const [fileInputKey, setFileInputKey] = useState(0);
+  const editingCategory = editingId ? categories.find((category) => category._id === editingId) : null;
+  const imagePreviewUrl = imageFile ? URL.createObjectURL(imageFile) : '';
+
+  useEffect(() => {
+    return () => {
+      if (imagePreviewUrl) URL.revokeObjectURL(imagePreviewUrl);
+    };
+  }, [imagePreviewUrl]);
   const getErrorMessage = (err) => {
     const apiMessage = err?.response?.data?.message;
     if (!apiMessage) return ui.saveFailed;
@@ -132,6 +143,7 @@ const CategoryManager = () => {
       setFormData({ nameEn: '', nameAr: '', nameTr: '', descriptionEn: '' });
       setImageFile(null);
       setEditingId(null);
+      setFileInputKey((current) => current + 1);
       fetchCategories();
     } catch (err) {
       console.error(err);
@@ -175,7 +187,7 @@ const CategoryManager = () => {
               <h2 className="text-lg font-medium">{editingId ? t?.categories?.editCategory || 'Edit Category' : t?.categories?.addCategory || 'Add New Category'}</h2>
               {editingId && (
                 <button 
-                  onClick={() => { setEditingId(null); setFormData({ nameEn: '', nameAr: '', nameTr: '', descriptionEn: '' }); }}
+                  onClick={() => { setEditingId(null); setFormData({ nameEn: '', nameAr: '', nameTr: '', descriptionEn: '' }); setImageFile(null); setFileInputKey((current) => current + 1); }}
                   className="text-xs text-gray-500 hover:text-black"
                 >
                   {t?.common?.cancel || 'Cancel Edit'}
@@ -183,6 +195,13 @@ const CategoryManager = () => {
               )}
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
+              {!editingId && <select aria-label={{ ar: 'أقسام المتجر', en: 'Store departments', tr: 'Mağaza bölümleri' }[language]} className="w-full border p-2" value={sections.find(row => row[2] === formData.nameEn)?.[0] || ''} onChange={e => {
+                const row = sections.find(([key]) => key === e.target.value);
+                setFormData(prev => ({ ...prev, nameAr: row?.[1] || '', nameEn: row?.[2] || '', nameTr: row?.[3] || '' }));
+              }}>
+                <option value="">{{ ar: 'فئة مخصصة أو قسم جاهز', en: 'Custom category or store department', tr: 'Özel kategori veya mağaza bölümü' }[language]}</option>
+                {sections.filter(([key]) => !categories.some(category => catalogSection({ category }) === key)).map(row => <option key={row[0]} value={row[0]}>{row[{ ar: 1, en: 2, tr: 3 }[language]]}</option>)}
+              </select>}
               <div>
                 <label className="block text-sm font-medium mb-1">{t?.categories?.name || 'Name'} (EN)</label>
                 <input required value={formData.nameEn} onChange={e => setFormData({...formData, nameEn: e.target.value})} className="w-full border p-2 focus:outline-none focus:border-black text-sm" />
@@ -201,8 +220,17 @@ const CategoryManager = () => {
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">{t?.categories?.image || 'Category Image'}</label>
-                <input type="file" onChange={e => setImageFile(e.target.files[0])} accept="image/*" className="w-full border p-2 text-sm focus:outline-none focus:border-black" />
-                {editingId && <p className="text-xs text-gray-500 mt-1">Leave empty to keep existing image</p>}
+                <input key={fileInputKey} type="file" onChange={e => setImageFile(e.target.files[0] || null)} accept="image/*" className="w-full border p-2 text-sm focus:outline-none focus:border-black" />
+                {editingId && <p className="text-xs text-gray-500 mt-1">{t?.categories?.keepImage || 'Leave empty to keep the current image'}</p>}
+                {(imagePreviewUrl || editingCategory?.image) && (
+                  <div className="mt-3 overflow-hidden rounded border border-gray-200 bg-gray-50">
+                    <img
+                      src={imagePreviewUrl || resolveAssetUrl(editingCategory?.image)}
+                      alt="Category preview"
+                      className="h-40 w-full object-cover"
+                    />
+                  </div>
+                )}
               </div>
               <button type="submit" className="w-full bg-black text-white py-2 font-medium text-sm hover:bg-gold transition-colors">
                 {editingId ? t?.common?.save || 'Save Changes' : t?.categories?.addCategory || 'Add Category'}
@@ -217,9 +245,10 @@ const CategoryManager = () => {
             {loading ? <Loader /> : (
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-[#1a1a2e] text-white text-xs uppercase tracking-wider">
-                    <th className="px-6 py-4 font-medium w-24 rounded-tl-sm">Order</th>
-                    <th className="px-6 py-4 font-medium">{t?.categories?.name || 'Name'} (EN)</th>
+	                  <tr className="bg-[#1a1a2e] text-white text-xs uppercase tracking-wider">
+	                    <th className="px-6 py-4 font-medium w-24 rounded-tl-sm">{t?.categories?.order || 'Order'}</th>
+	                    <th className="px-6 py-4 font-medium">{t?.categories?.imageCol || 'Image'}</th>
+	                    <th className="px-6 py-4 font-medium">{t?.categories?.name || 'Name'} (EN)</th>
                     <th className="px-6 py-4 font-medium">{t?.categories?.name || 'Name'} (AR)</th>
                     <th className="px-6 py-4 font-medium">{t?.categories?.name || 'Name'} (TR)</th>
                     <th className="px-6 py-4 font-medium text-center">{t?.common?.status || 'Status'}</th>
@@ -230,10 +259,19 @@ const CategoryManager = () => {
                   {categories.map((cat, index) => (
                     <tr key={cat._id} className={`transition-colors flex-col sm:table-row ${cat.isActive ? (index % 2 === 0 ? 'bg-white' : 'bg-gray-50') : 'bg-gray-100 opacity-75'} hover:bg-gray-100`}>
                       <td className="px-6 py-4 text-sm text-black flex flex-col gap-1 items-start w-24">
-                        <button onClick={() => moveUp(index)} disabled={index === 0} className={`text-[10px] px-2 py-0.5 border rounded ${index === 0 ? 'text-gray-300 border-gray-100' : 'hover:bg-gray-100'}`}>▲ UP</button>
-                        <button onClick={() => moveDown(index)} disabled={index === categories.length - 1} className={`text-[10px] px-2 py-0.5 border rounded ${index === categories.length - 1 ? 'text-gray-300 border-gray-100' : 'hover:bg-gray-100'}`}>▼ DN</button>
+                        <button onClick={() => moveUp(index)} disabled={index === 0} className={`text-[10px] px-2 py-0.5 border rounded ${index === 0 ? 'text-gray-300 border-gray-100' : 'hover:bg-gray-100'}`}>▲ {t?.categories?.up || 'Up'}</button>
+                        <button onClick={() => moveDown(index)} disabled={index === categories.length - 1} className={`text-[10px] px-2 py-0.5 border rounded ${index === categories.length - 1 ? 'text-gray-300 border-gray-100' : 'hover:bg-gray-100'}`}>▼ {t?.categories?.down || 'Down'}</button>
                       </td>
-                      <td className="px-6 py-4 text-sm text-black font-medium">{cat.name?.en}</td>
+	                      <td className="px-6 py-4">
+	                        <div className="h-14 w-14 overflow-hidden rounded border border-gray-200 bg-gray-50">
+	                          {cat.image ? (
+	                            <img src={resolveAssetUrl(cat.image)} alt={cat.name?.en || 'Category'} className="h-full w-full object-cover" />
+	                          ) : (
+	                            <div className="flex h-full w-full items-center justify-center text-[10px] text-gray-400">{t?.categories?.noImage || 'No image'}</div>
+	                          )}
+	                        </div>
+	                      </td>
+	                      <td className="px-6 py-4 text-sm text-black font-medium">{cat.name?.en}</td>
                       <td className="px-6 py-4 text-sm text-black" dir="rtl">{cat.name?.ar}</td>
                       <td className="px-6 py-4 text-sm text-black">{cat.name?.tr}</td>
                       <td className="px-6 py-4 text-center">
@@ -252,7 +290,7 @@ const CategoryManager = () => {
                     </tr>
                   ))}
                   {categories.length === 0 && (
-                    <tr><td colSpan="6" className="text-center py-6 text-gray-500">{ui.noCategories}</td></tr>
+	                    <tr><td colSpan="7" className="text-center py-6 text-gray-500">{ui.noCategories}</td></tr>
                   )}
                 </tbody>
               </table>

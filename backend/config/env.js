@@ -4,10 +4,9 @@ const parseOrigins = (value) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
-const defaultProductionOrigins = [
-  'https://meloramoda.com',
-  'https://www.meloramoda.com',
-];
+const developmentOrigins = ['localhost', '127.0.0.1'].flatMap((host) =>
+  [5173, 5178].map((port) => `http://${host}:${port}`)
+);
 
 const validateEnv = () => {
   const missing = [];
@@ -18,8 +17,18 @@ const validateEnv = () => {
     }
   });
 
-  if (process.env.NODE_ENV === 'production' && !process.env.CLIENT_URL && !process.env.CLIENT_URLS) {
-    missing.push('CLIENT_URL or CLIENT_URLS');
+  const configured = process.env.CORS_ORIGINS !== undefined
+    ? parseOrigins(process.env.CORS_ORIGINS)
+    : [...parseOrigins(process.env.CLIENT_URLS), ...parseOrigins(process.env.CLIENT_URL)];
+  for (const origin of configured) {
+    let url;
+    try { url = new URL(origin); } catch { /* rejected below */ }
+    if (!url || !['https:', 'http:'].includes(url.protocol) || origin.includes('*') || url.origin !== origin) {
+      throw new Error('CORS configuration must contain exact HTTP(S) origins without paths or wildcards.');
+    }
+  }
+  if (process.env.NODE_ENV === 'production' && !configured.length) {
+    missing.push('CORS_ORIGINS');
   }
 
   if (missing.length) {
@@ -39,11 +48,8 @@ const validateEnv = () => {
   return {
     allowedOrigins: Array.from(
       new Set([
-        ...parseOrigins(process.env.CLIENT_URLS),
-        ...parseOrigins(process.env.CLIENT_URL),
-        ...defaultProductionOrigins,
-        'http://localhost:5173',
-        'http://127.0.0.1:5173',
+        ...configured,
+        ...(!process.env.NODE_ENV || process.env.NODE_ENV === 'development' ? developmentOrigins : []),
       ])
     ),
   };

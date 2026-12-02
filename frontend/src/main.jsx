@@ -14,7 +14,7 @@ if ('serviceWorker' in navigator) {
         await Promise.all(keys.map((key) => window.caches.delete(key)));
       }
 
-      console.log('Melora caches cleared and service workers unregistered');
+      console.log('ARAM caches cleared and service workers unregistered');
     } catch (err) {
       console.error('Failed to clear service worker cache', err);
     }

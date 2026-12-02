@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96" role="img" aria-label="ARAM Telecom">
+  <rect width="240" height="96" rx="18" fill="#0f2a4d"/>
+  <g transform="translate(24 20)">
+    <rect x="0" y="0" width="34" height="56" rx="8" fill="none" stroke="#5aa2ff" stroke-width="4"/>
+    <rect x="12" y="6" width="10" height="3" rx="1.5" fill="#5aa2ff"/>
+    <circle cx="17" cy="47" r="3" fill="#5aa2ff"/>
+  </g>
+  <text x="72" y="56" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="800" letter-spacing="3">ARAM</text>
+  <text x="74" y="76" fill="#8fbfff" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" letter-spacing="6.2">TELECOM</text>
+</svg>

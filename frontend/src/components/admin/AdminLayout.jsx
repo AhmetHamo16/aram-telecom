@@ -74,7 +74,7 @@ const AdminLayout = () => {
       alertSilenced: 'Alert sound stopped',
       orderPreparingNow: 'The order is now being prepared.',
       logout: 'Logout',
-      developedWith: 'Developed with Melora',
+      developedWith: 'Developed with ARAM',
       returnToStore: 'Return to Store',
     },
     ar: {
@@ -111,12 +111,12 @@ const AdminLayout = () => {
       alertSilenced: 'تم إيقاف صوت التنبيه',
       orderPreparingNow: 'تم تحويل الطلب إلى قيد التجهيز.',
       logout: 'تسجيل الخروج',
-      developedWith: 'تم تطويره مع Melora',
+      developedWith: 'تم تطويره مع ARAM',
       returnToStore: 'العودة إلى المتجر',
     },
     tr: {
       dashboard: 'Kontrol Paneli',
-      products: 'Urunler',
+      products: 'Ürünler',
       categories: 'Kategoriler',
       orders: 'Siparisler',
       users: 'Kullanicilar',
@@ -132,23 +132,23 @@ const AdminLayout = () => {
       orderDetails: 'Siparis Detayi',
       viewStore: 'Magazayi Goster',
       orderAlerts: 'Siparis Uyarilari',
-      newOrderArrived: 'Magazaya yeni bir online siparis geldi.',
+      newOrderArrived: 'Mağazaya yeni bir online sipariş geldi.',
       pendingCount: 'bekliyor',
-      guestCustomer: 'Misafir Musteri',
+      guestCustomer: 'Misafir Müşteri',
       receiptWaiting: 'Dekont inceleme bekliyor',
       noPaymentAlerts: 'Yeni odeme uyarisi yok',
-      viewAllOrders: 'Tum siparisleri gor',
+      viewAllOrders: 'Tüm siparişleri gör',
       myProfile: 'Profilim',
       accountSettings: 'Hesap Ayarlari',
       testSound: 'Bildirim Sesini Test Et',
       stopSound: 'Bildirim Sesini Durdur',
       stopForNow: 'Simdilik Durdur',
       preparing: 'Hazirlaniyor',
-      paymentPending: 'Odeme dogrulamasi halen gerekli',
+      paymentPending: 'Ödeme doğrulaması hâlâ gerekli',
       alertSilenced: 'Uyari sesi durduruldu',
       orderPreparingNow: 'Siparis hazirlaniyor durumuna alindi.',
       logout: 'Cikis Yap',
-      developedWith: 'Melora ile gelistirildi',
+      developedWith: 'ARAM ile gelistirildi',
       returnToStore: 'Magazaya Don',
     }
   };
@@ -306,14 +306,14 @@ const AdminLayout = () => {
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="flex h-screen bg-white flex-col md:flex-row font-sans">
       <div className="md:hidden bg-[#1a1a2e] dark:bg-[#111111] text-beige p-4 flex justify-between items-center z-30 relative">
-        <Link to="/admin" className="text-xl font-serif text-[#8B6914] tracking-widest uppercase">
-          {t?.sidebar?.adminPortal || 'Melora Admin'}
+        <Link to="/admin" className="text-xl font-serif text-[#1D6FE0] tracking-widest uppercase">
+          {t?.sidebar?.adminPortal || 'ARAM Admin'}
         </Link>
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={handleTestSound}
-            className="rounded bg-[#d1a85d] px-2 py-1 text-[11px] font-semibold text-[#1d1730] hover:bg-[#c39b50]"
+            className="rounded bg-[#5aa2ff] px-2 py-1 text-[11px] font-semibold text-[#1d1730] hover:bg-[#c39b50]"
           >
             {ui.testSound}
           </button>
@@ -344,7 +344,7 @@ const AdminLayout = () => {
       <div className={`${isMobileMenuOpen ? 'fixed inset-y-0 left-0 w-64 pt-16' : 'hidden'} md:relative md:block md:w-64 bg-[#1a1a2e] dark:bg-[#111111] text-beige flex-shrink-0 transition-all z-20 shadow-xl flex flex-col justify-between`}>
         <div>
           <div className="p-6 hidden md:block border-b border-gray-800 mb-4">
-            <Link to="/admin" className="text-2xl font-serif text-[#8B6914] tracking-widest uppercase block text-center">Melora</Link>
+            <Link to="/admin" className="text-2xl font-serif text-[#1D6FE0] tracking-widest uppercase block text-center">ARAM</Link>
             <span className="block text-center text-[10px] text-beige/50 tracking-[0.3em] uppercase mt-2">{t?.sidebar?.adminPortal || 'Admin Portal'}</span>
           </div>
 
@@ -357,8 +357,8 @@ const AdminLayout = () => {
                   to={item.href}
                   className={`block px-4 py-3 rounded text-sm font-medium transition-all duration-300 transform hover:translate-x-1 ${
                     isActive
-                      ? 'bg-[#8B6914] text-white shadow-md border-l-4 border-gold'
-                      : 'text-beige/70 hover:bg-[#8B6914]/20 hover:text-[#8B6914] border-l-4 border-transparent'
+                      ? 'bg-[#1D6FE0] text-white shadow-md border-l-4 border-gold'
+                      : 'text-beige/70 hover:bg-[#1D6FE0]/20 hover:text-[#1D6FE0] border-l-4 border-transparent'
                   }`}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
@@ -370,7 +370,7 @@ const AdminLayout = () => {
             <div className="pt-2">
               <button
                 onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                className="w-full flex justify-between items-center px-4 py-3 rounded text-sm font-medium transition-all duration-300 transform hover:translate-x-1 text-beige/70 hover:bg-[#8B6914]/20 hover:text-[#8B6914] border-l-4 border-transparent"
+                className="w-full flex justify-between items-center px-4 py-3 rounded text-sm font-medium transition-all duration-300 transform hover:translate-x-1 text-beige/70 hover:bg-[#1D6FE0]/20 hover:text-[#1D6FE0] border-l-4 border-transparent"
               >
                 <span>{t?.sidebar?.settings || ui.settings}</span>
                 <span className="text-xs">{isSettingsOpen ? '-' : '+'}</span>
@@ -384,7 +384,7 @@ const AdminLayout = () => {
                       <Link
                         key={sub.name}
                         to={sub.href}
-                        className={`block px-4 py-2 text-xs font-medium rounded transition-all duration-300 hover:translate-x-1 ${isActive ? 'text-[#8B6914] font-bold' : 'text-beige/60 hover:text-[#8B6914]'}`}
+                        className={`block px-4 py-2 text-xs font-medium rounded transition-all duration-300 hover:translate-x-1 ${isActive ? 'text-[#1D6FE0] font-bold' : 'text-beige/60 hover:text-[#1D6FE0]'}`}
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         {sub.name}
@@ -442,7 +442,7 @@ const AdminLayout = () => {
             <button
               type="button"
               onClick={handleTestSound}
-              className="hidden lg:block rounded border border-[#d1a85d] px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1d1730] bg-[#f6e7bf] hover:bg-[#edd8a1] transition-colors"
+              className="hidden lg:block rounded border border-[#5aa2ff] px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1d1730] bg-[#dbe9fb] hover:bg-[#bcd5f5] transition-colors"
             >
               {ui.testSound}
             </button>
@@ -496,7 +496,7 @@ const AdminLayout = () => {
                           <button
                             type="button"
                             onClick={() => handlePrepareAlert(order)}
-                            className="rounded-lg border border-[#d7c1a2] bg-[#f6ead8] px-3 py-1.5 text-[11px] font-semibold text-[#5f4321] hover:bg-[#eddcc6]"
+                            className="rounded-lg border border-[#c3d3e8] bg-[#e8eff8] px-3 py-1.5 text-[11px] font-semibold text-[#1d3a66] hover:bg-[#eddcc6]"
                           >
                             {ui.preparing}
                           </button>
@@ -531,7 +531,7 @@ const AdminLayout = () => {
                 className={`flex items-center focus:outline-none ${isRtl ? 'space-x-reverse space-x-2' : 'space-x-2'}`}
               >
                 <span className="text-sm font-medium text-gray-600 hover:text-black transition-colors">{user?.name || 'Admin'}</span>
-                <div className="w-8 h-8 bg-[#1a1a2e] rounded-full flex items-center justify-center text-[#8B6914] shadow-sm font-serif">
+                <div className="w-8 h-8 bg-[#1a1a2e] rounded-full flex items-center justify-center text-[#1D6FE0] shadow-sm font-serif">
                   {user?.name?.charAt(0) || 'A'}
                 </div>
               </button>
@@ -556,9 +556,11 @@ const AdminLayout = () => {
         </header>
 
         <main className={`flex-1 p-4 pt-6 md:p-8 md:pt-10 ${isRtl ? 'text-right' : 'text-left'}`}>
-          <div className="mb-6 flex items-center justify-between border-b border-gray-200 pb-4">
-            <h1 className="text-2xl font-serif text-black capitalize tracking-wide">{getPageTitle()}</h1>
-          </div>
+          {['/admin/profile', '/admin/content'].includes(location.pathname) && (
+            <div className="mb-6 flex items-center justify-between border-b border-gray-200 pb-4">
+              <h1 className="text-2xl font-serif text-black capitalize tracking-wide">{getPageTitle()}</h1>
+            </div>
+          )}
           <Outlet />
         </main>
       </div>

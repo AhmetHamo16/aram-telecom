@@ -17,29 +17,18 @@ router.post('/visit', async (req, res) => {
     // Use the backend server's local date string or ISO 
     const dateStr = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
 
-    let record = await Analytics.findOne({ date: dateStr });
-
-    if (!record) {
-      record = await Analytics.create({
-        date: dateStr,
-        visits: 1,
-        uniqueVisitors: [visitorId],
-      });
-
-      return res.status(200).json({ success: true, visits: record.visits, counted: true });
-    }
-
-    if (record.uniqueVisitors.includes(visitorId)) {
-      return res.status(200).json({ success: true, visits: record.visits, counted: false });
-    }
-
-    record.uniqueVisitors.push(visitorId);
-    record.visits += 1;
-    await record.save();
-
-    res.status(200).json({ success: true, visits: record.visits, counted: true });
+    // A pipeline keeps the counter and the set consistent for repeat visitors.
+    const visitor = { $literal: visitorId };
+    const before = await Analytics.collection.findOneAndUpdate({date:dateStr}, [
+      {$set:{uniqueVisitors:{$setUnion:[{$ifNull:['$uniqueVisitors',[]]},[visitor]]},
+        createdAt:{$ifNull:['$createdAt','$$NOW']},updatedAt:'$$NOW'}},
+      {$set:{visits:{$size:'$uniqueVisitors'}}}
+    ],{upsert:true,returnDocument:'before',projection:{visits:1,uniqueVisitors:{$elemMatch:{$eq:visitorId}}}});
+    const counted = !before?.uniqueVisitors?.length;
+    res.json({success:true,counted,visits:(before?.visits || 0)+Number(counted)});
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.warn('Analytics visit not recorded', error.code || error.name);
+    res.sendStatus(204);
   }
 });
 

@@ -22,7 +22,7 @@ router.route('/')
   .post(protect, admin, upload.array('images', 10), createProduct);
 
 router.route('/:slug')
-  .get(getProductBySlug);
+  .get(optionalAuth, getProductBySlug);
 
 router.route('/:id/duplicate')
   .post(protect, admin, duplicateProduct);

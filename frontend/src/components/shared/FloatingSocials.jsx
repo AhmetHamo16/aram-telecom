@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { contentService } from '../../services/contentService';
-import { toWhatsAppUrl } from '../../utils/whatsapp';
+import { toWhatsAppUrl, STORE_WHATSAPP_NUMBER, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL } from '../../utils/whatsapp';
 
 const fallbackLinks = {
-  whatsapp: 'https://wa.me/905057777723',
-  instagram: 'https://www.instagram.com/melora_cantasi?igsh=MmgzbWhoajk2eHps',
-  tiktok: 'https://www.tiktok.com/@meloraantas?_r=1&_t=ZS-94txKQpbGVB'
+  whatsapp: toWhatsAppUrl(STORE_WHATSAPP_NUMBER),
+  instagram: STORE_INSTAGRAM_URL,
+  tiktok: STORE_TIKTOK_URL
 };
 
 const FloatingSocials = () => {

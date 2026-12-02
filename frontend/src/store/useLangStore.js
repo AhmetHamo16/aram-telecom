@@ -37,7 +37,7 @@ const useLangStore = create(
       },
     }),
     {
-      name: 'melora-lang-store',
+      name: 'aram-lang-store',
       onRehydrateStorage: () => (state) => {
         const safeLanguage = supportedLanguages.includes(state?.language) ? state.language : detectPreferredLanguage();
         if (state?.language !== safeLanguage) {

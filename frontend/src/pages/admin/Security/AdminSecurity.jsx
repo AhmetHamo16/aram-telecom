@@ -154,7 +154,7 @@ const AdminSecurity = () => {
         <div className="lg:col-span-2">
           <div className="bg-white shadow-sm border border-gray-100 rounded overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white">
-              <h2 className="text-lg font-medium text-black">{t?.security?.activityLog || 'Admin Activity Log (Last 20)'}</h2>
+              <h2 className="text-lg font-medium text-black">{t?.security?.activityLog || { ar: 'سجل نشاط الإدارة (آخر 20)', en: 'Admin activity log (last 20)', tr: 'Yönetici işlem kaydı (son 20)' }[language] || 'Admin activity log (last 20)'}</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">

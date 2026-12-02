@@ -20,7 +20,7 @@ const useWishlistStore = create(
       }
     }),
     {
-      name: 'melora-wishlist',
+      name: 'aram-wishlist',
     }
   )
 );
