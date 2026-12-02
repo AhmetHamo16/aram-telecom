@@ -35,6 +35,12 @@ const MESSAGES = {
     en: 'Some order details are missing. Please check the form.',
     tr: 'Sipariş bilgileri eksik. Lütfen formu kontrol edin.',
   },
+  PASSWORD_TOO_SHORT: { ar: 'كلمة المرور يجب أن تكون 10 أحرف على الأقل.', en: 'The password must be at least 10 characters.', tr: 'Şifre en az 10 karakter olmalı.' },
+  PASSWORD_INCORRECT: { ar: 'كلمة المرور الحالية غير صحيحة.', en: 'The current password is incorrect.', tr: 'Mevcut şifre yanlış.' },
+  TOO_MANY_ATTEMPTS: { ar: 'محاولات كثيرة. حاول مرة أخرى بعد 15 دقيقة.', en: 'Too many attempts. Try again in 15 minutes.', tr: 'Çok fazla deneme. 15 dakika sonra tekrar deneyin.' },
+  ACCOUNT_BLOCKED: { ar: 'هذا الحساب موقوف. تواصل مع الإدارة.', en: 'This account is blocked. Contact the store admin.', tr: 'Bu hesap engellendi. Yönetici ile iletişime geçin.' },
+  INVALID_CREDENTIALS: { ar: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.', en: 'Incorrect email or password.', tr: 'E-posta veya şifre yanlış.' },
+  STAFF_ONLY: { ar: 'تسجيل الدخول مخصص للإدارة والكاشير فقط.', en: 'Sign-in is for admin and cashier accounts only.', tr: 'Giriş yalnızca yönetici ve kasiyer hesapları içindir.' },
   COUPON_INVALID: { ar: 'رمز الكوبون غير صحيح.', en: 'Invalid coupon code.', tr: 'Geçersiz kupon kodu.' },
   COUPON_EXPIRED: { ar: 'انتهت صلاحية هذا الكوبون.', en: 'This coupon has expired.', tr: 'Bu kuponun süresi dolmuş.' },
   COUPON_LIMIT_REACHED: {

@@ -27,7 +27,9 @@ exports.updateSettings = async (req, res) => {
       settings = await Setting.create(req.body);
     } else {
       // Overwrite properties
-      Object.assign(settings, req.body);
+      const updates = { ...req.body };
+      Object.keys(updates).forEach((key) => { if (key.startsWith('$') || ['_id', '__v', 'createdAt', 'updatedAt'].includes(key)) delete updates[key]; });
+      Object.assign(settings, updates);
       await settings.save();
     }
     

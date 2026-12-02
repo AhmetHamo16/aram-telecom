@@ -11,7 +11,8 @@ const {
 const { protect, optionalAuth } = require('../middleware/auth.middleware');
 const { admin } = require('../middleware/admin.middleware');
 
-router.post('/validate', optionalAuth, validateCoupon);
+const { publicWriteLimiter } = require('../middleware/rateLimit.middleware');
+router.post('/validate', publicWriteLimiter, optionalAuth, validateCoupon);
 
 router.route('/')
   .get(protect, admin, getCoupons)

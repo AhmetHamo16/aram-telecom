@@ -32,17 +32,19 @@ exports.register = async (req, res) => {
 // Login User
 exports.login = async (req, res) => {
   try {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email });
-    if (user && !user.password) {
-      return res.status(400).json({ success: false, message: 'This account does not have a password yet. Please use forgot password to set one.' });
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+    const user = email ? await User.findOne({ email }) : null;
+    if (!user || !password || !(await user.matchPassword(password))) {
+      return res.status(401).json({ success: false, code: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
     }
-    if (!user || !(await user.matchPassword(password))) {
-      return res.status(401).json({ success: false, message: 'Invalid credentials' });
+    if (user.isActive === false) {
+      return res.status(403).json({ success: false, code: 'ACCOUNT_BLOCKED', message: 'This account is blocked.' });
     }
     if (!['admin', 'cashier'].includes(user.role)) {
       return res.status(403).json({
         success: false,
+        code: 'STAFF_ONLY',
         message: 'This login is only for admin and cashier accounts.'
       });
     }
@@ -80,7 +82,10 @@ exports.refreshToken = async (req, res) => {
 
     const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
     const user = await User.findById(decoded.id).select('-password');
-    if (!user) return res.status(401).json({ success: false, message: 'User not found' });
+    const signedOutAfter = user?.lastLogoutAllDate && decoded.iat && decoded.iat * 1000 < user.lastLogoutAllDate.getTime();
+    if (!user || user.isActive === false || signedOutAfter || !['admin', 'cashier'].includes(user.role)) {
+      return res.status(401).json({ success: false, message: 'Not authorized' });
+    }
 
     const newTokens = generateTokens(user._id);
     
@@ -95,8 +100,8 @@ exports.refreshToken = async (req, res) => {
 // Forgot Password
 exports.forgotPassword = async (req, res) => {
   try {
-    const { email } = req.body;
-    const user = await User.findOne({ email });
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const user = email ? await User.findOne({ email, isActive: { $ne: false } }) : null;
 
     if (user) {
       const resetToken = user.createPasswordResetToken();
@@ -128,7 +133,7 @@ exports.resetPassword = async (req, res) => {
   try {
     const hashedToken = crypto
       .createHash('sha256')
-      .update(req.params.token)
+      .update(String(req.params.token || ''))
       .digest('hex');
 
     const user = await User.findOne({
@@ -141,13 +146,15 @@ exports.resetPassword = async (req, res) => {
     }
 
     const { password } = req.body;
-    if (!password || String(password).trim().length < 6) {
-      return res.status(400).json({ success: false, message: 'Password must be at least 6 characters long.' });
+    if (typeof password !== 'string' || password.trim().length < 10) {
+      return res.status(400).json({ success: false, code: 'PASSWORD_TOO_SHORT', message: 'Password must be at least 10 characters long.' });
     }
 
     user.password = password;
     user.resetPasswordToken = undefined;
     user.resetPasswordExpire = undefined;
+    // A reset signs the account out everywhere (in case the old password leaked).
+    user.lastLogoutAllDate = new Date();
     await user.save();
 
     res.status(200).json({ success: true, message: 'Password reset successful.' });

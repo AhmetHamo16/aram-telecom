@@ -8,7 +8,7 @@ const Analytics = require('../models/Analytics');
 router.post('/visit', async (req, res) => {
   try {
     const visitorId = String(req.body?.visitorId || '').trim();
-    if (!visitorId) {
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(visitorId)) {
       return res.status(400).json({ success: false, message: 'visitorId is required' });
     }
 

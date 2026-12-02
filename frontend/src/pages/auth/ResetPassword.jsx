@@ -47,7 +47,7 @@ const ResetPassword = () => {
                 type="password"
                 {...register('password', {
                   required: 'Password is required',
-                  minLength: { value: 6, message: 'Password must be at least 6 characters' }
+                  minLength: { value: 10, message: 'Password must be at least 10 characters / كلمة المرور 10 أحرف على الأقل' }
                 })}
                 className={`w-full border p-3 focus:outline-none transition-colors ${errors.password ? 'border-red-500' : 'border-gray-300 focus:border-black'}`}
               />

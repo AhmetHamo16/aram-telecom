@@ -995,7 +995,7 @@ exports.getPublicOrderStatus = async (req, res) => {
         status: order.status,
         trackingNumber: order.trackingNumber || '',
         preferredLanguage: getOrderPreferredLanguage(order),
-        fullName: order.shippingAddress?.fullName || '',
+        fullName: String(order.shippingAddress?.fullName || '').trim().split(/\s+/)[0] || '',
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
         items: (order.items || []).map((item) => ({

@@ -11,21 +11,21 @@ const uiMap = {
   en: {
     changePassword: 'Change Password', currentPassword: 'Current Password', newPassword: 'New Password', confirmNewPassword: 'Confirm New Password',
     updating: 'Updating...', updatePassword: 'Update Password', sessionControl: 'Session Control', sessionHelp: 'Forcefully invalidate all currently active tokens across all devices. This will log everyone out instantly, including you.',
-    logoutAll: 'Logout All Sessions', noMatch: 'New passwords do not match', shortPass: 'Password must be at least 6 characters', passUpdated: 'Password updated successfully', passFailed: 'Failed to update password',
+    logoutAll: 'Logout All Sessions', noMatch: 'New passwords do not match', shortPass: 'Password must be at least 10 characters', passUpdated: 'Password updated successfully', passFailed: 'Failed to update password',
     confirmLogoutAll: 'Are you sure you want to terminate all active sessions globally? You will be logged out immediately.', sessionsTerminated: 'All sessions terminated.', sessionsFailed: 'Failed to terminate sessions',
     timestamp: 'Timestamp', admin: 'Admin', action: 'Action', resource: 'Resource', unknown: 'Unknown', noActivity: 'No activity logged yet.'
   },
   ar: {
     changePassword: 'تغيير كلمة المرور', currentPassword: 'كلمة المرور الحالية', newPassword: 'كلمة المرور الجديدة', confirmNewPassword: 'تأكيد كلمة المرور الجديدة',
     updating: 'جارٍ التحديث...', updatePassword: 'تحديث كلمة المرور', sessionControl: 'التحكم بالجلسات', sessionHelp: 'هذا الإجراء ينهي كل الجلسات النشطة على جميع الأجهزة، وسيتم تسجيل خروجك فورًا.',
-    logoutAll: 'تسجيل خروج كل الجلسات', noMatch: 'كلمتا المرور الجديدتان غير متطابقتين', shortPass: 'يجب أن تكون كلمة المرور 6 أحرف على الأقل', passUpdated: 'تم تحديث كلمة المرور بنجاح', passFailed: 'تعذر تحديث كلمة المرور',
+    logoutAll: 'تسجيل خروج كل الجلسات', noMatch: 'كلمتا المرور الجديدتان غير متطابقتين', shortPass: 'يجب أن تكون كلمة المرور 10 أحرف على الأقل', passUpdated: 'تم تحديث كلمة المرور بنجاح', passFailed: 'تعذر تحديث كلمة المرور',
     confirmLogoutAll: 'هل تريدين إنهاء كل الجلسات النشطة؟ سيتم تسجيل خروجك فورًا.', sessionsTerminated: 'تم إنهاء كل الجلسات.', sessionsFailed: 'تعذر إنهاء الجلسات',
     timestamp: 'الوقت', admin: 'الأدمن', action: 'الإجراء', resource: 'المورد', unknown: 'غير معروف', noActivity: 'لا يوجد سجل نشاط بعد.'
   },
   tr: {
     changePassword: 'Sifreyi Degistir', currentPassword: 'Mevcut Sifre', newPassword: 'Yeni Sifre', confirmNewPassword: 'Yeni Sifreyi Onayla',
     updating: 'Guncelleniyor...', updatePassword: 'Sifreyi Guncelle', sessionControl: 'Oturum Kontrolu', sessionHelp: 'Tum cihazlardaki aktif oturumlari zorla sonlandirir. Siz dahil herkes cikis yapar.',
-    logoutAll: 'Tum Oturumlardan Cikis Yap', noMatch: 'Yeni sifreler eslesmiyor', shortPass: 'Sifre en az 6 karakter olmali', passUpdated: 'Sifre basariyla guncellendi', passFailed: 'Sifre guncellenemedi',
+    logoutAll: 'Tum Oturumlardan Cikis Yap', noMatch: 'Yeni sifreler eslesmiyor', shortPass: 'Sifre en az 10 karakter olmali', passUpdated: 'Sifre basariyla guncellendi', passFailed: 'Sifre guncellenemedi',
     confirmLogoutAll: 'Tum aktif oturumlari sonlandirmak istediginize emin misiniz? Hemen cikis yapacaksiniz.', sessionsTerminated: 'Tum oturumlar sonlandirildi.', sessionsFailed: 'Oturumlar sonlandirilamadi',
     timestamp: 'Zaman', admin: 'Admin', action: 'Islem', resource: 'Kaynak', unknown: 'Bilinmiyor', noActivity: 'Henuz aktivite kaydi yok.'
   }
@@ -72,7 +72,7 @@ const AdminSecurity = () => {
     if (passData.newPassword !== passData.confirmPassword) {
       return toast.error(ui.noMatch);
     }
-    if (passData.newPassword.length < 6) {
+    if (passData.newPassword.length < 10) {
       return toast.error(ui.shortPass);
     }
     

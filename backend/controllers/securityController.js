@@ -15,9 +15,12 @@ exports.changePassword = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
+    if (typeof newPassword !== 'string' || newPassword.length < 10) {
+      return res.status(400).json({ success: false, code: 'PASSWORD_TOO_SHORT', message: 'Password must be at least 10 characters long.' });
+    }
     const isMatch = await user.matchPassword(currentPassword);
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Current password is incorrect' });
+      return res.status(401).json({ success: false, code: 'PASSWORD_INCORRECT', message: 'Current password is incorrect' });
     }
 
     user.password = newPassword;

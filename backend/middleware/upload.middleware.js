@@ -11,11 +11,8 @@ const isAllowedImageFile = (file = {}) => {
   const mime = String(file.mimetype || '').toLowerCase();
   const ext = path.extname(file.originalname || '').toLowerCase();
 
-  if (mime.startsWith('image/')) {
-    return true;
-  }
-
-  return allowedImageExtensions.has(ext);
+  const allowedMimes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif', 'image/pjpeg']);
+  return allowedMimes.has(mime) && allowedImageExtensions.has(ext);
 };
 
 const localDiskStorage = multer.diskStorage({

@@ -3,12 +3,36 @@ const { safeDestroy } = require('../config/cloudinary');
 const mongoose = require('mongoose');
 const { resolveUploadedFileUrl } = require('../utils/uploadedFile');
 
-// Helper to extract Cloudinary public_id from URL
+// Cloudinary public_id (with its folder) from a delivery URL such as
+// https://res.cloudinary.com/<cloud>/image/upload/v123/phonepro/products/abc.jpg -> phonepro/products/abc
 const extractPublicId = (url) => {
-  if (!url) return null;
-  const parts = url.split('/');
-  const fileWithExtension = parts[parts.length - 1];
-  return fileWithExtension.split('.')[0];
+  const match = String(url || '').match(/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/(?:[^/]*,[^/]*\/)*(?:v\d+\/)?(.+?)(?:\.[a-z0-9]+)?$/i);
+  return match ? decodeURIComponent(match[1]) : null;
+};
+
+// Deletes images from Cloudinary only when no product (including duplicates) still uses them.
+const destroyUnusedImages = async (urls) => {
+  for (const url of new Set(urls)) {
+    const publicId = extractPublicId(url);
+    if (!publicId) continue;
+    if (await Product.exists({ 'images.url': url })) continue;
+    await safeDestroy(publicId);
+  }
+};
+
+const imageUrl = (img) => (typeof img === 'string' ? img : img?.url);
+
+// Only keep well-formed image entries sent by the admin form.
+const cleanImageList = (list) => (Array.isArray(list) ? list : [])
+  .map((img) => (typeof img === 'string' ? { url: img } : img))
+  .filter((img) => img && typeof img.url === 'string' && /^(https?:\/\/|\/)/i.test(img.url))
+  .map((img) => ({ url: img.url, altText: typeof img.altText === 'string' ? img.altText : undefined, isMain: Boolean(img.isMain), sortOrder: Number(img.sortOrder) || 0 }));
+
+// Mongo update operators must never come from a request body.
+const stripOperators = (data) => {
+  Object.keys(data).forEach((key) => { if (key.startsWith('$') || key.includes('.')) delete data[key]; });
+  ['_id', '__v', 'createdAt', 'updatedAt', 'existingImages', 'replaceImages', 'clearImages'].forEach((key) => delete data[key]);
+  return data;
 };
 
 // Helper to safely parse JSON from FormData
@@ -257,13 +281,12 @@ exports.createProduct = async (req, res) => {
     }
     
     // Process Images
+    stripOperators(productData);
     let existingImages = [];
     if (req.body.existingImages) {
-      try {
-        existingImages = JSON.parse(req.body.existingImages);
-      } catch (e) {
-        existingImages = Array.isArray(req.body.existingImages) ? req.body.existingImages : [];
-      }
+      let raw = req.body.existingImages;
+      if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { raw = []; } }
+      existingImages = cleanImageList(raw);
     }
     let uploadedImages = [];
     if (req.files && req.files.length > 0) {
@@ -303,57 +326,35 @@ exports.updateProduct = async (req, res) => {
       }
     }
     
-    // Process Images
-    let existingImages = [];
-    if (req.body.existingImages) {
-      try {
-        existingImages = JSON.parse(req.body.existingImages);
-      } catch (e) {
-        existingImages = Array.isArray(req.body.existingImages) ? req.body.existingImages : [];
-      }
-    }
-    const shouldReplaceImages = req.body.replaceImages === 'true';
-    if (shouldReplaceImages) {
-      existingImages = [];
-    }
-    
-    // Find old product to detect deleted images
-    const oldProduct = await Product.findById(req.params.id);
+    const oldProduct = await Product.findById(req.params.id).select('images');
     if (!oldProduct) return res.status(404).json({ success: false, message: 'Product not found' });
-    
-    // Calculate images to delete
-    // `existingImages` might be array of strings, or objects. Standardize it to URLs to compare:
-    const retainedUrls = existingImages.map(img => typeof img === 'string' ? img : img.url);
-    oldProduct.images.forEach(oldImg => {
-      if (!retainedUrls.includes(oldImg.url)) {
-        const publicId = extractPublicId(oldImg.url);
-        if (publicId) {
-          safeDestroy(`phonepro/products/${publicId}`);
-        }
-      }
-    });
 
-    if (req.files && req.files.length > 0) {
-      const normalizedExistingImages = existingImages.map((image, index) => ({
-        ...(typeof image === 'string' ? { url: image } : image),
-        isMain: false,
-        sortOrder: req.files.length + index,
-      }));
+    // Images change only when the request really carries an image list. A partial update
+    // (for example toggling isActive from the product list) must never touch them.
+    const hasFiles = Array.isArray(req.files) && req.files.length > 0;
+    const sendsList = req.body.existingImages !== undefined;
+    const clears = req.body.clearImages === 'true' || req.body.replaceImages === 'true';
+    const changesImages = hasFiles || sendsList || clears;
 
-      const addedImages = await Promise.all(req.files.map(async (file, index) => ({
+    let existingImages = [];
+    if (sendsList && !clears) {
+      let raw = req.body.existingImages;
+      if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { raw = []; } }
+      existingImages = cleanImageList(raw);
+    }
+
+    stripOperators(updateData);
+    delete updateData.images;
+
+    if (changesImages) {
+      const addedImages = hasFiles ? await Promise.all(req.files.map(async (file, index) => ({
         url: await resolveUploadedFileUrl(file, req, { folder: 'phonepro/products', resourceType: 'image' }),
         altText: updateData.name?.en || 'Product Image',
         isMain: index === 0,
         sortOrder: index
-      })));
-
-      updateData.images = [...addedImages, ...normalizedExistingImages];
-    } else if (req.body.existingImages !== undefined) {
-      updateData.images = existingImages;
-    } else if (req.body.clearImages === 'true') {
-      updateData.images = [];
-    } else {
-      delete updateData.images;
+      }))) : [];
+      const kept = existingImages.map((image, index) => ({ ...image, isMain: hasFiles ? false : index === 0, sortOrder: addedImages.length + index }));
+      updateData.images = [...addedImages, ...kept];
     }
 
     updateData = normalizeStockData(updateData);
@@ -363,6 +364,13 @@ exports.updateProduct = async (req, res) => {
       runValidators: true
     });
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
+
+    // Remove replaced images from storage only after the product was saved.
+    if (changesImages) {
+      const keptUrls = new Set(product.images.map((img) => img.url));
+      destroyUnusedImages(oldProduct.images.map(imageUrl).filter((url) => url && !keptUrls.has(url)))
+        .catch((error) => console.error('Image cleanup failed:', error.message));
+    }
     res.status(200).json({ success: true, data: product });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -377,14 +385,10 @@ exports.deleteProduct = async (req, res) => {
     const product = await Product.findByIdAndDelete(req.params.id);
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
     
-    // Delete images from Cloudinary
-    product.images.forEach(img => {
-       const publicId = extractPublicId(img.url);
-       if (publicId) {
-         safeDestroy(`phonepro/products/${publicId}`);
-       }
-    });
-    
+    // Duplicated products share image URLs, so only delete images nothing else uses.
+    destroyUnusedImages(product.images.map(imageUrl))
+      .catch((error) => console.error('Image cleanup failed:', error.message));
+
     res.status(200).json({ success: true, data: {} });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

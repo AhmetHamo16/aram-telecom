@@ -33,6 +33,13 @@ async function run() {
     console.log(`created  ${section.slug}`);
   }
   console.log(`Done. ${created} categor${created === 1 ? 'y' : 'ies'} created.`);
+
+  // Production runs with autoIndex off: create any missing indexes (never drops existing ones or data).
+  for (const name of ['Product', 'Category', 'Order', 'User']) {
+    require(`../models/${name}`);
+    await mongoose.model(name).createIndexes().catch((error) => console.warn(`${name} indexes: ${error.message}`));
+  }
+  console.log('Indexes are up to date.');
 }
 
 run()

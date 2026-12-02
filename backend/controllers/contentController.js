@@ -37,12 +37,23 @@ exports.updateContent = async (req, res) => {
     if (!content) {
       content = await Content.create(parsedBody);
     } else {
-      if (parsedBody.heroBanner) {
-         content.heroBanner = { ...content.heroBanner, ...parsedBody.heroBanner };
-      }
-      if (parsedBody.aboutUs) {
-         content.aboutUs = { ...content.aboutUs, ...parsedBody.aboutUs };
-      }
+      // Merge each section field by field on plain objects, so saving one part of the page
+      // (for example only the title) never wipes the image or the other texts.
+      const current = content.toObject();
+      const isPlain = (value) => value && typeof value === 'object' && !Array.isArray(value);
+      const deepMerge = (base, patch) => {
+        const result = isPlain(base) ? { ...base } : {};
+        for (const [key, value] of Object.entries(patch || {})) {
+          if (key.startsWith('$')) continue;
+          result[key] = isPlain(value) ? deepMerge(result[key], value) : value;
+        }
+        return result;
+      };
+      const mergeSection = (name) => {
+        if (isPlain(parsedBody[name])) content.set(name, deepMerge(current[name], parsedBody[name]));
+      };
+      mergeSection('heroBanner');
+      mergeSection('aboutUs');
       if (parsedBody.contactInfo) {
          for (const key of ['whatsapp','email','phone','instagram','tiktok']) {
            if (typeof parsedBody.contactInfo[key] === 'string') content.set('contactInfo.' + key, parsedBody.contactInfo[key].trim());
@@ -54,18 +65,10 @@ exports.updateContent = async (req, res) => {
            }
          }
       }
-      if (parsedBody.homeSections) {
-         content.homeSections = { ...content.homeSections, ...parsedBody.homeSections };
-      }
-      if (parsedBody.productPage) {
-         content.productPage = { ...content.productPage, ...parsedBody.productPage };
-      }
-      if (parsedBody.footerText) {
-         content.footerText = { ...content.footerText, ...parsedBody.footerText };
-      }
-      if (parsedBody.announcementBar) {
-         content.announcementBar = { ...content.announcementBar, ...parsedBody.announcementBar };
-      }
+      mergeSection('homeSections');
+      mergeSection('productPage');
+      mergeSection('footerText');
+      mergeSection('announcementBar');
 
       await content.save();
     }
