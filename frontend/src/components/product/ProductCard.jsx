@@ -81,7 +81,6 @@ const ProductCard = ({ product, showOptions = false }) => {
   const options = (field, fallback) => [...new Set((product.variants?.length
     ? stocked.map(option => option[field]) : availableStock > 0 ? fallback || [] : [])
     .map(value => value?.trim()).filter(value => value && !/^standard$/i.test(value)))];
-  const colors = showOptions ? options('color', product.availableColors) : [];
   const sizes = showOptions ? options('size', product.availableSizes).filter(value => /\d\s*(?:gb|tb|mb|جيجا|جيغا|تيرا)/i.test(value)) : [];
   const hasNewBadge = product.badges?.includes('New');
   const hasFeaturedBadge = product.badges?.includes('Featured') || product.isFeatured || Number(product.reviewCount || 0) >= 3;
@@ -161,15 +160,15 @@ const ProductCard = ({ product, showOptions = false }) => {
         <div className="mx-auto mb-2 h-px w-10 bg-[#87acd5] dark:bg-[#87acd5] sm:mb-3 sm:w-12"></div>
         <Link to={`/product/${product.slug || product._id || product.id}`} className="block">
           <h3
-            className="line-clamp-2 min-h-[2.7rem] font-serif text-[11.5px] font-semibold uppercase tracking-[0.08em] text-[#112748] dark:text-[#eef5fc] sm:min-h-0 sm:text-[15px] sm:tracking-[0.2em]"
+            className="line-clamp-2 min-h-[2.7rem] text-[13px] font-semibold leading-snug text-[#112748] dark:text-[#eef5fc] sm:min-h-[2.9rem] sm:text-[15px]"
             title={safeName}
           >
             {safeName}
           </h3>
         </Link>
 
-        <div className="mt-2 flex min-h-[42px] items-center justify-center gap-1.5 sm:mt-3 sm:min-h-0 sm:gap-2">
-          {showOptions && product.salePrice > 0 && product.salePrice < product.price ? (
+        <div className="aram-price-row mt-2 flex min-h-[42px] items-center justify-center gap-1.5 sm:mt-3 sm:min-h-0 sm:gap-2">
+          {product.salePrice > 0 && product.salePrice < product.price ? (
             <><del>{formatPrice(product.price)}</del><strong>{formatPrice(product.salePrice)}</strong></>
           ) : product.isSale ? (
             <>
@@ -186,9 +185,8 @@ const ProductCard = ({ product, showOptions = false }) => {
             </span>
           )}
         </div>
-        <small>{product.reviewCount > 0 ? <><span aria-hidden="true" style={{color:'#a45d00'}}>★ </span>{Number(product.rating).toFixed(1)} / 5 ({product.reviewCount})</> : {ar:'بلا تقييمات بعد',en:'Not rated yet',tr:'Henüz puanlanmadı'}[language]}</small>
+        {product.reviewCount > 0 && <small><span aria-hidden="true" style={{color:'#a45d00'}}>★ </span>{Number(product.rating).toFixed(1)} / 5 ({product.reviewCount})</small>}
         {sizes.length > 0 && <p className="aram-option-line"><bdi>{sizes.join(' / ')}</bdi></p>}
-        {colors.length > 0 && <p className="aram-option-line">{colors.join(' · ')}</p>}
         {stockLevel !== 'out' && (
           <a
             href={quickOrderUrl}

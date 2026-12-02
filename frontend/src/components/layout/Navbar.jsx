@@ -236,7 +236,7 @@ const Navbar = () => {
               <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
                 {user?.role === 'admin' ? (
                   <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
-                    <Link to="/admin" className="text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300">
+                    <Link to="/admin" className="hidden sm:inline text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300">
                       {t.admin}
                     </Link>
                     <Link to="/cashier" className="text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300 hidden sm:block">
@@ -248,7 +248,7 @@ const Navbar = () => {
                     {cashierLabel}
                   </Link>
                 ) : null}
-                <button type="button" onClick={handleLogout} className="text-brand hover:text-gold transition-colors duration-300 text-[10px] sm:text-sm font-medium shrink-0">
+                <button type="button" onClick={handleLogout} className="hidden sm:inline text-brand hover:text-gold transition-colors duration-300 text-[10px] sm:text-sm font-medium shrink-0">
                   {t.logout}
                 </button>
               </div>
