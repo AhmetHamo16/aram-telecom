@@ -33,6 +33,7 @@ Copy `frontend/.env.example` to `frontend/.env`:
 cd backend
 npm install
 npm run setup:catalog          # creates the store categories (phones, used phones, PlayStation, ...)
+npm run cleanup:brand          # report of old "Melora" texts; add -- --apply to replace them
 $env:STAFF_PASSWORD = "a-strong-password"
 npm run create:staff -- --role admin --email admin@your-domain.com --name "Admin"
 npm run create:staff -- --role cashier --email cashier@your-domain.com --name "Cashier"
