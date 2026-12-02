@@ -24,10 +24,10 @@ const AddProduct = () => {
     en: {
       tabs: { general: 'General', specs: 'Specifications', variants: 'Variants & Stock', images: 'Images', seo: 'SEO' },
       basicDetails: 'Basic Details',
-      nameEn: 'Name (EN) *',
+      nameEn: 'Name (EN)',
       nameAr: 'Name (AR)',
       nameTr: 'Name (TR)',
-      descEn: 'Description (EN) *',
+      descEn: 'Description (EN)',
       descAr: 'Description (AR)',
       descTr: 'Description (TR)',
       category: 'Category *',
@@ -72,8 +72,8 @@ const AddProduct = () => {
       colorsPlaceholder: 'Black, Blue, Titanium',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'Failed to add product',
-      requiredName: 'English product name is required.',
-      requiredDescription: 'English description is required.',
+      requiredName: 'Enter the product name in at least one language.',
+      requiredDescription: 'Enter a description in at least one language.',
       requiredPrice: 'Base price is required.',
       requiredCategory: 'Please choose a category.',
       duplicateSku: 'This SKU already exists. A unique SKU is required.',
@@ -81,10 +81,10 @@ const AddProduct = () => {
     ar: {
       tabs: { general: 'عام', specs: 'المواصفات', variants: 'المتغيرات والمخزون', images: 'الصور', seo: 'السيو' },
       basicDetails: 'البيانات الأساسية',
-      nameEn: 'الاسم (EN) *',
+      nameEn: 'الاسم (EN)',
       nameAr: 'الاسم (AR)',
       nameTr: 'الاسم (TR)',
-      descEn: 'الوصف (EN) *',
+      descEn: 'الوصف (EN)',
       descAr: 'الوصف (AR)',
       descTr: 'الوصف (TR)',
       category: 'الفئة *',
@@ -129,8 +129,8 @@ const AddProduct = () => {
       colorsPlaceholder: 'أسود، أزرق، تيتانيوم',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'فشل في إضافة المنتج',
-      requiredName: 'اسم المنتج بالإنجليزية مطلوب.',
-      requiredDescription: 'الوصف بالإنجليزية مطلوب.',
+      requiredName: 'اكتب اسم المنتج بلغة واحدة على الأقل.',
+      requiredDescription: 'اكتب وصف المنتج بلغة واحدة على الأقل.',
       requiredPrice: 'السعر الأساسي مطلوب.',
       requiredCategory: 'يرجى اختيار الفئة.',
       duplicateSku: 'رمز SKU مستخدم بالفعل. يجب أن يكون رمز SKU فريدًا.',
@@ -138,10 +138,10 @@ const AddProduct = () => {
     tr: {
       tabs: { general: 'Genel', specs: 'Ozellikler', variants: 'Varyantlar ve Stok', images: 'Gorseller', seo: 'SEO' },
       basicDetails: 'Temel Bilgiler',
-      nameEn: 'Ad (EN) *',
+      nameEn: 'Ad (EN)',
       nameAr: 'Ad (AR)',
       nameTr: 'Ad (TR)',
-      descEn: 'Aciklama (EN) *',
+      descEn: 'Aciklama (EN)',
       descAr: 'Aciklama (AR)',
       descTr: 'Aciklama (TR)',
       category: 'Kategori *',
@@ -186,8 +186,8 @@ const AddProduct = () => {
       colorsPlaceholder: 'Siyah, Mavi, Titanyum',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'Ürün eklenemedi',
-      requiredName: 'Ingilizce urun adi gereklidir.',
-      requiredDescription: 'Ingilizce aciklama gereklidir.',
+      requiredName: 'Urun adini en az bir dilde yazin.',
+      requiredDescription: 'Aciklamayi en az bir dilde yazin.',
       requiredPrice: 'Temel fiyat gereklidir.',
       requiredCategory: 'Lutfen bir kategori secin.',
       duplicateSku: 'Bu SKU zaten kullaniliyor. SKU benzersiz olmalidir.',
@@ -195,10 +195,10 @@ const AddProduct = () => {
   }[language] || {
     tabs: { general: 'General', specs: 'Specifications', variants: 'Variants & Stock', images: 'Images', seo: 'SEO' },
     basicDetails: 'Basic Details',
-    nameEn: 'Name (EN) *',
+    nameEn: 'Name (EN)',
     nameAr: 'Name (AR)',
     nameTr: 'Name (TR)',
-    descEn: 'Description (EN) *',
+    descEn: 'Description (EN)',
     descAr: 'Description (AR)',
     descTr: 'Description (TR)',
     category: 'Category *',
@@ -243,8 +243,8 @@ const AddProduct = () => {
     colorsPlaceholder: 'Black, Blue, Titanium',
     sizesPlaceholder: '128GB, 256GB, 512GB',
     failedAdd: 'Failed to add product',
-    requiredName: 'English product name is required.',
-    requiredDescription: 'English description is required.',
+    requiredName: 'Enter the product name in at least one language.',
+    requiredDescription: 'Enter a description in at least one language.',
     requiredPrice: 'Base price is required.',
     requiredCategory: 'Please choose a category.',
     duplicateSku: 'This SKU already exists. A unique SKU is required.',
@@ -383,23 +383,26 @@ const AddProduct = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.nameEn.trim()) return toast.error(copy.requiredName);
-    if (!formData.descEn.trim()) return toast.error(copy.requiredDescription);
+    const firstOf = (...values) => values.map((v) => String(v || '').trim()).find(Boolean) || '';
+    const nameEn = firstOf(formData.nameEn, formData.nameAr, formData.nameTr);
+    const descEn = firstOf(formData.descEn, formData.descAr, formData.descTr);
+    if (!nameEn) return toast.error(copy.requiredName);
+    if (!descEn) return toast.error(copy.requiredDescription);
     if (!String(formData.price).trim()) return toast.error(copy.requiredPrice);
     if (!formData.category) return toast.error(copy.requiredCategory);
     setLoading(true);
     try {
       const data = new FormData();
       
-      const finalSlug = formData.slug || slugify(formData.nameEn);
+      const finalSlug = formData.slug || slugify(formData.nameEn || formData.nameTr) || `product-${Date.now().toString(36)}`;
       const finalSku = formData.sku || `SKU-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
       // Multilingual fields using bracket notation
-      data.append('name[en]', formData.nameEn);
+      data.append('name[en]', nameEn);
       if (formData.nameAr) data.append('name[ar]', formData.nameAr);
       if (formData.nameTr) data.append('name[tr]', formData.nameTr);
       
-      data.append('description[en]', formData.descEn);
+      data.append('description[en]', descEn);
       if (formData.descAr) data.append('description[ar]', formData.descAr);
       if (formData.descTr) data.append('description[tr]', formData.descTr);
       
@@ -516,7 +519,7 @@ const AddProduct = () => {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">{copy.nameEn}</label>
-                <input required type="text" name="nameEn" value={formData.nameEn} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
+                <input type="text" name="nameEn" value={formData.nameEn} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">{copy.nameAr}</label>
@@ -530,7 +533,7 @@ const AddProduct = () => {
             
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">{copy.descEn}</label>
-              <textarea required rows="3" name="descEn" value={formData.descEn} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black"></textarea>
+              <textarea rows="3" name="descEn" value={formData.descEn} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black"></textarea>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -556,7 +559,7 @@ const AddProduct = () => {
                </div>
                <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{copy.baseSku}</label>
-                  <input type="text" name="sku" value={formData.sku} onChange={handleChange} placeholder="Optional, auto-generated" className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
+                  <input type="text" name="sku" value={formData.sku} onChange={handleChange} placeholder={{ ar: 'اختياري، يُنشأ تلقائيًا', en: 'Optional, auto-generated', tr: 'İsteğe bağlı, otomatik' }[language] || 'Optional, auto-generated'} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
                </div>
                <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{`${copy.basePrice} (${currencySymbol}) *`}</label>
