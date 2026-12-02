@@ -6,6 +6,7 @@
 - [ ] `CLIENT_URL`, `SITE_URL` and `VITE_SITE_URL` point to the real store domain.
 - [ ] `RESEND_FROM` uses a domain verified in Resend (or SMTP settings are filled).
 - [ ] `npm run setup:catalog` has been run once.
+- [ ] `npm run cleanup:brand -- --apply` has removed the old Melora name (run without --apply first to review).
 - [ ] Admin and cashier accounts created with `npm run create:staff` (strong passwords).
 - [ ] In the admin panel: store email, phone, WhatsApp number, address, IBAN and account holder.
 
