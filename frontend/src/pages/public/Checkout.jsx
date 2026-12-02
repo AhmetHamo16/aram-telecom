@@ -24,7 +24,7 @@ const Checkout = () => {
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(-1);
   const [isUploading, setIsUploading] = useState(false);
 
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm();
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm({ defaultValues: { country: 'Turkey' } });
   const navigate = useNavigate();
 
   // Load real cart data from Zustand store
@@ -93,7 +93,7 @@ const Checkout = () => {
       cartEmpty: 'سلتك فارغة',
       returnToShop: 'العودة إلى المتجر',
       confirmation: 'التأكيد',
-      securePayment: 'دفع آمن ومشفر',
+      securePayment: 'ادفع نقدًا عند استلام طلبك',
       required: 'مطلوب',
     });
   } else if (language === 'tr') {
@@ -102,7 +102,7 @@ const Checkout = () => {
       codDescription: 'Siparisini simdi tamamla, kapiya geldiginde nakit olarak ode.',
       placeCodOrder: 'Kapida Odeme Siparisini Tamamla',
       confirmation: 'Onay',
-      securePayment: '256-Bit SSL Guvenli Odeme',
+      securePayment: 'Siparisinizi teslim alirken nakit odeyin',
       required: 'Gerekli',
     });
   } else {
@@ -111,7 +111,7 @@ const Checkout = () => {
       codDescription: 'Place your order now and pay in cash when it arrives at your door.',
       placeCodOrder: 'Place Cash on Delivery Order',
       confirmation: 'Confirmation',
-      securePayment: '256-Bit SSL Secure Payment',
+      securePayment: 'Pay in cash when your order arrives',
       required: 'Required',
     });
   }
@@ -359,11 +359,7 @@ const Checkout = () => {
                 <div>
                   <label className="block text-sm font-medium mb-1">{t.countryLabel || 'Country'}</label>
                   <select {...register("country", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black bg-white">
-                    <option value="">{t.selectCountry || 'Select Country'}</option>
-                    <option value="Turkey">Turkey</option>
-                    <option value="United Arab Emirates">United Arab Emirates</option>
-                    <option value="United Kingdom">United Kingdom</option>
-                    <option value="United States">United States</option>
+                    <option value="Turkey">{{ ar: 'تركيا', en: 'Turkey', tr: 'Türkiye' }[language] || 'Turkey'}</option>
                   </select>
                   {errors.country && <span className="text-red-500 text-xs mt-1">{ui.required}</span>}
                 </div>

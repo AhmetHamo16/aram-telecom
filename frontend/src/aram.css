@@ -95,7 +95,7 @@
 :root { --aram-fab-bottom: max(20px,env(safe-area-inset-bottom)); }
 .aram-wa-float { position:fixed; z-index:90; right:16px; bottom:var(--aram-fab-bottom); display:grid; place-items:center; width:52px; height:52px; border-radius:50%; background:#12834e; box-shadow:0 4px 14px #122e3740; }
 .aram-wa-float:focus-visible, .aram-top-float:focus-visible { outline:3px solid #53a5eb; outline-offset:3px; }
-@media (max-width:767px) { body:has(.aram-store a[href*="wa.me"][class*="flex-1"]) { --aram-fab-bottom:calc(6rem + env(safe-area-inset-bottom)); } }
+@media (max-width:767px) { body:has(.aram-store a[href*="wa.me"][class*="flex-1"]), body:has(.aram-buy-bar) { --aram-fab-bottom:calc(6rem + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion:reduce) { .aram-reveal,.aram-top-float { transition:none!important; } .aram-reveal { opacity:1!important; transform:none!important; } }
 .aram-arrivals .aram-reveal > .group { height:auto; }
 .aram-compare { margin-block:1rem; background:var(--bg-card); color:var(--text-primary); padding:1rem; }
