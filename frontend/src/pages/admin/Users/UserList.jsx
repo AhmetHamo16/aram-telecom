@@ -213,8 +213,8 @@ const UserList = () => {
               className="w-full sm:w-52 border border-gray-300 p-2 text-sm focus:outline-none focus:border-black transition-colors bg-white"
             >
               <option value="all">{ui.allRoles}</option>
-              <option value="admin">Admin</option>
-              <option value="cashier">Cashier</option>
+              <option value="admin">{t?.users?.roleAdmin || 'Admin'}</option>
+              <option value="cashier">{t?.users?.roleCashier || 'Cashier'}</option>
               <option value="user">{ui.customer}</option>
             </select>
           </div>
@@ -227,7 +227,7 @@ const UserList = () => {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="bg-[#1a1a2e] text-white text-xs uppercase tracking-wider">
-                  <th className="px-6 py-4 font-medium rounded-tl-sm">{t?.users?.name || 'Name'} / Phone</th>
+                  <th className="px-6 py-4 font-medium rounded-tl-sm">{t?.users?.name || 'Name'} / {t?.users?.phone || 'Phone'}</th>
                   <th className="px-6 py-4 font-medium">{t?.users?.email || 'Email'}</th>
                   <th className="px-6 py-4 font-medium">{t?.users?.role || 'Role'} / {t?.common?.status || 'Status'}</th>
                   <th className="px-6 py-4 font-medium">{t?.users?.joinDate || 'Join Date'}</th>
@@ -244,7 +244,7 @@ const UserList = () => {
                     <td className="px-6 py-4 text-sm text-gray-600">{user.email}</td>
                     <td className="px-6 py-4 text-sm flex flex-col items-start gap-1">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase ${user.role === 'admin' ? 'bg-purple-100 text-purple-800' : user.role === 'cashier' ? 'bg-amber-100 text-amber-800' : 'bg-gray-100 text-gray-800'}`}>
-                        {user.role}
+                        {{ admin: t?.users?.roleAdmin, cashier: t?.users?.roleCashier, user: t?.users?.roleCustomer, customer: t?.users?.roleCustomer }[user.role] || user.role}
                       </span>
                       {user.isActive ? (
                         <span className="text-[10px] text-green-600 font-bold uppercase">{t?.common?.active || 'Active'}</span>
@@ -274,8 +274,8 @@ const UserList = () => {
                             className="text-[10px] font-bold px-3 py-1.5 rounded-sm border border-purple-200 bg-purple-50 text-purple-800 uppercase tracking-wide transition-colors"
                           >
                             <option value="user">{ui.customer}</option>
-                            <option value="cashier">Cashier</option>
-                            <option value="admin">Admin</option>
+                            <option value="cashier">{t?.users?.roleCashier || 'Cashier'}</option>
+                            <option value="admin">{t?.users?.roleAdmin || 'Admin'}</option>
                           </select>
                           <button onClick={() => handleDeleteUser(user._id)} className="bg-red-600 text-white px-3 py-1.5 rounded-sm hover:bg-red-700 text-[10px] font-bold uppercase tracking-wide shadow-sm transition-colors border-none align-middle" disabled={user.role === 'admin'}>{t?.common?.delete || 'Delete'}</button>
                         </div>

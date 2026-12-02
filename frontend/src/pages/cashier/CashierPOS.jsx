@@ -7,12 +7,14 @@ import useCurrencyStore from '../../store/useCurrencyStore';
 import useLangStore from '../../store/useLangStore';
 import useAuthStore from '../../store/authStore';
 import { resolveAssetUrl } from '../../utils/assets';
+import { apiErrorMessage } from '../../utils/apiErrors';
+import { escapeHtml } from '../../utils/escapeHtml';
 
 const uiMap = {
   en: {
-    eyebrow: 'Melora In-Store Sales',
+    eyebrow: 'ARAM In-Store Sales',
     title: 'Cashier Point Of Sale',
-    subtitle: 'Fast selling, cleaner stock control, and a refined checkout flow for your boutique floor.',
+    subtitle: 'Fast in-store selling with live stock control for phones, consoles and accessories.',
     search: 'Search by name, SKU, or barcode',
     searchAction: 'Search',
     scannerInput: 'Dedicated barcode scanner input',
@@ -44,7 +46,7 @@ const uiMap = {
     emptySale: 'No items added yet.',
     clearSale: 'Clear Sale',
     customerDetails: 'Customer Details',
-    walkInHint: 'Use this section for walk-in clients and fast boutique checkout.',
+    walkInHint: 'Use this section for walk-in customers and fast in-store checkout.',
     customerName: 'Customer Name',
     customerPhone: 'Customer Phone',
     notes: 'Notes',
@@ -84,7 +86,7 @@ const uiMap = {
     saleReceipt: 'Sale Receipt',
     cashier: 'Cashier',
     customer: 'Customer',
-    thankYou: 'Thank you for shopping with Melora.',
+    thankYou: 'Thank you for shopping with ARAM.',
     ready: 'Ready',
     fewLeft: 'Only a few left',
     outOfStock: 'Out of stock',
@@ -165,7 +167,7 @@ const uiMap = {
     emptySale: 'لا يوجد منتج في سلة البيع.',
     clearSale: 'تفريغ البيع',
     customerDetails: 'بيانات العميل',
-    walkInHint: 'استخدمي هذا القسم لعملاء المتجر المباشرين ولإنهاء البيع بسرعة.',
+    walkInHint: 'استخدم هذا القسم لعملاء المتجر المباشرين ولإنهاء البيع بسرعة.',
     customerName: 'اسم العميل',
     customerPhone: 'هاتف العميل',
     notes: 'ملاحظات',
@@ -205,7 +207,7 @@ const uiMap = {
     saleReceipt: 'إيصال البيع',
     cashier: 'الكاشير',
     customer: 'العميل',
-    thankYou: 'شكرًا لتسوقك من ميلورا.',
+    thankYou: 'شكرًا لتسوقك من آرام.',
     ready: 'جاهز',
     fewLeft: 'بقي عدد قليل',
     outOfStock: 'غير متوفر',
@@ -252,15 +254,15 @@ const uiMap = {
     resetDemoSuccess: 'تم تصفير بيانات التجربة بنجاح.'
   },
   tr: {
-    eyebrow: 'Melora Magaza Satislari',
+    eyebrow: 'ARAM Magaza Satislari',
     title: 'Kasiyer Satis Ekrani',
-    subtitle: 'Daha hizli satis, daha net stok kontrolu ve magaza icin daha zarif bir odeme akisi.',
+    subtitle: 'Telefon, konsol ve aksesuarlar için canlı stok kontrollü hızlı mağaza satışı.',
     search: 'Ad, SKU veya barkod ile ara',
     searchAction: 'Ara',
     scannerInput: 'Barkod tarayici alani',
     scanHint: 'Barkodu okut ve Enter tusuna bas',
     focusScanner: 'Barkodu Hazirla',
-    focusSearch: 'Aramayi Hazirla',
+    focusSearch: 'Aramaya odaklan',
     scannerShortcutHint: 'Barkod icin Alt+B, arama icin Alt+S',
     monthlyPerformance: 'Aylik Performans',
     monthInvoicesLabel: 'Aylik Fis',
@@ -326,11 +328,11 @@ const uiMap = {
     saleReceipt: 'Satis Fisi',
     cashier: 'Kasiyer',
     customer: 'Musteri',
-    thankYou: 'Melora tercihiniz icin tesekkur ederiz.',
+    thankYou: 'ARAM tercihiniz icin tesekkur ederiz.',
     ready: 'Hazir',
     fewLeft: 'Az kaldi',
     outOfStock: 'Stokta yok',
-    noProducts: 'Aramana uygun urun bulunamadi.',
+    noProducts: 'Aramanıza uygun ürün bulunamadı.',
     completeSaleDisabledShift: 'Satisi tamamlamak icin once vardiya ac.',
     completeSaleDisabledItems: 'Butonu etkinlestirmek icin en az bir urun ekle.',
     shiftControl: 'Vardiya Kontrolu',
@@ -374,7 +376,7 @@ const uiMap = {
   }
 };
 
-const resolveImageUrl = (value) => resolveAssetUrl(value, 'https://via.placeholder.com/300?text=Melora');
+const resolveImageUrl = (value) => resolveAssetUrl(value, '/placeholder.svg');
 
 const CashierPOS = () => {
   const { language } = useLangStore();
@@ -392,6 +394,9 @@ const CashierPOS = () => {
   const [cashPart, setCashPart] = useState('');
   const [cardPart, setCardPart] = useState('');
   const [discountAmount, setDiscountAmount] = useState('0');
+  const [reason,setReason] = useState('');
+  const [discountType,setDiscountType] = useState('fixed');
+  const [chosenVariants,setChosenVariants] = useState({});
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [lastOrder, setLastOrder] = useState(null);
@@ -422,11 +427,11 @@ const CashierPOS = () => {
       const response = await productService.getProducts({ limit: 200, status: 'Active' });
       setProducts(response.products || response.data || []);
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Failed to load products.');
+      toast.error(apiErrorMessage(error, language, 'Failed to load products.'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [language]);
 
   const loadPosSummary = useCallback(async () => {
     try {
@@ -511,11 +516,11 @@ const CashierPOS = () => {
   const totals = useMemo(() => {
     const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
     const pieces = cart.reduce((sum, item) => sum + item.quantity, 0);
-    const discountValue = Number(discountAmount) || 0;
+    const discountValue = (Number(discountAmount) || 0) * (discountType === 'percentage' ? subtotal / 100 : 1);
     const appliedDiscount = Math.min(Math.max(discountValue, 0), subtotal);
     const total = Math.max(subtotal - appliedDiscount, 0);
     return { subtotal, pieces, appliedDiscount, total };
-  }, [cart, discountAmount]);
+  }, [cart, discountAmount,discountType]);
 
   const monthSales = Number(summary.month?.totalSales || 0);
   const monthInvoices = Number(summary.month?.invoices || 0);
@@ -545,23 +550,25 @@ const CashierPOS = () => {
   };
 
   const addToCart = useCallback((product) => {
-    const availableStock = Number(product.stock || 0);
+    const variant = product.variants?.find(v=>v._id===chosenVariants[product._id]) || product.variants?.find(v=>v.stock>0);
+    const lineId=variant?product._id+':'+variant._id:product._id;
+    const availableStock=Number(variant?.stock ?? product.stock ?? 0);
     if (availableStock <= 0) {
       toast.error(ui.outOfStock);
       return;
     }
     setCart((current) => {
-      const existing = current.find((item) => item._id === product._id);
+      const existing = current.find((item) => item._id === lineId);
       if (existing) {
         if (existing.quantity >= availableStock) {
           toast.error(ui.fewLeft);
           return current;
         }
-        return current.map((item) => item._id === product._id ? { ...item, quantity: item.quantity + 1 } : item);
+        return current.map((item) => item._id === lineId ? { ...item, quantity: item.quantity + 1 } : item);
       }
-      return [{ _id: product._id, name: getLocalizedValue(product.name), image: resolveImageUrl(product.images?.[0]), price: Number(product.price || 0), stock: availableStock, sku: product.sku || '', quantity: 1 }, ...current];
+      return [{ _id: lineId, product:product._id, variant:variant?._id, name: getLocalizedValue(product.name)+(variant?' · '+variant.color+' '+variant.size:''), image: resolveImageUrl(product.images?.[0]), price: Number(variant?.salePrice ?? product.salePrice ?? product.price ?? 0), stock: availableStock, sku: product.sku || '', quantity: 1 }, ...current];
     });
-  }, [getLocalizedValue, ui.fewLeft, ui.outOfStock]);
+  }, [chosenVariants,getLocalizedValue, ui.fewLeft, ui.outOfStock]);
 
   const handleSearchKeyDown = (event) => {
     if (event.key !== 'Enter') return;
@@ -621,6 +628,7 @@ const CashierPOS = () => {
     setCashPart('');
     setCardPart('');
     setDiscountAmount('0');
+    setReason('');
   };
 
   const formatSaleSuccessMessage = useCallback((order) => {
@@ -633,13 +641,13 @@ const CashierPOS = () => {
   const printReceipt = useCallback((order) => {
     if (!order) return;
     const receiptLines = (order.items || []).map((item) => `
-      <tr><td style="padding:8px 0;border-bottom:1px dashed #d6c4b3;">${item.name}</td><td style="padding:8px 0;border-bottom:1px dashed #d6c4b3;text-align:center;">${item.quantity}</td><td style="padding:8px 0;border-bottom:1px dashed #d6c4b3;text-align:right;">${formatPrice(item.price)}</td></tr>
+      <tr><td style="padding:8px 0;border-bottom:1px dashed #c9d6e6;">${escapeHtml(item.name)}</td><td style="padding:8px 0;border-bottom:1px dashed #c9d6e6;text-align:center;">${item.quantity}</td><td style="padding:8px 0;border-bottom:1px dashed #c9d6e6;text-align:right;">${formatPrice(item.price)}</td></tr>
     `).join('');
     const win = receiptWindowRef.current && !receiptWindowRef.current.closed ? receiptWindowRef.current : window.open('', '_blank', 'width=420,height=760');
     if (!win) return;
     receiptWindowRef.current = win;
     win.document.write(`
-      <html><head><title>${ui.saleReceipt}</title><style>@page{size:80mm auto;margin:6mm}body{font-family:Arial,sans-serif;color:#25170f;width:72mm;margin:0 auto;padding:0}h1{font-size:20px;margin:0 0 4px;text-align:center;letter-spacing:0.25em}.muted{color:#7a6653;font-size:11px;text-align:center}.panel{border-top:1px dashed #d6c4b3;padding:12px 0;margin-top:12px}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}.total{font-size:18px;font-weight:700;margin-top:14px;text-align:right}.meta{font-size:12px;line-height:1.8}.footer{margin-top:14px;padding-top:10px;border-top:1px dashed #d6c4b3}</style></head><body><h1>MELORA</h1><div class="muted">${ui.saleReceipt}</div><div class="panel meta"><div><strong>${ui.invoice}:</strong> ${order.invoiceNumber || String(order._id || '').slice(-8)}</div><div><strong>${ui.customer}:</strong> ${order.shippingAddress?.fullName || customerName || '-'}</div><div><strong>${ui.paymentMethod}:</strong> ${order.paymentMethod}</div><div><strong>${ui.printedOn}:</strong> ${new Date().toLocaleString()}</div></div><div class="panel"><table><thead><tr><th style="text-align:left;padding-bottom:8px;">${ui.productLibrary}</th><th style="text-align:center;padding-bottom:8px;">${ui.qty}</th><th style="text-align:right;padding-bottom:8px;">${ui.total}</th></tr></thead><tbody>${receiptLines}</tbody></table><div class="total">${ui.total}: ${formatPrice(order.total)}</div></div><div class="footer"><p class="muted">${ui.thankYou}</p></div></body></html>
+      <html><head><title>${ui.saleReceipt}</title><style>@page{size:80mm auto;margin:6mm}body{font-family:Arial,sans-serif;color:#0f1f38;width:72mm;margin:0 auto;padding:0}h1{font-size:20px;margin:0 0 4px;text-align:center;letter-spacing:0.25em}.muted{color:#52637d;font-size:11px;text-align:center}.panel{border-top:1px dashed #c9d6e6;padding:12px 0;margin-top:12px}table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}.total{font-size:18px;font-weight:700;margin-top:14px;text-align:right}.meta{font-size:12px;line-height:1.8}.footer{margin-top:14px;padding-top:10px;border-top:1px dashed #c9d6e6}</style></head><body><h1>MELORA</h1><div class="muted">${ui.saleReceipt}</div><div class="panel meta"><div><strong>${ui.invoice}:</strong> ${order.invoiceNumber || String(order._id || '').slice(-8)}</div><div><strong>${ui.customer}:</strong> ${order.shippingAddress?.fullName || customerName || '-'}</div><div><strong>${ui.paymentMethod}:</strong> ${order.paymentMethod}</div><div><strong>${ui.printedOn}:</strong> ${new Date().toLocaleString()}</div></div><div class="panel"><table><thead><tr><th style="text-align:left;padding-bottom:8px;">${ui.productLibrary}</th><th style="text-align:center;padding-bottom:8px;">${ui.qty}</th><th style="text-align:right;padding-bottom:8px;">${ui.total}</th></tr></thead><tbody>${receiptLines}</tbody></table><div class="total">${ui.total}: ${formatPrice(order.total)}</div></div><div class="footer"><p class="muted">${ui.thankYou}</p></div></body></html>
     `);
     win.document.close();
     win.focus();
@@ -668,7 +676,7 @@ const CashierPOS = () => {
     setSubmitting(true);
     try {
       const response = await orderService.createPosOrder({
-        items: cart.map((item) => ({ product: item._id, quantity: item.quantity })),
+        items: cart.map((item) => ({ product: item.product || item._id, variant:item.variant, quantity: item.quantity })),
         customer: {
           fullName: customerName,
           phone: customerPhone
@@ -679,7 +687,7 @@ const CashierPOS = () => {
           cashAmount: paymentMethod === 'mixed' ? Number(cashPart || 0) : undefined,
           cardAmount: paymentMethod === 'mixed' ? Number(cardPart || 0) : undefined
         },
-        discountAmount: totals.appliedDiscount
+        discount: Number(discountAmount)>0 ? {type:discountType,value:Number(discountAmount),reason} : undefined
       });
       const createdOrder = response?.data || response;
       setLastOrder(createdOrder);
@@ -693,7 +701,7 @@ const CashierPOS = () => {
       toast.success(ui.saleCompleted);
     } catch (error) {
       setSaleSuccessNotice('');
-      toast.error(error?.response?.data?.message || 'Failed to complete sale.');
+      toast.error(apiErrorMessage(error, language, 'Failed to complete sale.'));
     } finally {
       setSubmitting(false);
     }
@@ -710,7 +718,7 @@ const CashierPOS = () => {
         toast.success(response?.reused ? ui.shiftOpenState : ui.shiftOpened);
         await loadCurrentShift();
       } catch (error) {
-        toast.error(error?.response?.data?.message || 'Failed to open shift.');
+        toast.error(apiErrorMessage(error, language, 'Failed to open shift.'));
       } finally {
         setShiftLoading(false);
     }
@@ -732,7 +740,7 @@ const CashierPOS = () => {
       setActualCard('');
       await Promise.all([loadCurrentShift(), loadPosSummary()]);
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Failed to close shift.');
+      toast.error(apiErrorMessage(error, language, 'Failed to close shift.'));
     } finally {
       setShiftLoading(false);
     }
@@ -750,7 +758,7 @@ const CashierPOS = () => {
       await Promise.all([loadProducts(), loadPosSummary(), loadCurrentShift()]);
       toast.success(ui.saleVoided);
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Failed to void POS sale.');
+      toast.error(apiErrorMessage(error, language, 'Failed to void POS sale.'));
     }
   };
 
@@ -776,7 +784,7 @@ const CashierPOS = () => {
       await Promise.all([loadProducts(), loadPosSummary(), loadCurrentShift(), loadSettings()]);
       toast.success(ui.resetDemoSuccess);
     } catch (error) {
-      toast.error(error?.response?.data?.message || 'Failed to reset demo data.');
+      toast.error(apiErrorMessage(error, language, 'Failed to reset demo data.'));
     } finally {
       setResettingDemo(false);
     }
@@ -784,13 +792,13 @@ const CashierPOS = () => {
 
   return (
     <div className="px-4 py-6 md:px-6 xl:px-8">
-      <section className="rounded-[2rem] border border-[#eadbca] bg-[linear-gradient(135deg,#fffdf9,#f4eadf)] p-6 shadow-[0_24px_80px_rgba(45,24,12,0.08)]">
-        <p className="text-xs uppercase tracking-[0.35em] text-[#9d7848]">{ui.eyebrow}</p>
+      <section className="rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#fbfdff,#eaf0f7)] p-6 shadow-[0_24px_80px_rgba(15,42,77,0.08)]">
+        <p className="text-xs uppercase tracking-[0.35em] text-[#235397]">{ui.eyebrow}</p>
         <div className="mt-4 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div className="max-w-3xl">
-            <h1 className="font-serif text-4xl text-[#25170f] md:text-5xl">{ui.title}</h1>
-            <p className="mt-4 max-w-2xl text-base leading-8 text-[#7a6653]">{ui.subtitle}</p>
-            <div className="mt-5 flex flex-wrap items-center gap-3">
+            <h1 className="font-serif text-4xl text-[#0f1f38] md:text-5xl">{ui.title}</h1>
+            <p className="mt-4 max-w-2xl text-base leading-8 text-[#52637d]">{ui.subtitle}</p>
+            {import.meta.env.DEV && <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={handleResetDemoData}
@@ -799,15 +807,15 @@ const CashierPOS = () => {
               >
                 {resettingDemo ? '...' : ui.resetDemo}
               </button>
-              <p className="text-xs text-[#8f7558]">{ui.resetDemoHint}</p>
-            </div>
+              <p className="text-xs text-[#5b6f8c]">{ui.resetDemoHint}</p>
+            </div>}
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-[1.5rem] bg-white/90 px-5 py-4 shadow-sm border border-[#eadbca]"><p className="text-xs uppercase tracking-[0.25em] text-[#9d7848]">{ui.currentSale}</p><p className="mt-2 text-3xl font-semibold text-[#25170f]">{cart.length}</p></div>
-            <div className="rounded-[1.5rem] bg-white/90 px-5 py-4 shadow-sm border border-[#eadbca]"><p className="text-xs uppercase tracking-[0.25em] text-[#9d7848]">{ui.pieces}</p><p className="mt-2 text-3xl font-semibold text-[#25170f]">{totals.pieces}</p></div>
+            <div className="rounded-[1.5rem] bg-white/90 px-5 py-4 shadow-sm border border-[#dbe3ee]"><p className="text-xs uppercase tracking-[0.25em] text-[#235397]">{ui.currentSale}</p><p className="mt-2 text-3xl font-semibold text-[#0f1f38]">{cart.length}</p></div>
+            <div className="rounded-[1.5rem] bg-white/90 px-5 py-4 shadow-sm border border-[#dbe3ee]"><p className="text-xs uppercase tracking-[0.25em] text-[#235397]">{ui.pieces}</p><p className="mt-2 text-3xl font-semibold text-[#0f1f38]">{totals.pieces}</p></div>
             <div className="rounded-[1.5rem] bg-[#1d1730] px-5 py-4 shadow-[0_14px_30px_rgba(29,23,48,0.22)]">
               <p className="text-xs uppercase tracking-[0.25em] text-[#f5d58e]">{ui.total}</p>
-              <p className="mt-2 text-3xl font-semibold text-[#fff8ef]">{formatPrice(totals.total)}</p>
+              <p className="mt-2 text-3xl font-semibold text-[#f5f8fc]">{formatPrice(totals.total)}</p>
             </div>
           </div>
         </div>
@@ -815,16 +823,16 @@ const CashierPOS = () => {
 
         <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {[{ label: ui.salesToday, value: formatPrice(summary.today?.totalSales || 0) }, { label: ui.invoicesToday, value: summary.today?.invoices || 0 }, { label: ui.salesMonth, value: formatPrice(summary.month?.totalSales || 0) }, { label: ui.estimatedProfit, value: formatPrice(summary.today?.estimatedProfit || 0) }].map((card) => (
-            <div key={card.label} className="rounded-[1.5rem] border border-[#eadbca] bg-white p-5 shadow-sm"><p className="text-xs uppercase tracking-[0.25em] text-[#9d7848]">{card.label}</p><p className="mt-3 text-3xl font-semibold text-[#25170f]">{card.value}</p></div>
+            <div key={card.label} className="rounded-[1.5rem] border border-[#dbe3ee] bg-white p-5 shadow-sm"><p className="text-xs uppercase tracking-[0.25em] text-[#235397]">{card.label}</p><p className="mt-3 text-3xl font-semibold text-[#0f1f38]">{card.value}</p></div>
           ))}
         </section>
 
-        <section className="mt-6 rounded-[2rem] border border-[#eadbca] bg-[linear-gradient(135deg,#fffaf5,#f5eadf)] p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
+        <section className="mt-6 rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.monthlyTarget}</p>
-              <h3 className="mt-2 font-serif text-3xl text-[#25170f]">{ui.targetProgress}</h3>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#6f5b49]">
+              <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.monthlyTarget}</p>
+              <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.targetProgress}</h3>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#4f6280]">
                 {monthlySalesTarget > 0
                   ? `${ui.achieved}: ${formatPrice(monthSales)} / ${formatPrice(monthlySalesTarget)}`
                   : ui.setTargetFirst}
@@ -832,16 +840,16 @@ const CashierPOS = () => {
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.monthlyTarget}</p>
-                <p className="mt-2 text-xl font-semibold text-[#25170f]">{monthlySalesTarget > 0 ? formatPrice(monthlySalesTarget) : '—'}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.monthlyTarget}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{monthlySalesTarget > 0 ? formatPrice(monthlySalesTarget) : '—'}</p>
               </div>
               <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.achieved}</p>
-                <p className="mt-2 text-xl font-semibold text-[#25170f]">{formatPrice(monthSales)}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.achieved}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(monthSales)}</p>
               </div>
               <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{monthlySalesTarget > 0 && exceededTarget > 0 ? ui.overTarget : ui.remaining}</p>
-                <p className={`mt-2 text-xl font-semibold ${monthlySalesTarget > 0 && exceededTarget > 0 ? 'text-emerald-700' : 'text-[#25170f]'}`}>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{monthlySalesTarget > 0 && exceededTarget > 0 ? ui.overTarget : ui.remaining}</p>
+                <p className={`mt-2 text-xl font-semibold ${monthlySalesTarget > 0 && exceededTarget > 0 ? 'text-emerald-700' : 'text-[#0f1f38]'}`}>
                   {monthlySalesTarget > 0 ? formatPrice(exceededTarget > 0 ? exceededTarget : remainingTarget) : '—'}
                 </p>
               </div>
@@ -849,8 +857,8 @@ const CashierPOS = () => {
           </div>
           <div className="mt-5">
             <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-medium text-[#6f5b49]">{ui.targetProgress}</span>
-              <span className="font-semibold text-[#25170f]">{monthlySalesTarget > 0 ? `${targetProgress.toFixed(1)}%` : '—'}</span>
+              <span className="font-medium text-[#4f6280]">{ui.targetProgress}</span>
+              <span className="font-semibold text-[#0f1f38]">{monthlySalesTarget > 0 ? `${targetProgress.toFixed(1)}%` : '—'}</span>
             </div>
             <div className="h-4 overflow-hidden rounded-full bg-white/90">
               <div
@@ -861,12 +869,12 @@ const CashierPOS = () => {
           </div>
         </section>
 
-        <section className="mt-6 rounded-[2rem] border border-[#eadbca] bg-[linear-gradient(135deg,#fffdf9,#efe4d7)] p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
+        <section className="mt-6 rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#fbfdff,#efe4d7)] p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.weeklyTarget}</p>
-              <h3 className="mt-2 font-serif text-3xl text-[#25170f]">{ui.weeklyTarget}</h3>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#6f5b49]">
+              <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.weeklyTarget}</p>
+              <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.weeklyTarget}</h3>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#4f6280]">
                 {weeklySalesTarget > 0
                   ? `${ui.achieved}: ${formatPrice(weeklySales)} / ${formatPrice(weeklySalesTarget)}`
                   : ui.setTargetFirst}
@@ -874,16 +882,16 @@ const CashierPOS = () => {
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.weeklyTarget}</p>
-                <p className="mt-2 text-xl font-semibold text-[#25170f]">{weeklySalesTarget > 0 ? formatPrice(weeklySalesTarget) : '—'}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.weeklyTarget}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{weeklySalesTarget > 0 ? formatPrice(weeklySalesTarget) : '—'}</p>
               </div>
               <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.achieved}</p>
-                <p className="mt-2 text-xl font-semibold text-[#25170f]">{formatPrice(weeklySales)}</p>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.achieved}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(weeklySales)}</p>
               </div>
               <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{weeklySalesTarget > 0 && weeklyExceeded > 0 ? ui.overTarget : ui.remaining}</p>
-                <p className={`mt-2 text-xl font-semibold ${weeklySalesTarget > 0 && weeklyExceeded > 0 ? 'text-emerald-700' : 'text-[#25170f]'}`}>
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{weeklySalesTarget > 0 && weeklyExceeded > 0 ? ui.overTarget : ui.remaining}</p>
+                <p className={`mt-2 text-xl font-semibold ${weeklySalesTarget > 0 && weeklyExceeded > 0 ? 'text-emerald-700' : 'text-[#0f1f38]'}`}>
                   {weeklySalesTarget > 0 ? formatPrice(weeklyExceeded > 0 ? weeklyExceeded : weeklyRemaining) : '—'}
                 </p>
               </div>
@@ -891,62 +899,64 @@ const CashierPOS = () => {
           </div>
           <div className="mt-5">
             <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-medium text-[#6f5b49]">{ui.targetProgress}</span>
-              <span className="font-semibold text-[#25170f]">{weeklySalesTarget > 0 ? `${weeklyProgress.toFixed(1)}%` : '—'}</span>
+              <span className="font-medium text-[#4f6280]">{ui.targetProgress}</span>
+              <span className="font-semibold text-[#0f1f38]">{weeklySalesTarget > 0 ? `${weeklyProgress.toFixed(1)}%` : '—'}</span>
             </div>
             <div className="h-4 overflow-hidden rounded-full bg-white/90">
-              <div className={`h-full rounded-full transition-all ${weeklySalesTarget > 0 && weeklyProgress >= 100 ? 'bg-emerald-500' : 'bg-[#8b6914]'}`} style={{ width: `${weeklySalesTarget > 0 ? weeklyProgressWidth : 0}%` }} />
+              <div className={`h-full rounded-full transition-all ${weeklySalesTarget > 0 && weeklyProgress >= 100 ? 'bg-emerald-500' : 'bg-[#1D6FE0]'}`} style={{ width: `${weeklySalesTarget > 0 ? weeklyProgressWidth : 0}%` }} />
             </div>
           </div>
         </section>
 
         <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_0.9fr]">
-        <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
+        <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div><p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.productLibrary}</p><h2 className="mt-2 font-serif text-3xl text-[#25170f]">{ui.productLibrary}</h2></div>
+            <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.productLibrary}</p><h2 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.productLibrary}</h2></div>
             <div className="w-full md:max-w-2xl">
-              <div className="mb-3 rounded-[1.5rem] border border-[#eadbca] bg-[linear-gradient(135deg,#fffaf5,#f5eadf)] p-3">
+              <div className="mb-3 rounded-[1.5rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-3">
                 <div className="flex gap-3">
-                  <input ref={scannerInputRef} value={scannerCode} onChange={(event) => setScannerCode(event.target.value)} onKeyDown={handleScannerKeyDown} placeholder={ui.scannerInput} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm font-medium text-[#25170f] outline-none placeholder:text-[#9f8b79] focus:border-[#8b5e34]" />
-                  <button type="button" onClick={() => scannerInputRef.current?.focus()} className="rounded-2xl bg-[#1d1730] px-4 py-3 text-sm font-semibold text-white hover:bg-[#2b1b12]">{ui.focusScanner}</button>
+                  <input ref={scannerInputRef} value={scannerCode} onChange={(event) => setScannerCode(event.target.value)} onKeyDown={handleScannerKeyDown} placeholder={ui.scannerInput} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm font-medium text-[#0f1f38] outline-none placeholder:text-[#9f8b79] focus:border-[#235397]" />
+                  <button type="button" onClick={() => scannerInputRef.current?.focus()} className="rounded-2xl bg-[#1d1730] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0f1f38]">{ui.focusScanner}</button>
                 </div>
-                <p className="mt-2 text-xs text-[#8f7558]">{ui.scanHint}</p>
-                <p className="mt-1 text-[11px] font-medium text-[#9d7848]">{ui.scannerShortcutHint}</p>
+                <p className="mt-2 text-xs text-[#5b6f8c]">{ui.scanHint}</p>
+                <p className="mt-1 text-[11px] font-medium text-[#235397]">{ui.scannerShortcutHint}</p>
               </div>
               <div className="flex gap-3">
-                <input ref={searchInputRef} value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={handleSearchKeyDown} placeholder={ui.search} className="w-full rounded-2xl border border-[#e1d3c2] bg-[#fbf7f1] px-4 py-3 text-sm text-[#25170f] outline-none placeholder:text-[#9f8b79]" />
+                <input ref={searchInputRef} value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={handleSearchKeyDown} placeholder={ui.search} className="w-full rounded-2xl border border-[#e1d3c2] bg-[#f8fbff] px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#9f8b79]" />
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => searchInputRef.current?.focus()} className="rounded-2xl border border-[#d7c5b0] px-4 py-3 text-sm font-semibold text-[#25170f] hover:bg-[#fbf5ee]">{ui.focusSearch}</button>
-                  <button type="button" onClick={() => setSearch('')} className="rounded-2xl border border-[#e7d7c4] px-4 py-3 text-sm font-semibold text-[#7a6653] hover:bg-[#fbf5ee]">{ui.searchAction}</button>
+                  <button type="button" onClick={() => searchInputRef.current?.focus()} className="rounded-2xl border border-[#d7c5b0] px-4 py-3 text-sm font-semibold text-[#0f1f38] hover:bg-[#f3f7fc]">{ui.focusSearch}</button>
+                  <button type="button" onClick={() => setSearch('')} className="rounded-2xl border border-[#cfdcec] px-4 py-3 text-sm font-semibold text-[#52637d] hover:bg-[#f3f7fc]">{ui.searchAction}</button>
                 </div>
               </div>
             </div>
           </div>
 
           {loading ? (
-            <div className="py-16 text-center text-[#7a6653]">Loading...</div>
+            <div className="py-16 text-center text-[#52637d]">...</div>
           ) : filteredProducts.length === 0 ? (
-            <div className="py-16 text-center text-[#7a6653]">{ui.noProducts}</div>
+            <div className="py-16 text-center text-[#52637d]">{ui.noProducts}</div>
           ) : (
             <div className="mt-6 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
               {filteredProducts.map((product) => {
-                const stock = Number(product.stock || 0);
+                const chosen = product.variants?.find((v) => v._id === chosenVariants[product._id]);
+                const stock = chosen ? Number(chosen.stock || 0) : product.variants?.length ? product.variants.reduce((sum, v) => sum + Number(v.stock || 0), 0) : Number(product.stock || 0);
                 const tone = getStockTone(stock);
                 return (
-                  <article key={product._id} className="overflow-hidden rounded-[1.75rem] border border-[#eadbca] bg-[#fffdf9] shadow-sm">
-                    <div className="aspect-[4/3] overflow-hidden bg-[#f7efe5]"><img src={resolveImageUrl(product.images?.[0])} alt={getLocalizedValue(product.name)} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.src = 'https://via.placeholder.com/300?text=Melora'; }} /></div>
+                  <article key={product._id} className="overflow-hidden rounded-[1.75rem] border border-[#dbe3ee] bg-[#fbfdff] shadow-sm">
+                    <div className="aspect-[4/3] overflow-hidden bg-[#eaf0f7]"><img src={resolveImageUrl(product.images?.[0])} alt={getLocalizedValue(product.name)} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.src = '/placeholder.svg'; }} /></div>
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h3 className="text-lg font-semibold text-[#25170f]">{getLocalizedValue(product.name)}</h3>
-                          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#8f7558]">{product.sku || '-'}</p>
-                          {product.specs?.barcode ? <p className="mt-2 text-xs text-[#8f7558]">{ui.barcode}: {product.specs.barcode}</p> : null}
+                          <h3 className="text-lg font-semibold text-[#0f1f38]">{getLocalizedValue(product.name)}</h3>
+                          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#5b6f8c]">{product.sku || '-'}</p>
+                          {product.specs?.barcode ? <p className="mt-2 text-xs text-[#5b6f8c]">{ui.barcode}: {product.specs.barcode}</p> : null}
                         </div>
                         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tone.className}`}>{tone.label}</span>
                       </div>
                       <div className="mt-4 flex items-center justify-between">
-                        <div><p className="text-sm text-[#8f7558]">{ui.stock}: {stock}</p><p className="mt-1 text-2xl font-semibold text-[#25170f]">{formatPrice(product.price || 0)}</p></div>
-                        <button onClick={() => addToCart(product)} className="rounded-2xl bg-[#2b1b12] px-4 py-3 text-sm font-semibold leading-5 text-[#fff8ef] shadow-[0_10px_24px_rgba(43,27,18,0.18)] transition hover:bg-[#5a3b24] hover:text-white">{ui.addToSale}</button>
+                        <div><p className="text-sm text-[#5b6f8c]">{ui.stock}: {stock}</p><p className="mt-1 text-2xl font-semibold text-[#0f1f38]">{formatPrice(product.price || 0)}</p></div>
+                        {product.variants?.length>0 && <select aria-label={ui.addToSale} value={chosenVariants[product._id] || product.variants.find(v=>v.stock>0)?._id || ''} onChange={e=>setChosenVariants({...chosenVariants,[product._id]:e.target.value})}>{product.variants.map(v=><option key={v._id} value={v._id} disabled={!v.stock}>{v.color} · {v.size}</option>)}</select>}
+                        <button onClick={() => addToCart(product)} className="rounded-2xl bg-[#0f1f38] px-4 py-3 text-sm font-semibold leading-5 text-[#f5f8fc] shadow-[0_10px_24px_rgba(43,27,18,0.18)] transition hover:bg-[#5a3b24] hover:text-white">{ui.addToSale}</button>
                       </div>
                     </div>
                   </article>
@@ -957,12 +967,12 @@ const CashierPOS = () => {
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.shiftControl}</p>
-                <h3 className="mt-2 font-serif text-3xl text-[#25170f]">{ui.activeShift}</h3>
-                {user?.name ? <p className="mt-2 text-sm text-[#8f7558]">{ui.cashier}: {user.name}</p> : null}
+                <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.shiftControl}</p>
+                <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.activeShift}</h3>
+                {user?.name ? <p className="mt-2 text-sm text-[#5b6f8c]">{ui.cashier}: {user.name}</p> : null}
               </div>
               <span className={`rounded-full px-4 py-2 text-xs font-semibold ${currentShift ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-stone-100 text-stone-600 border border-stone-200'}`}>
                 {currentShift ? ui.shiftOpenState : ui.shiftIdleState}
@@ -972,13 +982,13 @@ const CashierPOS = () => {
             {currentShift ? (
               <div className="mt-5 space-y-4">
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-[1.25rem] border border-[#efe3d4] bg-[#f9f3eb] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.shiftStartedAt}</p>
-                    <p className="mt-2 text-sm font-semibold text-[#25170f]">{new Date(currentShift.openedAt).toLocaleString()}</p>
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#f3f7fc] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.shiftStartedAt}</p>
+                    <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{new Date(currentShift.openedAt).toLocaleString()}</p>
                   </div>
-                  <div className="rounded-[1.25rem] border border-[#efe3d4] bg-[#f9f3eb] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.openingFloat}</p>
-                    <p className="mt-2 text-sm font-semibold text-[#25170f]">{formatPrice(currentShift.openingFloat || 0)}</p>
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#f3f7fc] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.openingFloat}</p>
+                    <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{formatPrice(currentShift.openingFloat || 0)}</p>
                   </div>
                 </div>
 
@@ -995,79 +1005,79 @@ const CashierPOS = () => {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.actualCash}</label>
-                    <input type="number" min="0" step="0.01" value={actualCash} onChange={(event) => setActualCash(event.target.value)} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none focus:border-[#8b5e34]" />
+                    <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.actualCash}</label>
+                    <input type="number" min="0" step="0.01" value={actualCash} onChange={(event) => setActualCash(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.actualCard}</label>
-                    <input type="number" min="0" step="0.01" value={actualCard} onChange={(event) => setActualCard(event.target.value)} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none focus:border-[#8b5e34]" />
+                    <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.actualCard}</label>
+                    <input type="number" min="0" step="0.01" value={actualCard} onChange={(event) => setActualCard(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.shiftNotes}</label>
-                  <textarea value={shiftNotes} onChange={(event) => setShiftNotes(event.target.value)} rows={3} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none focus:border-[#8b5e34]" />
+                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.shiftNotes}</label>
+                  <textarea value={shiftNotes} onChange={(event) => setShiftNotes(event.target.value)} rows={3} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-[1.25rem] border border-[#efe3d4] bg-[#fffdf9] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.invoice}</p>
-                    <p className="mt-2 text-xl font-semibold text-[#25170f]">{currentShift.invoicesCount || 0}</p>
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.invoice}</p>
+                    <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{currentShift.invoicesCount || 0}</p>
                   </div>
-                  <div className="rounded-[1.25rem] border border-[#efe3d4] bg-[#fffdf9] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.pieces}</p>
-                    <p className="mt-2 text-xl font-semibold text-[#25170f]">{currentShift.piecesCount || 0}</p>
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.pieces}</p>
+                    <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{currentShift.piecesCount || 0}</p>
                   </div>
-                  <div className="rounded-[1.25rem] border border-[#efe3d4] bg-[#fffdf9] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.variance}</p>
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.variance}</p>
                     <p className={`mt-2 text-xl font-semibold ${Number((Number(actualCash || 0) + Number(actualCard || 0)) - Number(currentShift.expectedTotal || 0)) >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
                       {formatPrice((Number(actualCash || 0) + Number(actualCard || 0)) - Number(currentShift.expectedTotal || 0))}
                     </p>
                   </div>
                 </div>
 
-                <button onClick={closeShift} disabled={shiftLoading} className="w-full rounded-[1.5rem] bg-[#1d1730] px-5 py-4 text-sm font-semibold text-[#fff8ef] transition hover:bg-[#2b1b12] disabled:cursor-not-allowed disabled:bg-[#766d86] disabled:text-[#f8f1e7] disabled:opacity-100">
+                <button onClick={closeShift} disabled={shiftLoading} className="w-full rounded-[1.5rem] bg-[#1d1730] px-5 py-4 text-sm font-semibold text-[#f5f8fc] transition hover:bg-[#0f1f38] disabled:cursor-not-allowed disabled:bg-[#766d86] disabled:text-[#f1f5fa] disabled:opacity-100">
                   {ui.closeShift}
                 </button>
               </div>
             ) : (
               <div className="mt-5 space-y-4">
-                <p className="text-sm leading-7 text-[#6f5b49]">{ui.noShift}</p>
+                <p className="text-sm leading-7 text-[#4f6280]">{ui.noShift}</p>
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.openingFloat}</label>
-                  <input type="number" min="0" step="0.01" value={openingFloat} onChange={(event) => setOpeningFloat(event.target.value)} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none focus:border-[#8b5e34]" />
+                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.openingFloat}</label>
+                  <input type="number" min="0" step="0.01" value={openingFloat} onChange={(event) => setOpeningFloat(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.shiftNotes}</label>
-                  <textarea value={shiftNotes} onChange={(event) => setShiftNotes(event.target.value)} rows={3} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none focus:border-[#8b5e34]" />
+                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.shiftNotes}</label>
+                  <textarea value={shiftNotes} onChange={(event) => setShiftNotes(event.target.value)} rows={3} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
                 </div>
-                <button onClick={openShift} disabled={shiftLoading} className="w-full rounded-[1.5rem] bg-[#d1a85d] px-5 py-4 text-sm font-semibold text-[#1d1730] transition hover:bg-[#c2994c] disabled:cursor-not-allowed disabled:bg-[#e5c78c] disabled:text-[#4a3727] disabled:opacity-100">
+                <button onClick={openShift} disabled={shiftLoading} className="w-full rounded-[1.5rem] bg-[#5aa2ff] px-5 py-4 text-sm font-semibold text-[#1d1730] transition hover:bg-[#c2994c] disabled:cursor-not-allowed disabled:bg-[#e5c78c] disabled:text-[#4a3727] disabled:opacity-100">
                   {ui.openShift}
                 </button>
               </div>
             )}
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <div className="flex items-center justify-between gap-4">
-              <div><p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.currentSale}</p><h3 className="mt-2 font-serif text-3xl text-[#25170f]">{ui.currentSale}</h3></div>
-              <button onClick={clearSale} className="rounded-full border border-[#e0cfbc] px-4 py-2 text-sm font-semibold text-[#25170f] hover:bg-[#fbf5ee]">{ui.clearSale}</button>
+              <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.currentSale}</p><h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.currentSale}</h3></div>
+              <button onClick={clearSale} className="rounded-full border border-[#c9d6e6] px-4 py-2 text-sm font-semibold text-[#0f1f38] hover:bg-[#f3f7fc]">{ui.clearSale}</button>
             </div>
             <div className="mt-5 space-y-4">
               {cart.length === 0 ? (
-                <div className="rounded-[1.5rem] border border-dashed border-[#e0cfbc] px-4 py-10 text-center text-[#8b7762]">{ui.emptySale}</div>
+                <div className="rounded-[1.5rem] border border-dashed border-[#c9d6e6] px-4 py-10 text-center text-[#66799a]">{ui.emptySale}</div>
               ) : (
                 cart.map((item) => (
-                  <div key={item._id} className="flex gap-4 rounded-[1.5rem] border border-[#efe3d4] p-4">
-                    <img src={item.image} alt={item.name} className="h-20 w-20 rounded-2xl object-cover" onError={(event) => { event.currentTarget.src = 'https://via.placeholder.com/300?text=Melora'; }} />
+                  <div key={item._id} className="flex gap-4 rounded-[1.5rem] border border-[#e3eaf3] p-4">
+                    <img src={item.image} alt={item.name} className="h-20 w-20 rounded-2xl object-cover" onError={(event) => { event.currentTarget.src = '/placeholder.svg'; }} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
-                        <div><p className="font-semibold text-[#25170f]">{item.name}</p><p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#8f7558]">{item.sku || '-'}</p></div>
+                        <div><p className="font-semibold text-[#0f1f38]">{item.name}</p><p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#5b6f8c]">{item.sku || '-'}</p></div>
                         <button onClick={() => updateQuantity(item._id, 0)} className="text-sm font-semibold text-[#b94c4c]">{ui.remove}</button>
                       </div>
                       <div className="mt-4 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-full border border-[#e6d7c5] bg-[#fbf7f1]"><button onClick={() => updateQuantity(item._id, item.quantity - 1)} className="px-3 py-2 text-lg text-[#25170f]">-</button><span className="px-4 text-sm font-semibold text-[#25170f]">{item.quantity}</span><button onClick={() => updateQuantity(item._id, item.quantity + 1)} className="px-3 py-2 text-lg text-[#25170f]">+</button></div>
-                        <p className="text-lg font-semibold text-[#25170f]">{formatPrice(item.price * item.quantity)}</p>
+                        <div className="inline-flex items-center rounded-full border border-[#e6d7c5] bg-[#f8fbff]"><button onClick={() => updateQuantity(item._id, item.quantity - 1)} className="px-3 py-2 text-lg text-[#0f1f38]">-</button><span className="px-4 text-sm font-semibold text-[#0f1f38]">{item.quantity}</span><button onClick={() => updateQuantity(item._id, item.quantity + 1)} className="px-3 py-2 text-lg text-[#0f1f38]">+</button></div>
+                        <p className="text-lg font-semibold text-[#0f1f38]">{formatPrice(item.price * item.quantity)}</p>
                       </div>
                     </div>
                   </div>
@@ -1076,28 +1086,28 @@ const CashierPOS = () => {
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-[linear-gradient(180deg,#fffaf5,#f5eadf)] p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
-            <h3 className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.customerDetails}</h3>
-            <p className="mt-3 text-sm leading-7 text-[#6f5b49]">{ui.walkInHint}</p>
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(180deg,#f8fbff,#eaf0f7)] p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+            <h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.customerDetails}</h3>
+            <p className="mt-3 text-sm leading-7 text-[#4f6280]">{ui.walkInHint}</p>
             <div className="mt-5 space-y-4">
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setCustomerName(ui.walkInCustomer)} className="rounded-full border border-[#dcc9b4] bg-[#fffaf5] px-4 py-2 text-xs font-semibold text-[#25170f] transition hover:bg-[#f4eadf]">{ui.walkInCustomer}</button>
-                <button type="button" onClick={() => { setCustomerName(''); setCustomerPhone(''); setNotes(''); }} className="rounded-full border border-[#e7d7c4] bg-white px-4 py-2 text-xs font-semibold text-[#7a6653] transition hover:bg-[#fbf5ee]">{ui.clearCustomer}</button>
+                <button type="button" onClick={() => setCustomerName(ui.walkInCustomer)} className="rounded-full border border-[#cfdcec] bg-[#f8fbff] px-4 py-2 text-xs font-semibold text-[#0f1f38] transition hover:bg-[#eaf0f7]">{ui.walkInCustomer}</button>
+                <button type="button" onClick={() => { setCustomerName(''); setCustomerPhone(''); setNotes(''); }} className="rounded-full border border-[#cfdcec] bg-white px-4 py-2 text-xs font-semibold text-[#52637d] transition hover:bg-[#f3f7fc]">{ui.clearCustomer}</button>
               </div>
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.customerName}</label>
-                <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder={ui.customerName} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none placeholder:text-[#9d8a75] focus:border-[#8b5e34]" />
+                <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.customerName}</label>
+                <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder={ui.customerName} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#7d90ab] focus:border-[#235397]" />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.customerPhone}</label>
-                <input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder={ui.customerPhone} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none placeholder:text-[#9d8a75] focus:border-[#8b5e34]" />
+                <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.customerPhone}</label>
+                <input value={customerPhone} onChange={(event) => setCustomerPhone(event.target.value)} placeholder={ui.customerPhone} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#7d90ab] focus:border-[#235397]" />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.notes}</label>
-                <textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={ui.notes} rows={3} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none placeholder:text-[#9d8a75] focus:border-[#8b5e34]" />
+                <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.notes}</label>
+                <textarea value={notes} onChange={(event) => setNotes(event.target.value)} placeholder={ui.notes} rows={3} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#7d90ab] focus:border-[#235397]" />
               </div>
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.paymentMethod}</label>
+                <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.paymentMethod}</label>
                 <select
                   value={paymentMethod}
                   onChange={(event) => {
@@ -1111,7 +1121,7 @@ const CashierPOS = () => {
                       setCardPart('0');
                     }
                   }}
-                  className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none focus:border-[#8b5e34]"
+                  className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]"
                 >
                   <option value="cash">{ui.cash}</option>
                   <option value="card">{ui.card}</option>
@@ -1121,29 +1131,29 @@ const CashierPOS = () => {
               {paymentMethod === 'mixed' ? (
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.cashPart}</label>
+                    <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.cashPart}</label>
                     <input
                       type="number"
                       min="0"
                       step="0.01"
                       value={cashPart}
                       onChange={(event) => setCashPart(event.target.value)}
-                      className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none placeholder:text-[#9d8a75] focus:border-[#8b5e34]"
+                      className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#7d90ab] focus:border-[#235397]"
                     />
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.cardPart}</label>
+                    <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.cardPart}</label>
                     <input
                       type="number"
                       min="0"
                       step="0.01"
                       value={cardPart}
                       onChange={(event) => setCardPart(event.target.value)}
-                      className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none placeholder:text-[#9d8a75] focus:border-[#8b5e34]"
+                      className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#7d90ab] focus:border-[#235397]"
                     />
                   </div>
-                  <div className="sm:col-span-2 rounded-2xl border border-[#efe3d4] bg-[#fffaf5] px-4 py-4">
-                    <div className="flex items-center justify-between gap-3 text-sm text-[#6f5b49]">
+                  <div className="sm:col-span-2 rounded-2xl border border-[#e3eaf3] bg-[#f8fbff] px-4 py-4">
+                    <div className="flex items-center justify-between gap-3 text-sm text-[#4f6280]">
                       <span className="font-semibold">{ui.mixedBalance}</span>
                       <span className={`font-semibold ${Math.abs(mixedDifference) <= 0.01 ? 'text-emerald-700' : 'text-red-600'}`}>
                         {formatPrice(mixedDifference)}
@@ -1153,46 +1163,48 @@ const CashierPOS = () => {
                 </div>
               ) : null}
               <div>
-                <label className="mb-2 block text-sm font-semibold text-[#25170f]">{ui.discount}</label>
-                <input type="number" min="0" step="0.01" value={discountAmount} onChange={(event) => setDiscountAmount(event.target.value)} placeholder={ui.discount} className="w-full rounded-2xl border border-[#dcc9b4] bg-white px-4 py-3 text-sm text-[#25170f] outline-none placeholder:text-[#9d8a75] focus:border-[#8b5e34]" />
+                <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.discount}</label>
+                <select aria-label={ui.discount} value={discountType} onChange={e=>setDiscountType(e.target.value)}><option value="fixed">{ui.discount}</option><option value="percentage">%</option></select>
+                <input type="number" min="0" step="0.01" value={discountAmount} onChange={(event) => setDiscountAmount(event.target.value)} placeholder={ui.discount} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#7d90ab] focus:border-[#235397]" />
+                {Number(discountAmount)>0 && <input required value={reason} onChange={e=>setReason(e.target.value)} placeholder={{ar:'سبب الخصم',tr:'İndirim nedeni',en:'Discount reason'}[language]}/>} 
               </div>
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
-            <h3 className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.summary}</h3>
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+            <h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.summary}</h3>
             {saleSuccessNotice ? (
               <div className="mt-4 rounded-[1.25rem] border border-emerald-200 bg-emerald-50 px-4 py-4 text-sm font-semibold text-emerald-900 shadow-sm">
                 {saleSuccessNotice}
               </div>
             ) : null}
-            <div className="mt-4 space-y-3 text-sm text-[#7a6653]">
-              <div className="flex items-center justify-between"><span>{ui.subtotal}</span><span className="font-semibold text-[#25170f]">{formatPrice(totals.subtotal)}</span></div>
-              <div className="flex items-center justify-between"><span>{ui.pieces}</span><span className="font-semibold text-[#25170f]">{totals.pieces}</span></div>
-              <div className="flex items-center justify-between"><span>{ui.discount}</span><span className="font-semibold text-[#25170f]">{formatPrice(totals.appliedDiscount)}</span></div>
+            <div className="mt-4 space-y-3 text-sm text-[#52637d]">
+              <div className="flex items-center justify-between"><span>{ui.subtotal}</span><span className="font-semibold text-[#0f1f38]">{formatPrice(totals.subtotal)}</span></div>
+              <div className="flex items-center justify-between"><span>{ui.pieces}</span><span className="font-semibold text-[#0f1f38]">{totals.pieces}</span></div>
+              <div className="flex items-center justify-between"><span>{ui.discount}</span><span className="font-semibold text-[#0f1f38]">{formatPrice(totals.appliedDiscount)}</span></div>
             </div>
-            <div className="mt-5 rounded-[1.5rem] bg-[#f7efe5] px-4 py-4"><div className="flex items-center justify-between"><span className="text-sm font-semibold text-[#7a6653]">{ui.total}</span><span className="text-2xl font-semibold text-[#25170f]">{formatPrice(totals.total)}</span></div></div>
+            <div className="mt-5 rounded-[1.5rem] bg-[#eaf0f7] px-4 py-4"><div className="flex items-center justify-between"><span className="text-sm font-semibold text-[#52637d]">{ui.total}</span><span className="text-2xl font-semibold text-[#0f1f38]">{formatPrice(totals.total)}</span></div></div>
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <button onClick={() => completeSale(false)} disabled={saleButtonDisabled} className="w-full rounded-[1.5rem] bg-[#2b1b12] px-5 py-4 text-sm font-semibold text-[#fff8ef] transition hover:bg-[#1d1730] disabled:cursor-not-allowed disabled:bg-[#8b7b70] disabled:text-[#f7efe6] disabled:opacity-100">{submitting ? ui.processing : ui.completeSale}</button>
-              <button type="button" onClick={() => completeSale(true)} disabled={saleButtonDisabled} className="w-full rounded-[1.5rem] border border-[#d9c8af] bg-[#fbf5ee] px-5 py-4 text-sm font-semibold text-[#25170f] transition hover:bg-[#f3e7d9] disabled:cursor-not-allowed disabled:border-[#d8cbbd] disabled:bg-[#f3ede6] disabled:text-[#8b7b70] disabled:opacity-100">{submitting ? ui.processing : ui.completeAndPrint}</button>
+              <button onClick={() => completeSale(false)} disabled={saleButtonDisabled} className="w-full rounded-[1.5rem] bg-[#0f1f38] px-5 py-4 text-sm font-semibold text-[#f5f8fc] transition hover:bg-[#1d1730] disabled:cursor-not-allowed disabled:bg-[#8b7b70] disabled:text-[#f7efe6] disabled:opacity-100">{submitting ? ui.processing : ui.completeSale}</button>
+              <button type="button" onClick={() => completeSale(true)} disabled={saleButtonDisabled} className="w-full rounded-[1.5rem] border border-[#cad8ea] bg-[#f3f7fc] px-5 py-4 text-sm font-semibold text-[#0f1f38] transition hover:bg-[#f3e7d9] disabled:cursor-not-allowed disabled:border-[#d8cbbd] disabled:bg-[#f3ede6] disabled:text-[#8b7b70] disabled:opacity-100">{submitting ? ui.processing : ui.completeAndPrint}</button>
             </div>
             {saleDisabledReason ? (
-              <p className="mt-3 text-center text-xs font-medium text-[#8b5e34]">{saleDisabledReason}</p>
+              <p className="mt-3 text-center text-xs font-medium text-[#235397]">{saleDisabledReason}</p>
             ) : null}
             {!currentShift ? (
               <button
                 type="button"
                 onClick={openShift}
                 disabled={shiftLoading}
-                className="mt-3 w-full rounded-[1.25rem] border border-[#d8c3aa] bg-[#fbf5ee] px-4 py-3 text-sm font-semibold text-[#25170f] transition hover:bg-[#f3e5d3] disabled:cursor-not-allowed disabled:bg-[#efe6dc] disabled:text-[#7a6653] disabled:opacity-100"
+                className="mt-3 w-full rounded-[1.25rem] border border-[#d8c3aa] bg-[#f3f7fc] px-4 py-3 text-sm font-semibold text-[#0f1f38] transition hover:bg-[#f3e5d3] disabled:cursor-not-allowed disabled:bg-[#efe6dc] disabled:text-[#52637d] disabled:opacity-100"
                 >
                   {ui.openShiftNow}
                 </button>
             ) : null}
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
-            <h3 className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.salesLogToday}</h3>
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+            <h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.salesLogToday}</h3>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
               <div className="rounded-[1.25rem] border border-emerald-100 bg-emerald-50 px-4 py-4">
                 <p className="text-xs uppercase tracking-[0.2em] text-emerald-700">{ui.cashSales}</p>
@@ -1211,74 +1223,74 @@ const CashierPOS = () => {
               {(summary.recentTodaySales || []).length ? summary.recentTodaySales.map((sale) => {
                 const badge = paymentBadge(sale.paymentMethod);
                 return (
-                  <div key={sale._id} className="rounded-[1.25rem] border border-[#efe3d4] px-4 py-4">
+                  <div key={sale._id} className="rounded-[1.25rem] border border-[#e3eaf3] px-4 py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="font-semibold text-[#25170f]">{sale.invoiceNumber || String(sale._id || '').slice(-8)}</p>
-                        <p className="mt-1 text-xs text-[#8f7558]">{sale.customerName || '-'}</p>
+                        <p className="font-semibold text-[#0f1f38]">{sale.invoiceNumber || String(sale._id || '').slice(-8)}</p>
+                        <p className="mt-1 text-xs text-[#5b6f8c]">{sale.customerName || '-'}</p>
                       </div>
                       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${badge.className}`}>{badge.label}</span>
                     </div>
-                    <div className="mt-3 flex items-center justify-between gap-3 text-xs text-[#8f7558]">
+                    <div className="mt-3 flex items-center justify-between gap-3 text-xs text-[#5b6f8c]">
                       <span>{new Date(sale.createdAt).toLocaleTimeString()}</span>
                       <span>{ui.qty}: {sale.itemsCount || 0}</span>
-                      <span className="text-sm font-semibold text-[#25170f]">{formatPrice(sale.total || 0)}</span>
+                      <span className="text-sm font-semibold text-[#0f1f38]">{formatPrice(sale.total || 0)}</span>
                     </div>
                   </div>
                 );
-              }) : <p className="text-sm text-[#8b7762]">{ui.noRecentSales}</p>}
+              }) : <p className="text-sm text-[#66799a]">{ui.noRecentSales}</p>}
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <div className="flex items-center justify-between gap-3">
-              <div><p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.monthlyPerformance}</p><h3 className="mt-2 font-serif text-2xl text-[#25170f]">{ui.monthlyPerformance}</h3></div>
-              <span className="rounded-full border border-[#eadbca] bg-[#fbf5ee] px-4 py-2 text-xs font-semibold text-[#7a6653]">{formatPrice(monthSales)}</span>
+              <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.monthlyPerformance}</p><h3 className="mt-2 font-serif text-2xl text-[#0f1f38]">{ui.monthlyPerformance}</h3></div>
+              <span className="rounded-full border border-[#dbe3ee] bg-[#f3f7fc] px-4 py-2 text-xs font-semibold text-[#52637d]">{formatPrice(monthSales)}</span>
             </div>
             <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[1.25rem] border border-[#efe3d4] bg-[#fffdf9] px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.monthInvoicesLabel}</p>
-                <p className="mt-2 text-xl font-semibold text-[#25170f]">{monthInvoices}</p>
+              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.monthInvoicesLabel}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{monthInvoices}</p>
               </div>
-              <div className="rounded-[1.25rem] border border-[#efe3d4] bg-[#fffdf9] px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.averageInvoice}</p>
-                <p className="mt-2 text-xl font-semibold text-[#25170f]">{formatPrice(monthlyAverageTicket)}</p>
+              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.averageInvoice}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(monthlyAverageTicket)}</p>
               </div>
-              <div className="rounded-[1.25rem] border border-[#efe3d4] bg-[#fffdf9] px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.bestSalesDay}</p>
-                <p className="mt-2 text-sm font-semibold text-[#25170f]">{summary.month?.bestDay ? summary.month.bestDay.date : ui.noBestDay}</p>
+              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.bestSalesDay}</p>
+                <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{summary.month?.bestDay ? summary.month.bestDay.date : ui.noBestDay}</p>
               </div>
             </div>
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <div className="flex items-center justify-between gap-3">
-              <div><p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.lastSale}</p><h3 className="mt-2 font-serif text-2xl text-[#25170f]">{ui.lastSale}</h3></div>
-              {lastOrder ? <button onClick={() => printReceipt(lastOrder)} className="rounded-full border border-[#d9c8af] px-4 py-2 text-sm font-semibold text-[#25170f] hover:bg-[#fbf5ee]">{ui.printReceipt}</button> : null}
+              <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.lastSale}</p><h3 className="mt-2 font-serif text-2xl text-[#0f1f38]">{ui.lastSale}</h3></div>
+              {lastOrder ? <button onClick={() => printReceipt(lastOrder)} className="rounded-full border border-[#cad8ea] px-4 py-2 text-sm font-semibold text-[#0f1f38] hover:bg-[#f3f7fc]">{ui.printReceipt}</button> : null}
             </div>
             {lastOrder ? (
-              <div className="mt-4 space-y-2 text-sm text-[#7a6653]">
-                <div className="flex items-center justify-between"><span>{ui.invoice}</span><span className="font-semibold text-[#25170f]">{lastOrder.invoiceNumber || String(lastOrder._id || '').slice(-8)}</span></div>
-                <div className="flex items-center justify-between"><span>{ui.customer}</span><span className="font-semibold text-[#25170f]">{lastOrder.shippingAddress?.fullName || '-'}</span></div>
-                <div className="flex items-center justify-between"><span>{ui.total}</span><span className="font-semibold text-[#25170f]">{formatPrice(lastOrder.total || 0)}</span></div>
+              <div className="mt-4 space-y-2 text-sm text-[#52637d]">
+                <div className="flex items-center justify-between"><span>{ui.invoice}</span><span className="font-semibold text-[#0f1f38]">{lastOrder.invoiceNumber || String(lastOrder._id || '').slice(-8)}</span></div>
+                <div className="flex items-center justify-between"><span>{ui.customer}</span><span className="font-semibold text-[#0f1f38]">{lastOrder.shippingAddress?.fullName || '-'}</span></div>
+                <div className="flex items-center justify-between"><span>{ui.total}</span><span className="font-semibold text-[#0f1f38]">{formatPrice(lastOrder.total || 0)}</span></div>
                 <button onClick={() => voidSale(lastOrder._id)} className="mt-3 w-full rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700 hover:bg-red-100">{ui.voidSale}</button>
               </div>
-            ) : <p className="mt-4 text-sm text-[#8b7762]">{ui.noRecentSales}</p>}
+            ) : <p className="mt-4 text-sm text-[#66799a]">{ui.noRecentSales}</p>}
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
-            <h3 className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.recentSales}</h3>
-            <div className="mt-4 space-y-3">{(summary.recentSales || []).length ? summary.recentSales.map((sale) => (<div key={sale._id} className="rounded-[1.25rem] border border-[#efe3d4] px-4 py-3"><div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold text-[#25170f]">{sale.invoiceNumber || String(sale._id || '').slice(-8)}</span><div className="flex items-center gap-2"><span className="text-[#7a6653]">{formatPrice(sale.total || 0)}</span><button onClick={() => voidSale(sale._id)} className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">{ui.voidSale}</button></div></div><div className="mt-2 flex items-center justify-between gap-3 text-xs text-[#8f7558]"><span>{sale.customerName || '-'}</span><span>{new Date(sale.createdAt).toLocaleTimeString()}</span></div></div>)) : <p className="text-sm text-[#8b7762]">{ui.noRecentSales}</p>}</div>
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+            <h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.recentSales}</h3>
+            <div className="mt-4 space-y-3">{(summary.recentSales || []).length ? summary.recentSales.map((sale) => (<div key={sale._id} className="rounded-[1.25rem] border border-[#e3eaf3] px-4 py-3"><div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold text-[#0f1f38]">{sale.invoiceNumber || String(sale._id || '').slice(-8)}</span><div className="flex items-center gap-2"><span className="text-[#52637d]">{formatPrice(sale.total || 0)}</span><button onClick={() => voidSale(sale._id)} className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">{ui.voidSale}</button></div></div><div className="mt-2 flex items-center justify-between gap-3 text-xs text-[#5b6f8c]"><span>{sale.customerName || '-'}</span><span>{new Date(sale.createdAt).toLocaleTimeString()}</span></div></div>)) : <p className="text-sm text-[#66799a]">{ui.noRecentSales}</p>}</div>
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
-            <h3 className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.topProducts}</h3>
-            <div className="mt-4 space-y-3">{(summary.topProducts || []).length ? summary.topProducts.map((item, index) => (<div key={`${item.product || index}`} className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#efe3d4] px-4 py-3"><div><p className="font-semibold text-[#25170f]">{item.name || '-'}</p><p className="mt-1 text-xs text-[#8f7558]">{ui.qty}: {item.quantity || 0}</p></div><span className="text-sm font-semibold text-[#25170f]">{formatPrice(item.revenue || 0)}</span></div>)) : <p className="text-sm text-[#8b7762]">{ui.noTopProducts}</p>}</div>
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+            <h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.topProducts}</h3>
+            <div className="mt-4 space-y-3">{(summary.topProducts || []).length ? summary.topProducts.map((item, index) => (<div key={`${item.product || index}`} className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#e3eaf3] px-4 py-3"><div><p className="font-semibold text-[#0f1f38]">{item.name || '-'}</p><p className="mt-1 text-xs text-[#5b6f8c]">{ui.qty}: {item.quantity || 0}</p></div><span className="text-sm font-semibold text-[#0f1f38]">{formatPrice(item.revenue || 0)}</span></div>)) : <p className="text-sm text-[#66799a]">{ui.noTopProducts}</p>}</div>
           </section>
 
-          <section className="rounded-[2rem] border border-[#eadbca] bg-white p-5 shadow-[0_20px_60px_rgba(39,22,14,0.08)]">
-            <div className="flex items-center justify-between gap-3"><h3 className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.lowStock}</h3>{summary.month?.bestDay ? <span className="text-xs text-[#8f7558]">{ui.bestDay}: {summary.month.bestDay.date}</span> : null}</div>
-            <div className="mt-4 space-y-3">{(summary.lowProducts || []).length ? summary.lowProducts.map((product) => { const stock = Number(product.stock || 0); const tone = getStockTone(stock); return <div key={product._id} className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#efe3d4] px-4 py-3"><div><p className="font-semibold text-[#25170f]">{getLocalizedValue(product.name)}</p><p className="mt-1 text-xs text-[#8f7558]">{ui.stock}: {stock}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${tone.className}`}>{tone.label}</span></div>; }) : <p className="text-sm text-[#8b7762]">{ui.noLowStock}</p>}</div>
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+            <div className="flex items-center justify-between gap-3"><h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.lowStock}</h3>{summary.month?.bestDay ? <span className="text-xs text-[#5b6f8c]">{ui.bestDay}: {summary.month.bestDay.date}</span> : null}</div>
+            <div className="mt-4 space-y-3">{(summary.lowProducts || []).length ? summary.lowProducts.map((product) => { const stock = Number(product.stock || 0); const tone = getStockTone(stock); return <div key={product._id} className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#e3eaf3] px-4 py-3"><div><p className="font-semibold text-[#0f1f38]">{getLocalizedValue(product.name)}</p><p className="mt-1 text-xs text-[#5b6f8c]">{ui.stock}: {stock}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${tone.className}`}>{tone.label}</span></div>; }) : <p className="text-sm text-[#66799a]">{ui.noLowStock}</p>}</div>
           </section>
         </div>
       </div>

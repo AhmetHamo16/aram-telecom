@@ -1,5 +1,5 @@
 {
-  "name": "luxbag-root",
+  "name": "aram-telecom",
   "version": "1.0.0",
   "scripts": {
     "postinstall": "npm install --prefix backend --omit=dev --legacy-peer-deps",

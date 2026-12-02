@@ -1,5 +1,9 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import './aram.css';
+import './aram-extra.css';
+import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { StoreContent } from './utils/storeInfo';
+import StorePolicies from './components/shared/StorePolicies';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import AdminLayout from './components/admin/AdminLayout';
@@ -10,7 +14,7 @@ import CartDrawer from './components/cart/CartDrawer';
 import BackToTop from './components/layout/BackToTop';
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import FloatingSocials from './components/shared/FloatingSocials';
-import AnnouncementBar from './components/layout/AnnouncementBar';
+import FloatingWhatsApp from './components/shared/FloatingWhatsApp';
 import SitewideCodBanner from './components/layout/SitewideCodBanner';
 import { contentService } from './services/contentService';
 
@@ -19,11 +23,10 @@ import useCurrencyStore from './store/useCurrencyStore';
 import { Toaster } from 'react-hot-toast';
 import api from './services/api';
 
-const Home = lazy(() => import('./pages/public/Home'));
+const Home = lazy(() => import('./pages/public/Storefront'));
 const Shop = lazy(() => import('./pages/public/Shop'));
-const CollectionPage = lazy(() => import('./pages/public/CollectionPage'));
+const BrandPage = lazy(() => import('./pages/public/BrandPage'));
 const ProductDetail = lazy(() => import('./pages/public/ProductDetail'));
-const AboutUs = lazy(() => import('./pages/public/AboutUs'));
 const Contact = lazy(() => import('./pages/public/Contact'));
 const NotFound = lazy(() => import('./pages/public/NotFound'));
 const Cart = lazy(() => import('./pages/public/Cart'));
@@ -47,14 +50,14 @@ const UserList = lazy(() => import('./pages/admin/Users/UserList'));
 const CategoryManager = lazy(() => import('./pages/admin/Categories/CategoryManager'));
 const CouponManager = lazy(() => import('./pages/admin/Coupons/CouponManager'));
 const AdminSettings = lazy(() => import('./pages/admin/Settings/AdminSettings'));
-const AdminContent = lazy(() => import('./pages/admin/Content/AdminContent'));
+const AdminContent = lazy(() => import('./pages/admin/Content/StoreContentSettings'));
 const AdminSecurity = lazy(() => import('./pages/admin/Security/AdminSecurity'));
 const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'));
 const CashierPOS = lazy(() => import('./pages/cashier/CashierPOS'));
 
 const PageLoader = () => (
   <div className="flex min-h-[40vh] items-center justify-center bg-beige text-brand">
-    <div className="text-sm uppercase tracking-[0.35em] text-brand/70">Loading Melora</div>
+    <div className="text-sm font-bold uppercase tracking-[0.35em] text-[#155ab6]/70" dir="ltr">ARAM</div>
   </div>
 );
 
@@ -65,11 +68,11 @@ function App() {
 
   const getDailyVisitKey = React.useCallback(() => {
     const now = new Date();
-    return `melora_visit_tracked_${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    return `aram_visit_tracked_${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   }, []);
 
   const getVisitorId = React.useCallback(() => {
-    const storageKey = 'melora_visitor_id';
+    const storageKey = 'aram_visitor_id';
     const existingVisitorId = localStorage.getItem(storageKey);
     if (existingVisitorId) return existingVisitorId;
 
@@ -79,7 +82,10 @@ function App() {
   }, []);
 
   React.useEffect(() => {
-    contentService.getContent().then(res => setGlobalContent(res.data)).catch(() => {});
+    const refresh = () => contentService.getContent().then(res => setGlobalContent(res.data)).catch(() => {});
+    refresh();
+    window.addEventListener('aram-content-updated', refresh);
+    return () => window.removeEventListener('aram-content-updated', refresh);
   }, []);
 
   React.useEffect(() => {
@@ -105,14 +111,14 @@ function App() {
   }, [getDailyVisitKey, getVisitorId]);
 
   return (
-    <Router>
+    <StoreContent.Provider value={globalContent}><Router>
       <div className="flex flex-col min-h-screen font-sans bg-beige text-brand">
         <Toaster position="top-right" />
         {/* Main Application Routes (with Navbar/Footer) */}
         <Routes>
           <Route path="/*" element={
-            <>
-              <AnnouncementBar content={globalContent?.announcementBar} />
+            <div className="aram-store flex min-h-screen flex-col">
+
               <SitewideCodBanner />
               <Navbar />
               <CartDrawer />
@@ -120,15 +126,22 @@ function App() {
                 <Suspense fallback={<PageLoader />}>
                   <Routes>
                     {/* Public Routes */}
-                    <Route path="/" element={<Home />} />
-                    <Route path="/about" element={<AboutUs />} />
+                    <Route path="/" element={<Home storefront />} />
+                    <Route path="/about" element={<section className="mx-auto max-w-3xl px-5 py-12">
+                      <h1 className="mb-4 text-3xl font-bold">{{ar:'عن ARAM',en:'About ARAM',tr:'ARAM hakkında'}[language]}</h1>
+                      <p className="mb-6 whitespace-pre-line">{globalContent?.contactInfo?.storeIntro?.[language] || {ar:'آرام للاتصالات: هواتف جديدة، هواتف مستعملة مفحوصة، أجهزة بلايستيشن وألعاب، وإكسسوارات موبايل أصلية مع الدفع عند الاستلام.',en:'ARAM Telecom: new phones, inspected used phones, PlayStation consoles and games, and genuine mobile accessories with cash on delivery.',tr:'ARAM Telecom: yeni telefonlar, kontrol edilmiş ikinci el telefonlar, PlayStation konsol ve oyunları ile orijinal mobil aksesuarlar; kapıda ödeme ile.'}[language]}</p>
+                      <StorePolicies />
+                      <Link className="mt-6 inline-block underline" to="/contact">{{ar:'تواصل معنا',en:'Contact us',tr:'İletişim'}[language]}</Link>
+                    </section>} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/shop" element={<Shop />} />
-                    <Route path="/categories" element={<Shop />} />
-                    <Route path="/bags" element={<CollectionPage collectionKey="bags" />} />
-                    <Route path="/watches" element={<CollectionPage collectionKey="watches" />} />
-                    <Route path="/perfumes" element={<CollectionPage collectionKey="perfumes" />} />
-                    <Route path="/glasses" element={<CollectionPage collectionKey="glasses" />} />
+                    <Route path="/brands" element={<BrandPage />} />
+                    <Route path="/brand/:brand" element={<BrandPage />} />
+                    <Route path="/categories" element={<Home storefront />} />
+                    <Route path="/phones" element={<Home />} />
+                    <Route path="/accessories" element={<Home />} />
+                    <Route path="/wearables" element={<Home />} />
+                    <Route path="/audio" element={<Home />} />
                     <Route path="/product/:id" element={<ProductDetail />} />
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/wishlist" element={<Wishlist />} />
@@ -151,9 +164,9 @@ function App() {
                   </Routes>
                 </Suspense>
               </main>
-              <FloatingSocials />
+
               <Footer />
-            </>
+            </div>
           } />
 
           {/* Admin Routes (Separate Layout, No global Navbar/Footer) */}
@@ -190,8 +203,9 @@ function App() {
 
         </Routes>
         <BackToTop />
+        <FloatingWhatsApp />
       </div>
-    </Router>
+    </Router></StoreContent.Provider>
   );
 }
 

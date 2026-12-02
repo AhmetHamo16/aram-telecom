@@ -42,7 +42,7 @@ const storage = hasCloudinaryConfig
   ? new CloudinaryStorage({
       cloudinary,
       params: {
-        folder: 'melora/products',
+        folder: 'phonepro/products',
         allowed_formats: ['jpg', 'png', 'jpeg', 'webp', 'gif', 'avif'],
       },
     })

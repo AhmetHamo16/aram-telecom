@@ -12,6 +12,7 @@ const labels = {
     cashier: 'Cashier Desk',
     pointOfSale: 'Point Of Sale',
     salesScreen: 'Sales Screen',
+    ordersScreen: 'Customer Orders',
     returnToStore: 'Return To Store',
     logout: 'Logout',
     quickShift: 'Shift Control',
@@ -46,6 +47,7 @@ const labels = {
     cashier: 'مكتب الكاشير',
     pointOfSale: 'نقطة البيع',
     salesScreen: 'شاشة المبيعات',
+    ordersScreen: 'طلبات الزبائن',
     returnToStore: 'العودة إلى المتجر',
     logout: 'تسجيل الخروج',
     quickShift: 'إدارة الوردية',
@@ -80,6 +82,7 @@ const labels = {
     cashier: 'Kasiyer Masasi',
     pointOfSale: 'Satis Noktasi',
     salesScreen: 'Satis Ekrani',
+    ordersScreen: 'Musteri Siparisleri',
     returnToStore: 'Magazaya Don',
     logout: 'Cikis Yap',
     quickShift: 'Vardiya Kontrolu',
@@ -95,7 +98,7 @@ const labels = {
     orderPreparingNow: 'Siparis hazirlaniyor durumuna alindi.',
     quickTools: 'Hizli Araclar',
     scannerShortcut: 'Barkod odagi',
-    searchShortcut: 'Arama odagi',
+    searchShortcut: 'Arama odağı',
     soundStatus: 'Ses Durumu',
     soundOn: 'Calisiyor',
     soundOff: 'Hazir',
@@ -244,40 +247,40 @@ const CashierLayout = () => {
   }, [ui.newOrderArrived, user?.role]);
 
   return (
-    <div className="flex min-h-screen bg-[#f6efe6] text-[#25170f]">
+    <div className="flex min-h-screen bg-[#f6efe6] text-[#0f1f38]">
       <aside className="hidden w-80 border-r border-[#2b2341] bg-[#1d1730] p-8 text-white lg:flex lg:flex-col shadow-[18px_0_40px_rgba(20,13,34,0.14)]">
         <div>
-          <p className="text-3xl font-serif tracking-[0.25em] text-[#d1a85d]">MELORA</p>
+          <p className="text-3xl font-extrabold tracking-[0.2em] text-[#8fbfff]" dir="ltr">ARAM</p>
           <p className="mt-3 text-[11px] uppercase tracking-[0.35em] text-[#f3e8d4]">{ui.pointOfSale}</p>
         </div>
 
         <div className="mt-12 rounded-[2rem] border border-[#3f355a] bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5">
-          <p className="text-xs uppercase tracking-[0.3em] text-[#f0dfbe]">{ui.cashier}</p>
-          <p className="mt-3 text-2xl font-semibold text-[#fff8ef]">{user?.name || 'Staff'}</p>
-          <p className="mt-2 break-all text-sm text-[#f5ead9]">{user?.email}</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-[#dce8f7]">{ui.cashier}</p>
+          <p className="mt-3 text-2xl font-semibold text-[#f5f8fc]">{user?.name || 'Staff'}</p>
+          <p className="mt-2 break-all text-sm text-[#e8eff8]">{user?.email}</p>
         </div>
 
         <div className="mt-6 rounded-[2rem] border border-[#3f355a] bg-[linear-gradient(135deg,rgba(255,255,255,0.12),rgba(255,255,255,0.05))] p-5">
-          <p className="text-xs uppercase tracking-[0.3em] text-[#f0dfbe]">{ui.quickShift}</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-[#dce8f7]">{ui.quickShift}</p>
           <div className="mt-4 flex items-center gap-3">
-            <button onClick={() => setLanguage('en')} className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${language === 'en' ? 'bg-[#d1a85d] text-[#1d1730]' : 'bg-white/10 text-[#fff8ef] hover:bg-white/15'}`}>EN</button>
-            <button onClick={() => setLanguage('ar')} className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${language === 'ar' ? 'bg-[#d1a85d] text-[#1d1730]' : 'bg-white/10 text-[#fff8ef] hover:bg-white/15'}`}>AR</button>
-            <button onClick={() => setLanguage('tr')} className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${language === 'tr' ? 'bg-[#d1a85d] text-[#1d1730]' : 'bg-white/10 text-[#fff8ef] hover:bg-white/15'}`}>TR</button>
+            <button onClick={() => setLanguage('en')} className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${language === 'en' ? 'bg-[#5aa2ff] text-[#1d1730]' : 'bg-white/10 text-[#f5f8fc] hover:bg-white/15'}`}>EN</button>
+            <button onClick={() => setLanguage('ar')} className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${language === 'ar' ? 'bg-[#5aa2ff] text-[#1d1730]' : 'bg-white/10 text-[#f5f8fc] hover:bg-white/15'}`}>AR</button>
+            <button onClick={() => setLanguage('tr')} className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${language === 'tr' ? 'bg-[#5aa2ff] text-[#1d1730]' : 'bg-white/10 text-[#f5f8fc] hover:bg-white/15'}`}>TR</button>
           </div>
         </div>
 
         <div className="relative mt-6 rounded-[2rem] border border-[#3f355a] bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5">
           <button onClick={() => setAlertsOpen((prev) => !prev)} className="flex w-full items-center justify-between text-left">
-            <span className="text-xs uppercase tracking-[0.3em] text-[#f0dfbe]">{ui.orderAlerts}</span>
-            <span className="flex h-8 min-w-[32px] items-center justify-center rounded-full bg-[#d1a85d] px-2 text-xs font-bold text-[#1d1730]">{alerts.length}</span>
+            <span className="text-xs uppercase tracking-[0.3em] text-[#dce8f7]">{ui.orderAlerts}</span>
+            <span className="flex h-8 min-w-[32px] items-center justify-center rounded-full bg-[#5aa2ff] px-2 text-xs font-bold text-[#1d1730]">{alerts.length}</span>
           </button>
 
           {alertsOpen && (
             <div className="mt-4 space-y-3">
               {alerts.length > 0 ? alerts.map((alert) => (
                 <div key={alert._id} className="rounded-2xl border border-[#4f436c] bg-white/5 p-4">
-                  <p className="text-sm font-semibold text-[#fff8ef]">{alert.customerName}</p>
-                  <p className="mt-1 text-xs text-[#f0dfbe]">{alert.invoiceNumber || alert._id?.slice(-8)}</p>
+                  <p className="text-sm font-semibold text-[#f5f8fc]">{alert.customerName}</p>
+                  <p className="mt-1 text-xs text-[#dce8f7]">{alert.invoiceNumber || alert._id?.slice(-8)}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -289,14 +292,14 @@ const CashierLayout = () => {
                     <button
                       type="button"
                       onClick={() => handlePrepareAlert(alert)}
-                      className="rounded-lg border border-[#d7c1a2] bg-[#f6ead8] px-3 py-1.5 text-[11px] font-semibold text-[#5f4321] hover:bg-[#eddcc6]"
+                      className="rounded-lg border border-[#c3d3e8] bg-[#e8eff8] px-3 py-1.5 text-[11px] font-semibold text-[#1d3a66] hover:bg-[#eddcc6]"
                     >
                       {ui.preparing}
                     </button>
                   </div>
                 </div>
               )) : (
-                <p className="text-sm text-[#f5ead9]">{ui.noAlerts}</p>
+                <p className="text-sm text-[#e8eff8]">{ui.noAlerts}</p>
               )}
             </div>
           )}
@@ -306,7 +309,7 @@ const CashierLayout = () => {
           <button
             type="button"
             onClick={handleTestSound}
-            className="block w-full rounded-2xl border border-[#d1a85d] bg-[#f6e7bf] px-5 py-4 text-sm font-semibold text-[#1d1730] transition-colors hover:bg-[#edd8a1]"
+            className="block w-full rounded-2xl border border-[#5aa2ff] bg-[#dbe9fb] px-5 py-4 text-sm font-semibold text-[#1d1730] transition-colors hover:bg-[#bcd5f5]"
           >
             {ui.testSound}
           </button>
@@ -323,15 +326,25 @@ const CashierLayout = () => {
             to="/cashier"
             className={`block rounded-2xl px-5 py-4 text-sm font-semibold transition-colors ${
               location.pathname === '/cashier'
-                ? 'bg-[#d1a85d] text-[#1d1730]'
-                : 'bg-white/10 text-[#fff8ef] hover:bg-white/15'
+                ? 'bg-[#5aa2ff] text-[#1d1730]'
+                : 'bg-white/10 text-[#f5f8fc] hover:bg-white/15'
             }`}
           >
             {ui.salesScreen}
           </Link>
           <Link
+            to="/cashier/orders"
+            className={`block rounded-2xl px-5 py-4 text-sm font-semibold transition-colors ${
+              location.pathname === '/cashier/orders'
+                ? 'bg-[#5aa2ff] text-[#1d1730]'
+                : 'bg-white/10 text-[#f5f8fc] hover:bg-white/15'
+            }`}
+          >
+            {ui.ordersScreen}
+          </Link>
+          <Link
             to="/"
-            className="block rounded-2xl px-5 py-4 text-sm font-semibold text-[#fff8ef] transition-colors hover:bg-white/15"
+            className="block rounded-2xl px-5 py-4 text-sm font-semibold text-[#f5f8fc] transition-colors hover:bg-white/15"
           >
             {ui.returnToStore}
           </Link>
@@ -339,28 +352,28 @@ const CashierLayout = () => {
 
         <div className="mt-8 space-y-4">
           <div className="rounded-[2rem] border border-[#3f355a] bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5">
-            <p className="text-xs uppercase tracking-[0.3em] text-[#f0dfbe]">{ui.quickTools}</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-[#dce8f7]">{ui.quickTools}</p>
             <div className="mt-4 grid gap-3">
               <div className="rounded-2xl border border-[#4f436c] bg-white/5 px-4 py-3">
-                <p className="text-[11px] uppercase tracking-[0.24em] text-[#d9c5a0]">{ui.scannerShortcut}</p>
-                <p className="mt-2 text-sm font-semibold text-[#fff8ef]">Alt + B</p>
+                <p className="text-[11px] uppercase tracking-[0.24em] text-[#bcd0ea]">{ui.scannerShortcut}</p>
+                <p className="mt-2 text-sm font-semibold text-[#f5f8fc]">Alt + B</p>
               </div>
               <div className="rounded-2xl border border-[#4f436c] bg-white/5 px-4 py-3">
-                <p className="text-[11px] uppercase tracking-[0.24em] text-[#d9c5a0]">{ui.searchShortcut}</p>
-                <p className="mt-2 text-sm font-semibold text-[#fff8ef]">Alt + S</p>
+                <p className="text-[11px] uppercase tracking-[0.24em] text-[#bcd0ea]">{ui.searchShortcut}</p>
+                <p className="mt-2 text-sm font-semibold text-[#f5f8fc]">Alt + S</p>
               </div>
               <div className="rounded-2xl border border-[#4f436c] bg-white/5 px-4 py-3">
-                <p className="text-[11px] uppercase tracking-[0.24em] text-[#d9c5a0]">{ui.soundStatus}</p>
-                <p className={`mt-2 text-sm font-semibold ${isAlertTonePlaying ? 'text-[#f5d58e]' : 'text-[#fff8ef]'}`}>
+                <p className="text-[11px] uppercase tracking-[0.24em] text-[#bcd0ea]">{ui.soundStatus}</p>
+                <p className={`mt-2 text-sm font-semibold ${isAlertTonePlaying ? 'text-[#f5d58e]' : 'text-[#f5f8fc]'}`}>
                   {isAlertTonePlaying ? ui.soundOn : ui.soundOff}
                 </p>
               </div>
               <div className="rounded-2xl border border-[#4f436c] bg-white/5 px-4 py-3">
-                <p className="text-[11px] uppercase tracking-[0.24em] text-[#d9c5a0]">{ui.notificationTone}</p>
+                <p className="text-[11px] uppercase tracking-[0.24em] text-[#bcd0ea]">{ui.notificationTone}</p>
                 <select
                   value={selectedTone}
                   onChange={handleToneChange}
-                  className="mt-3 w-full rounded-xl border border-[#5f537b] bg-[#251d3b] px-3 py-2 text-sm font-semibold text-[#fff8ef] outline-none"
+                  className="mt-3 w-full rounded-xl border border-[#5f537b] bg-[#251d3b] px-3 py-2 text-sm font-semibold text-[#f5f8fc] outline-none"
                 >
                   {toneOptions.map((tone) => (
                     <option key={tone.value} value={tone.value}>{tone.label}</option>
@@ -371,8 +384,8 @@ const CashierLayout = () => {
           </div>
 
           <div className="rounded-[2rem] border border-[#3f355a] bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5">
-            <p className="text-xs uppercase tracking-[0.3em] text-[#f0dfbe]">{ui.cashierReminder}</p>
-            <p className="mt-4 text-sm leading-7 text-[#f5ead9]">{ui.cashierReminderText}</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-[#dce8f7]">{ui.cashierReminder}</p>
+            <p className="mt-4 text-sm leading-7 text-[#e8eff8]">{ui.cashierReminderText}</p>
             <p className="mt-3 text-xs text-[#d8c7ae]">{ui.alertsUpdated}</p>
           </div>
         </div>
@@ -380,7 +393,7 @@ const CashierLayout = () => {
         <div className="mt-auto">
           <button
             onClick={handleLogout}
-            className="w-full rounded-2xl border border-[#4f436c] px-5 py-4 text-sm font-semibold text-[#fff8ef] transition-colors hover:bg-white/10"
+            className="w-full rounded-2xl border border-[#4f436c] px-5 py-4 text-sm font-semibold text-[#f5f8fc] transition-colors hover:bg-white/10"
           >
             {ui.logout}
           </button>
@@ -388,21 +401,21 @@ const CashierLayout = () => {
       </aside>
 
       <main className="min-w-0 flex-1">
-        <div className="border-b border-[#eadbca] bg-white/85 px-6 py-5 backdrop-blur-sm lg:hidden">
+        <div className="border-b border-[#dbe3ee] bg-white/85 px-6 py-5 backdrop-blur-sm lg:hidden">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-[#8c6a45]">{ui.pointOfSale}</p>
-              <h1 className="mt-2 font-serif text-2xl text-[#25170f]">{ui.cashier}</h1>
+              <p className="text-xs uppercase tracking-[0.3em] text-[#3d5f8f]">{ui.pointOfSale}</p>
+              <h1 className="mt-2 font-serif text-2xl text-[#0f1f38]">{ui.cashier}</h1>
             </div>
 
             <div className="flex items-center gap-2">
-              <button onClick={handleTestSound} className="rounded-xl bg-[#d1a85d] px-3 py-2 text-xs font-semibold text-[#1d1730]">
+              <button onClick={handleTestSound} className="rounded-xl bg-[#5aa2ff] px-3 py-2 text-xs font-semibold text-[#1d1730]">
                 {ui.testSound}
               </button>
               <select
                 value={selectedTone}
                 onChange={handleToneChange}
-                className="rounded-xl border border-[#d9c8af] bg-white px-3 py-2 text-xs font-semibold text-[#25170f]"
+                className="rounded-xl border border-[#cad8ea] bg-white px-3 py-2 text-xs font-semibold text-[#0f1f38]"
               >
                 {toneOptions.map((tone) => (
                   <option key={tone.value} value={tone.value}>{tone.label}</option>
@@ -413,26 +426,26 @@ const CashierLayout = () => {
                   {ui.stopSound}
                 </button>
               )}
-              <button onClick={() => setAlertsOpen((prev) => !prev)} className="relative rounded-full border border-[#d9c8af] bg-white px-3 py-2 text-sm font-semibold text-[#25170f]">
+              <button onClick={() => setAlertsOpen((prev) => !prev)} className="relative rounded-full border border-[#cad8ea] bg-white px-3 py-2 text-sm font-semibold text-[#0f1f38]">
                 🔔
-                {alerts.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#d1a85d] px-1 text-[10px] font-bold text-[#1d1730]">{alerts.length}</span>}
+                {alerts.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#5aa2ff] px-1 text-[10px] font-bold text-[#1d1730]">{alerts.length}</span>}
               </button>
-              <button onClick={() => setLanguage('en')} className={`rounded-full px-3 py-2 text-xs font-semibold ${language === 'en' ? 'bg-[#2f1f15] text-white' : 'bg-[#f4eadf] text-[#7a6653]'}`}>EN</button>
-              <button onClick={() => setLanguage('ar')} className={`rounded-full px-3 py-2 text-xs font-semibold ${language === 'ar' ? 'bg-[#2f1f15] text-white' : 'bg-[#f4eadf] text-[#7a6653]'}`}>AR</button>
-              <button onClick={() => setLanguage('tr')} className={`rounded-full px-3 py-2 text-xs font-semibold ${language === 'tr' ? 'bg-[#2f1f15] text-white' : 'bg-[#f4eadf] text-[#7a6653]'}`}>TR</button>
-              <Link to="/" className="text-sm font-semibold text-[#8c6a45]">{ui.returnToStore}</Link>
-              <button onClick={handleLogout} className="rounded-xl border border-[#d9c8af] px-4 py-2 text-sm font-semibold text-[#25170f]">
+              <button onClick={() => setLanguage('en')} className={`rounded-full px-3 py-2 text-xs font-semibold ${language === 'en' ? 'bg-[#0f1f38] text-white' : 'bg-[#eaf0f7] text-[#52637d]'}`}>EN</button>
+              <button onClick={() => setLanguage('ar')} className={`rounded-full px-3 py-2 text-xs font-semibold ${language === 'ar' ? 'bg-[#0f1f38] text-white' : 'bg-[#eaf0f7] text-[#52637d]'}`}>AR</button>
+              <button onClick={() => setLanguage('tr')} className={`rounded-full px-3 py-2 text-xs font-semibold ${language === 'tr' ? 'bg-[#0f1f38] text-white' : 'bg-[#eaf0f7] text-[#52637d]'}`}>TR</button>
+              <Link to="/" className="text-sm font-semibold text-[#3d5f8f]">{ui.returnToStore}</Link>
+              <button onClick={handleLogout} className="rounded-xl border border-[#cad8ea] px-4 py-2 text-sm font-semibold text-[#0f1f38]">
                 {ui.logout}
               </button>
             </div>
           </div>
 
           {alertsOpen && (
-            <div className="mt-4 space-y-3 rounded-2xl border border-[#eadbca] bg-white p-4">
+            <div className="mt-4 space-y-3 rounded-2xl border border-[#dbe3ee] bg-white p-4">
               {alerts.length > 0 ? alerts.map((alert) => (
                 <div key={alert._id} className="rounded-2xl border border-[#eee1d0] bg-[#faf5ee] p-3">
-                  <p className="text-sm font-semibold text-[#25170f]">{alert.customerName}</p>
-                  <p className="mt-1 text-xs text-[#8c6a45]">{alert.invoiceNumber || alert._id?.slice(-8)}</p>
+                  <p className="text-sm font-semibold text-[#0f1f38]">{alert.customerName}</p>
+                  <p className="mt-1 text-xs text-[#3d5f8f]">{alert.invoiceNumber || alert._id?.slice(-8)}</p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button
                       type="button"
@@ -444,14 +457,14 @@ const CashierLayout = () => {
                     <button
                       type="button"
                       onClick={() => handlePrepareAlert(alert)}
-                      className="rounded-lg border border-[#d7c1a2] bg-[#f6ead8] px-3 py-1.5 text-[11px] font-semibold text-[#5f4321]"
+                      className="rounded-lg border border-[#c3d3e8] bg-[#e8eff8] px-3 py-1.5 text-[11px] font-semibold text-[#1d3a66]"
                     >
                       {ui.preparing}
                     </button>
                   </div>
                 </div>
               )) : (
-                <p className="text-sm text-[#7a6653]">{ui.noAlerts}</p>
+                <p className="text-sm text-[#52637d]">{ui.noAlerts}</p>
               )}
             </div>
           )}

@@ -2,6 +2,11 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { productService } from '../../../services/productService';
 import { categoryService } from '../../../services/categoryService';
+import { PhonePicker } from '../../../components/product/Compatibility';
+import DeviceSpecFields from '../../../components/product/DeviceSpecFields';
+import { deviceSpecsPayload } from '../../../utils/deviceSpecs';
+import { catalogSection, phoneBrands } from '../../../utils/catalog';
+import ShopSpecFields from '../../../components/product/ShopSpecFields';
 import useTranslation from '../../../hooks/useTranslation';
 import toast from 'react-hot-toast';
 
@@ -31,13 +36,6 @@ const AddProduct = () => {
       costPrice: 'Cost Price',
       select: 'Select...',
       baseSku: 'Base SKU',
-      bagType: 'Bag Type',
-      general: 'General',
-      women: 'Women',
-      men: 'Men',
-      travel: 'Travel',
-      evening: 'Evening',
-      backpack: 'Backpack',
       barcode: 'Barcode For POS',
       barcodeHint: 'This barcode will be used directly by the cashier for fast sales and scanner lookup.',
       barcodePlaceholder: 'Use scanner code or generate a new one',
@@ -52,7 +50,7 @@ const AddProduct = () => {
       warehouseQty: 'Warehouse Quantity',
       stockHint: 'When this reaches 1 or 2 pieces, the admin dashboard will show a low-stock alert.',
       color: 'Color *',
-      size: 'Size *',
+      size: 'Capacity / edition *',
       sku: 'SKU *',
       stockQty: 'Stock Qty *',
       remove: 'Remove',
@@ -66,20 +64,13 @@ const AddProduct = () => {
       urlSlug: 'URL Slug',
       autoSlug: 'Auto-generated from English name',
       brand: 'Brand',
-      material: 'Material',
       weight: 'Weight (kg)',
-      includedPieces: 'Included Pieces',
       barcodeField: 'Barcode',
       origin: 'Country of Origin',
-      strapType: 'Strap Type',
-      dimensions: 'Dimensions (cm)',
-      height: 'Height',
-      width: 'Width',
-      depth: 'Depth',
       colors: 'Available Colors (comma separated)',
-      sizes: 'Available Sizes (comma separated)',
-      colorsPlaceholder: 'Red, Blue, Gold',
-      sizesPlaceholder: 'S, M, L, XL',
+      sizes: 'Capacities / editions (comma separated)',
+      colorsPlaceholder: 'Black, Blue, Titanium',
+      sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'Failed to add product',
       requiredName: 'English product name is required.',
       requiredDescription: 'English description is required.',
@@ -102,13 +93,6 @@ const AddProduct = () => {
       costPrice: 'سعر التكلفة',
       select: 'اختر...',
       baseSku: 'رمز SKU الأساسي',
-      bagType: 'نوع الحقيبة',
-      general: 'عام',
-      women: 'نسائي',
-      men: 'رجالي',
-      travel: 'سفر',
-      evening: 'سهرة',
-      backpack: 'ظهر',
       barcode: 'باركود لنقطة البيع',
       barcodeHint: 'سيُستخدم هذا الباركود مباشرة من قبل الكاشير لتسريع البيع والبحث عبر الماسح.',
       barcodePlaceholder: 'استخدم رمز الماسح أو أنشئ واحدًا جديدًا',
@@ -123,7 +107,7 @@ const AddProduct = () => {
       warehouseQty: 'كمية المستودع',
       stockHint: 'عندما يصل المخزون إلى 1 أو 2 ستظهر في لوحة الإدارة تنبيه مخزون منخفض.',
       color: 'اللون *',
-      size: 'المقاس *',
+      size: 'السعة / الإصدار *',
       sku: 'رمز SKU *',
       stockQty: 'كمية المخزون *',
       remove: 'حذف',
@@ -137,20 +121,13 @@ const AddProduct = () => {
       urlSlug: 'الرابط المختصر',
       autoSlug: 'يُنشأ تلقائيًا من الاسم الإنجليزي',
       brand: 'العلامة التجارية',
-      material: 'الخامة',
       weight: 'الوزن (كغ)',
-      includedPieces: 'عدد القطع',
       barcodeField: 'الباركود',
       origin: 'بلد المنشأ',
-      strapType: 'نوع الحمالة',
-      dimensions: 'الأبعاد (سم)',
-      height: 'الارتفاع',
-      width: 'العرض',
-      depth: 'العمق',
       colors: 'الألوان المتاحة (مفصولة بفواصل)',
-      sizes: 'المقاسات المتاحة (مفصولة بفواصل)',
-      colorsPlaceholder: 'أحمر، أزرق، ذهبي',
-      sizesPlaceholder: 'S, M, L, XL',
+      sizes: 'السعات / الإصدارات المتاحة (مفصولة بفواصل)',
+      colorsPlaceholder: 'أسود، أزرق، تيتانيوم',
+      sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'فشل في إضافة المنتج',
       requiredName: 'اسم المنتج بالإنجليزية مطلوب.',
       requiredDescription: 'الوصف بالإنجليزية مطلوب.',
@@ -173,13 +150,6 @@ const AddProduct = () => {
       costPrice: 'Maliyet Fiyati',
       select: 'Seç...',
       baseSku: 'Temel SKU',
-      bagType: 'Canta Turu',
-      general: 'Genel',
-      women: 'Kadin',
-      men: 'Erkek',
-      travel: 'Seyahat',
-      evening: 'Gece',
-      backpack: 'Sirt Cantasi',
       barcode: 'POS Icin Barkod',
       barcodeHint: 'Bu barkod, kasiyer tarafinda hizli satis ve tarayici aramasi icin dogrudan kullanilacaktir.',
       barcodePlaceholder: 'Tarayici kodunu kullanin veya yeni bir tane olusturun',
@@ -194,7 +164,7 @@ const AddProduct = () => {
       warehouseQty: 'Depo Adedi',
       stockHint: 'Stok 1 veya 2 adede indiginde yonetim panelinde dusuk stok uyarisı gorunur.',
       color: 'Renk *',
-      size: 'Beden *',
+      size: 'Kapasite / sürüm *',
       sku: 'SKU *',
       stockQty: 'Stok Adedi *',
       remove: 'Kaldır',
@@ -208,20 +178,13 @@ const AddProduct = () => {
       urlSlug: 'URL Slug',
       autoSlug: 'Ingilizce addan otomatik olusturulur',
       brand: 'Marka',
-      material: 'Malzeme',
       weight: 'Agirlik (kg)',
-      includedPieces: 'Parca Sayisi',
       barcodeField: 'Barkod',
       origin: 'Mensei',
-      strapType: 'Askı Tipi',
-      dimensions: 'Olculer (cm)',
-      height: 'Yukseklik',
-      width: 'Genislik',
-      depth: 'Derinlik',
       colors: 'Mevcut Renkler (virgulle ayirin)',
-      sizes: 'Mevcut Bedenler (virgulle ayirin)',
-      colorsPlaceholder: 'Kirmizi, Mavi, Altin',
-      sizesPlaceholder: 'S, M, L, XL',
+      sizes: 'Kapasiteler / sürümler (virgülle ayırın)',
+      colorsPlaceholder: 'Siyah, Mavi, Titanyum',
+      sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'Ürün eklenemedi',
       requiredName: 'Ingilizce urun adi gereklidir.',
       requiredDescription: 'Ingilizce aciklama gereklidir.',
@@ -244,13 +207,6 @@ const AddProduct = () => {
     costPrice: 'Cost Price',
     select: 'Select...',
     baseSku: 'Base SKU',
-    bagType: 'Bag Type',
-    general: 'General',
-    women: 'Women',
-    men: 'Men',
-    travel: 'Travel',
-    evening: 'Evening',
-    backpack: 'Backpack',
     barcode: 'Barcode For POS',
     barcodeHint: 'This barcode will be used directly by the cashier for fast sales and scanner lookup.',
     barcodePlaceholder: 'Use scanner code or generate a new one',
@@ -265,7 +221,7 @@ const AddProduct = () => {
     warehouseQty: 'Warehouse Quantity',
     stockHint: 'When this reaches 1 or 2 pieces, the admin dashboard will show a low-stock alert.',
     color: 'Color *',
-    size: 'Size *',
+    size: 'Capacity / edition *',
     sku: 'SKU *',
     stockQty: 'Stock Qty *',
     remove: 'Remove',
@@ -279,20 +235,13 @@ const AddProduct = () => {
     urlSlug: 'URL Slug',
     autoSlug: 'Auto-generated from English name',
     brand: 'Brand',
-    material: 'Material',
     weight: 'Weight (kg)',
-    includedPieces: 'Included Pieces',
     barcodeField: 'Barcode',
     origin: 'Country of Origin',
-    strapType: 'Strap Type',
-    dimensions: 'Dimensions (cm)',
-    height: 'Height',
-    width: 'Width',
-    depth: 'Depth',
     colors: 'Available Colors (comma separated)',
-    sizes: 'Available Sizes (comma separated)',
-    colorsPlaceholder: 'Red, Blue, Gold',
-    sizesPlaceholder: 'S, M, L, XL',
+    sizes: 'Capacities / editions (comma separated)',
+    colorsPlaceholder: 'Black, Blue, Titanium',
+    sizesPlaceholder: '128GB, 256GB, 512GB',
     failedAdd: 'Failed to add product',
     requiredName: 'English product name is required.',
     requiredDescription: 'English description is required.',
@@ -309,19 +258,21 @@ const AddProduct = () => {
     descEn: '', descAr: '', descTr: '',
     price: '', salePrice: '', costPrice: '',
     category: '', 
-    sku: '', slug: '', bagType: 'general',
+    sku: '', slug: '',
     stock: 0,
     isActive: true, isFeatured: false,
     badges: [],
     
     // Specs
-    brand: 'Melora', material: '', weight: '', barcode: '', origin: '', piecesIncluded: '1',
-    strapType: '', closureType: '', dimH: '', dimW: '', dimD: '',
+    brand: '', barcode: '', storage: '', ram: '', condition: '', installment: '',
+    model: '', warranty: '', batteryHealth: '', platform: '', edition: '', boxContents: '', origin: '', weight: '',
     
     // SEO
     metaTitle: '', metaDescription: ''
   });
 
+  const [compatiblePhones, setCompatiblePhones] = useState([]);
+  const selectedSection = catalogSection({ category: categories.find(c => c._id === formData.category), condition: formData.condition });
   const [availableColors, setAvailableColors] = useState('');
   const [availableSizes, setAvailableSizes] = useState('');
   
@@ -364,7 +315,7 @@ const AddProduct = () => {
 
 
   const generateBarcode = () => {
-    const generated = `MLR${Date.now().toString().slice(-9)}${Math.floor(Math.random() * 90 + 10)}`;
+    const generated = `ARM${Date.now().toString().slice(-9)}${Math.floor(Math.random() * 90 + 10)}`;
     setFormData(prev => ({ ...prev, barcode: generated }));
   };
 
@@ -392,8 +343,13 @@ const AddProduct = () => {
   };
   const removeImage = (index) => setImages(images.filter((_, i) => i !== index));
 
+  const getVariantSku = (index) => {
+    const base = (formData.sku || formData.slug || slugify(formData.nameEn) || 'ARAM').toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+    return `${base}-COLOR-${index + 1}`;
+  };
+
   const addVariant = () => {
-    setVariants([...variants, { color: '', size: '', sku: '', stock: 0, salePrice: '' }]);
+    setVariants([...variants, { color: '', size: 'Standard', sku: getVariantSku(variants.length), stock: 0, salePrice: '' }]);
   };
   
   const updateVariant = (index, field, value) => {
@@ -454,7 +410,6 @@ const AddProduct = () => {
       data.append('stock', formData.stock || 0);
       data.append('sku', finalSku);
       data.append('slug', finalSlug);
-      data.append('bagType', formData.bagType);
       if (formData.category) data.append('category', formData.category);
       data.append('isActive', formData.isActive);
       data.append('isFeatured', formData.isFeatured);
@@ -468,28 +423,29 @@ const AddProduct = () => {
 
       // Specs
       data.append('specs', JSON.stringify({
-        brand: formData.brand,
-        material: formData.material,
-        weight: formData.weight ? Number(formData.weight) : undefined,
-        piecesIncluded: formData.piecesIncluded ? Number(formData.piecesIncluded) : 1,
+        brand: formData.brand.trim(),
+        storage:formData.storage, ram:formData.ram, condition:formData.condition || undefined, installmentAvailable:formData.installment ? formData.installment === 'yes' : undefined,
+        compatiblePhones,
         barcode: formData.barcode,
-        origin: formData.origin,
-        strapType: formData.strapType,
-        closureType: formData.closureType,
-        dimensions: { height: formData.dimH, width: formData.dimW, depth: formData.dimD }
+        ...deviceSpecsPayload(formData),
       }));
 
       // Arrays
       data.append('badges', JSON.stringify(formData.badges));
       
-      const colorsArr = availableColors.split(',').map(c => c.trim()).filter(Boolean);
+      const colorsArr = [...new Set([
+        ...availableColors.split(',').map(c => c.trim()).filter(Boolean),
+        ...variants.map(v => v.color?.trim()).filter(Boolean),
+      ])];
       const sizesArr = availableSizes.split(',').map(s => s.trim()).filter(Boolean);
       data.append('availableColors', JSON.stringify(colorsArr));
       data.append('availableSizes', JSON.stringify(sizesArr));
       
       // Variants
-      const cleanVariants = variants.map(v => ({
+      const cleanVariants = variants.filter(v => v.color?.trim()).map((v, index) => ({
         ...v,
+        size: v.size?.trim() || 'Standard',
+        sku: v.sku?.trim() || getVariantSku(index),
         stock: Number(v.stock),
         salePrice: v.salePrice ? Number(v.salePrice) : undefined
       }));
@@ -616,21 +572,7 @@ const AddProduct = () => {
                </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">{copy.bagType}</label>
-                <select name="bagType" value={formData.bagType} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black bg-white">
-                  <option value="general">{copy.general}</option>
-                  <option value="women">{copy.women}</option>
-                  <option value="men">{copy.men}</option>
-                  <option value="travel">{copy.travel}</option>
-                  <option value="evening">{copy.evening}</option>
-                  <option value="backpack">{copy.backpack}</option>
-                </select>
-              </div>
-            </div>
-
-            <div className="rounded-2xl border border-[#e8d8c5] bg-[#fbf5ee] p-5">
+            <div className="rounded-2xl border border-[#d6e2f1] bg-[#f3f7fc] p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                 <div className="flex-1">
                   <label className="block text-sm font-medium text-gray-700 mb-2">{copy.barcode}</label>
@@ -664,7 +606,7 @@ const AddProduct = () => {
                      onClick={() => toggleBadge(badge)}
                      className={`px-3 py-1 text-xs border rounded-full transition-colors ${formData.badges.includes(badge) ? 'bg-black text-white border-black' : 'bg-gray-50 text-gray-600 border-gray-200 hover:border-black'}`}
                    >
-                     {badge}
+                     {({ ar: { Featured: 'مميز', New: 'جديد', Sale: 'تخفيض', 'Best Seller': 'الأكثر مبيعًا' }, tr: { Featured: 'Öne çıkan', New: 'Yeni', Sale: 'İndirim', 'Best Seller': 'Çok satan' } }[language] || {})[badge] || badge}
                    </button>
                  ))}
                </div>
@@ -678,51 +620,19 @@ const AddProduct = () => {
              <h2 className="text-lg font-medium text-black mb-4">{copy.specifications}</h2>
              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{copy.brand}</label>
-                  <input type="text" name="brand" value={formData.brand} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{copy.material}</label>
-                  <input type="text" name="material" value={formData.material} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{copy.weight}</label>
-                  <input type="number" step="0.01" name="weight" value={formData.weight} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{copy.includedPieces}</label>
-                  <input type="number" min="1" name="piecesIncluded" value={formData.piecesIncluded} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{copy.barcodeField}</label>
-                  <input type="text" name="barcode" value={formData.barcode} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{copy.origin}</label>
-                  <input type="text" name="origin" value={formData.origin} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">{copy.strapType}</label>
-                  <input type="text" name="strapType" value={formData.strapType} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
+                  <label htmlFor="product-brand" className="block text-sm font-medium text-gray-700 mb-2">{copy.brand}</label>
+                  <input id="product-brand" list="phone-brands" name="brand" placeholder="Samsung, iPhone, Xiaomi…" value={formData.brand} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
+                  <datalist id="phone-brands">{phoneBrands.map(([name]) => <option key={name} value={name} />)}</datalist>
+                  <ShopSpecFields language={language} form={formData} onChange={handleChange} />
+                  {['cases','accessories','chargers','audio','power-banks'].includes(selectedSection) &&
+                    <PhonePicker language={language} value={compatiblePhones} onChange={setCompatiblePhones} />}
                 </div>
              </div>
 
-             <h3 className="text-sm font-medium text-gray-700 mt-6 mb-4">{copy.dimensions}</h3>
-             <div className="grid grid-cols-3 gap-6">
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">{copy.height}</label>
-                  <input type="number" name="dimH" value={formData.dimH} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">{copy.width}</label>
-                  <input type="number" name="dimW" value={formData.dimW} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
-                <div>
-                  <label className="block text-xs text-gray-500 mb-1">{copy.depth}</label>
-                  <input type="number" name="dimD" value={formData.dimD} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
-                </div>
+             <div className="pt-6 border-t border-gray-100">
+               <DeviceSpecFields language={language} form={formData} onChange={handleChange} section={selectedSection} />
              </div>
-             
+
              <div className="pt-6 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{copy.colors}</label>
@@ -742,7 +652,7 @@ const AddProduct = () => {
             <div className="flex justify-between items-center mb-4">
                <h2 className="text-lg font-medium text-black">{copy.variantsTitle}</h2>
                <button type="button" onClick={addVariant} className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-sm font-medium text-black rounded transition-colors">
-                  + {copy.addVariant}
+                  + {({ ar: 'إضافة لون وسعة', en: 'Add color and capacity', tr: 'Renk ve kapasite ekle' })[language]}
                </button>
             </div>
             
@@ -764,7 +674,7 @@ const AddProduct = () => {
                         <input required type="text" value={variant.color} onChange={(e) => updateVariant(i, 'color', e.target.value)} className="w-full border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
                       </div>
                       <div className="w-full md:w-1/5">
-                        <label className="block text-xs font-medium text-gray-700 mb-1">{copy.size}</label>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">{({ ar: 'السعة أو المقاس', en: 'Storage or size', tr: 'Kapasite veya beden' })[language]}</label>
                         <input required type="text" value={variant.size} onChange={(e) => updateVariant(i, 'size', e.target.value)} className="w-full border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
                       </div>
                       <div className="w-full md:w-1/5">

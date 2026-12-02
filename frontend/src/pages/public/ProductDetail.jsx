@@ -9,22 +9,27 @@ import useCurrencyStore from '../../store/useCurrencyStore';
 import { reviewService } from '../../services/reviewService';
 import useAuthStore from '../../store/authStore';
 import ProductCard from '../../components/product/ProductCard';
+import { CompatibleAccessories } from '../../components/product/Compatibility';
+import { catalogSection } from '../../utils/catalog';
 import toast from 'react-hot-toast';
-import { contentService } from '../../services/contentService';
 import { getAvailableStock, getStockLevel, isAvailableForPurchase } from '../../utils/stock';
 import { getProductFallbackImage, resolveAssetUrl as sharedResolveAssetUrl } from '../../utils/assets';
 import { toWhatsAppUrl } from '../../utils/whatsapp';
+import { useContext } from 'react';
+import { StoreContent } from '../../utils/storeInfo';
+import StorePolicies from '../../components/shared/StorePolicies';
 
 const ProductDetail = () => {
+  const storeWhatsApp = useContext(StoreContent)?.contactInfo?.whatsapp;
   const { id } = useParams(); // URL param acts as slug/id
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
-  const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [mainImageIndex, setMainImageIndex] = useState(0);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [lightboxZoom, setLightboxZoom] = useState(1);
   const [quantity, setQuantity] = useState(1);
+  const [baseColor, setBaseColor] = useState('');
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [reviews, setReviews] = useState([]);
@@ -32,7 +37,6 @@ const ProductDetail = () => {
   const [reviewSubmitting, setReviewSubmitting] = useState(false);
   const { isAuthenticated } = useAuthStore();
   const addItem = useCartStore(state => state.addItem);
-  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
   const { language } = useLangStore();
   const formatPrice = useCurrencyStore(state => state.formatPrice);
   const [recentItems, setRecentItems] = useState([]);
@@ -77,57 +81,28 @@ const ProductDetail = () => {
     stockMessages.warehouse = 'المتوفر في المستودع:';
   }
 
-  const piecesIncluded = Number(product?.specs?.piecesIncluded || 1);
-  const productFacts = {
-    en: {
-      includedPieces: piecesIncluded > 1 ? `${piecesIncluded} coordinated pieces` : 'Single signature piece',
-      material: product?.specs?.material || 'Premium crafted finish',
-      dimensions: product?.specs?.dimensions?.width ? `${product.specs.dimensions.width} x ${product.specs.dimensions.height || '-'} x ${product.specs.dimensions.depth || '-'} cm` : 'Boutique-sized silhouette',
-      piecesLabel: 'Set Details',
-      materialLabel: 'Material',
-      dimensionsLabel: 'Dimensions',
-    },
-    ar: {
-      includedPieces: piecesIncluded > 1 ? `${piecesIncluded} قطع متناسقة` : 'قطعة أساسية واحدة',
-      material: product?.specs?.material || 'خامة فاخرة بتشطيب راقٍ',
-      dimensions: product?.specs?.dimensions?.width ? `${product.specs.dimensions.width} × ${product.specs.dimensions.height || '-'} × ${product.specs.dimensions.depth || '-'} سم` : 'حجم أنيق للمشاوير والسهرة',
-      piecesLabel: 'تفاصيل الطقم',
-      materialLabel: 'الخامة',
-      dimensionsLabel: 'الأبعاد',
-    },
-    tr: {
-      includedPieces: piecesIncluded > 1 ? `${piecesIncluded} uyumlu parca` : 'Tek imza parca',
-      material: product?.specs?.material || 'Premium iscilikli yuzey',
-      dimensions: product?.specs?.dimensions?.width ? `${product.specs.dimensions.width} x ${product.specs.dimensions.height || '-'} x ${product.specs.dimensions.depth || '-'} cm` : 'Zarif butik form',
-      piecesLabel: 'Set Detayi',
-      materialLabel: 'Malzeme',
-      dimensionsLabel: 'Olculer',
-    }
-  }[language] || {
-    includedPieces: piecesIncluded > 1 ? `${piecesIncluded} coordinated pieces` : 'Single signature piece',
-    material: product?.specs?.material || 'Premium crafted finish',
-    dimensions: product?.specs?.dimensions?.width ? `${product.specs.dimensions.width} x ${product.specs.dimensions.height || '-'} x ${product.specs.dimensions.depth || '-'} cm` : 'Boutique-sized silhouette',
-    piecesLabel: 'Set Details',
-    materialLabel: 'Material',
-    dimensionsLabel: 'Dimensions',
-  };
-  if (language === 'ar') {
-    productFacts.includedPieces = piecesIncluded > 1 ? `${piecesIncluded} قطع متناسقة` : 'قطعة أساسية واحدة';
-    productFacts.material = product?.specs?.material || 'خامة فاخرة بتشطيب راقٍ';
-    productFacts.dimensions = product?.specs?.dimensions?.width ? `${product.specs.dimensions.width} × ${product.specs.dimensions.height || '-'} × ${product.specs.dimensions.depth || '-'} سم` : 'حجم أنيق للمشاوير والسهرات';
-    productFacts.piecesLabel = 'تفاصيل الطقم';
-    productFacts.materialLabel = 'الخامة';
-    productFacts.dimensionsLabel = 'الأبعاد';
-  }
-
-  if (language === 'ar') {
-    productFacts.includedPieces = piecesIncluded > 1 ? `${piecesIncluded} قطع متناسقة` : 'قطعة أساسية واحدة';
-    productFacts.material = product?.specs?.material || 'خامة فاخرة بتشطيب راقٍ';
-    productFacts.dimensions = product?.specs?.dimensions?.width ? `${product.specs.dimensions.width} × ${product.specs.dimensions.height || '-'} × ${product.specs.dimensions.depth || '-'} سم` : 'حجم أنيق للمشاوير والسهرات';
-    productFacts.piecesLabel = 'تفاصيل الطقم';
-    productFacts.materialLabel = 'الخامة';
-    productFacts.dimensionsLabel = 'الأبعاد';
-  }
+  const productCondition = product?.condition || product?.specs?.condition;
+  const conditionLabel = productCondition ? ({
+    new: { ar: 'جديد', en: 'New', tr: 'Yeni' },
+    used: { ar: 'مستعمل', en: 'Used', tr: 'İkinci el' },
+    refurbished: { ar: 'مُجدَّد', en: 'Refurbished', tr: 'Yenilenmiş' },
+  }[productCondition]?.[language] || productCondition) : null;
+  const specBrand = product?.brand || product?.specs?.brand;
+  const specRows = [
+    [{ ar: 'الماركة', en: 'Brand', tr: 'Marka' }, specBrand === 'ARAM' ? null : specBrand],
+    [{ ar: 'رمز المنتج', en: 'SKU', tr: 'Ürün kodu' }, product?.sku],
+    [{ ar: 'الموديل', en: 'Model', tr: 'Model' }, product?.specs?.model],
+    [{ ar: 'الحالة', en: 'Condition', tr: 'Durum' }, conditionLabel],
+    [{ ar: 'صحة البطارية', en: 'Battery health', tr: 'Pil sağlığı' }, product?.specs?.batteryHealth != null ? `${product.specs.batteryHealth}%` : null],
+    [{ ar: 'السعة', en: 'Storage', tr: 'Depolama' }, product?.specs?.storage],
+    [{ ar: 'الرام', en: 'RAM', tr: 'RAM' }, product?.specs?.ram],
+    [{ ar: 'المنصة', en: 'Platform', tr: 'Platform' }, product?.specs?.platform],
+    [{ ar: 'الإصدار', en: 'Edition', tr: 'Sürüm' }, product?.specs?.edition],
+    [{ ar: 'الضمان', en: 'Warranty', tr: 'Garanti' }, product?.specs?.warranty],
+    [{ ar: 'محتويات العلبة', en: 'In the box', tr: 'Kutu içeriği' }, product?.specs?.boxContents],
+    [{ ar: 'بلد المنشأ', en: 'Origin', tr: 'Menşe' }, product?.specs?.origin],
+    [{ ar: 'الخيارات', en: 'Options', tr: 'Seçenekler' }, [...new Set([...(product?.availableSizes || []), ...(product?.variants || []).map(v => v.size)].filter(v => v && v !== 'Standard'))].join(' / ')],
+  ].filter(([,value]) => value);
 
   const ui = {
     en: {
@@ -140,9 +115,7 @@ const ProductDetail = () => {
       copied: 'Link copied to clipboard!',
       share: 'Share',
       whatsapp: 'WhatsApp',
-      offerEnds: 'Offer Ends In:',
       selectVariant: 'Select Size & Color',
-      sizeGuide: 'Size Guide',
       orderViaWhatsapp: 'Order via WhatsApp',
       related: 'You May Also Like',
       recentlyViewed: 'Recently Viewed',
@@ -156,17 +129,11 @@ const ProductDetail = () => {
       submitting: 'Submitting...',
       submitReview: 'Submit Review',
       loginToReview: 'Log in to write a review',
-      fitGuide: 'Fit & Size Guide',
-      dimensionsCm: 'Dimensions (cm)',
-      strapDrop: 'Strap Drop (cm)',
-      measurementsNote: '* Measurements are approximate and may vary slightly by model.',
-      size: 'Size',
-      fit: 'Fit',
       reviewSuccess: 'Review submitted successfully!',
       reviewError: 'Failed to submit review',
       addSuccess: 'Added to cart',
       orderMessage: `Hello, I would like to order: ${localizedName} for ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
-      shareMessage: `Hey, check out this bag: ${typeof window !== 'undefined' ? window.location.href : ''}`,
+      shareMessage: `Check out this product at ARAM: ${typeof window !== 'undefined' ? window.location.href : ''}`,
     },
     ar: {
       notFound: 'المنتج غير موجود',
@@ -178,33 +145,25 @@ const ProductDetail = () => {
       copied: 'تم نسخ الرابط',
       share: 'مشاركة',
       whatsapp: 'واتساب',
-      offerEnds: 'ينتهي العرض خلال:',
-      selectVariant: 'اختاري المقاس واللون',
-      sizeGuide: 'دليل المقاسات',
-      orderViaWhatsapp: 'اطلبي عبر واتساب',
+      selectVariant: 'اختر اللون والسعة',
+      orderViaWhatsapp: 'اطلب عبر واتساب',
       related: 'قد يعجبك أيضًا',
       recentlyViewed: 'شوهدت مؤخرًا',
       reviews: 'آراء العملاء',
       verifiedBuyer: 'مشتري موثق',
       noReviews: 'لا توجد تقييمات بعد. كوني أول من يراجع هذا المنتج!',
-      writeReview: 'اكتبي تقييمًا',
+      writeReview: 'اكتب تقييمًا',
       rating: 'التقييم',
       yourReview: 'تقييمك',
       reviewPlaceholder: 'شاركي رأيك حول هذا المنتج...',
       submitting: 'جارٍ الإرسال...',
       submitReview: 'إرسال التقييم',
-      loginToReview: 'سجلي الدخول لكتابة تقييم',
-      fitGuide: 'دليل المقاس',
-      dimensionsCm: 'الأبعاد (سم)',
-      strapDrop: 'طول الحمالة (سم)',
-      measurementsNote: '* المقاسات تقريبية وقد تختلف قليلًا حسب الموديل.',
-      size: 'المقاس',
-      fit: 'الملاءمة',
+      loginToReview: 'سجّل الدخول لكتابة تقييم',
       reviewSuccess: 'تم إرسال التقييم بنجاح!',
       reviewError: 'فشل إرسال التقييم',
       addSuccess: 'تمت الإضافة إلى السلة',
       orderMessage: `مرحبًا، أود طلب: ${localizedName} بسعر ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
-      shareMessage: `مرحبًا، شاهدي هذه الحقيبة: ${typeof window !== 'undefined' ? window.location.href : ''}`,
+      shareMessage: `شاهد هذا المنتج من آرام: ${typeof window !== 'undefined' ? window.location.href : ''}`,
     },
     tr: {
       notFound: 'Urun bulunamadi',
@@ -216,9 +175,7 @@ const ProductDetail = () => {
       copied: 'Baglanti kopyalandi',
       share: 'Paylas',
       whatsapp: 'WhatsApp',
-      offerEnds: 'Teklifin bitmesine:',
       selectVariant: 'Boyut ve Renk Sec',
-      sizeGuide: 'Beden Rehberi',
       orderViaWhatsapp: 'WhatsApp ile Siparis Ver',
       related: 'Bunlari da begenebilirsiniz',
       recentlyViewed: 'Son Goruntulenenler',
@@ -232,17 +189,11 @@ const ProductDetail = () => {
       submitting: 'Gonderiliyor...',
       submitReview: 'Yorumu Gonder',
       loginToReview: 'Yorum yazmak icin giris yapin',
-      fitGuide: 'Olcu Rehberi',
-      dimensionsCm: 'Olculer (cm)',
-      strapDrop: 'Aski Uzunlugu (cm)',
-      measurementsNote: '* Olculer yaklasiktir ve modele gore kucuk farkliliklar gosterebilir.',
-      size: 'Boyut',
-      fit: 'Kullanim',
       reviewSuccess: 'Yorum basariyla gonderildi!',
       reviewError: 'Yorum gonderilemedi',
       addSuccess: 'Sepete eklendi',
       orderMessage: `Merhaba, su urunu siparis vermek istiyorum: ${localizedName} - ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
-      shareMessage: `Merhaba, bu cantaya bak: ${typeof window !== 'undefined' ? window.location.href : ''}`,
+      shareMessage: `ARAM'daki bu ürüne göz at: ${typeof window !== 'undefined' ? window.location.href : ''}`,
     }
   }[language] || {
     notFound: 'Product Not Found',
@@ -254,9 +205,7 @@ const ProductDetail = () => {
     copied: 'Link copied to clipboard!',
     share: 'Share',
     whatsapp: 'WhatsApp',
-    offerEnds: 'Offer Ends In:',
     selectVariant: 'Select Size & Color',
-    sizeGuide: 'Size Guide',
     orderViaWhatsapp: 'Order via WhatsApp',
     related: 'You May Also Like',
     recentlyViewed: 'Recently Viewed',
@@ -270,17 +219,11 @@ const ProductDetail = () => {
     submitting: 'Submitting...',
     submitReview: 'Submit Review',
     loginToReview: 'Log in to write a review',
-    fitGuide: 'Fit & Size Guide',
-    dimensionsCm: 'Dimensions (cm)',
-    strapDrop: 'Strap Drop (cm)',
-    measurementsNote: '* Measurements are approximate and may vary slightly by model.',
-    size: 'Size',
-    fit: 'Fit',
     reviewSuccess: 'Review submitted successfully!',
     reviewError: 'Failed to submit review',
     addSuccess: 'Added to cart',
     orderMessage: `Hello, I would like to order: ${localizedName} for ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
-    shareMessage: `Hey, check out this bag: ${typeof window !== 'undefined' ? window.location.href : ''}`,
+    shareMessage: `Check out this product at ARAM: ${typeof window !== 'undefined' ? window.location.href : ''}`,
   };
   if (language === 'ar') {
     Object.assign(ui, {
@@ -293,74 +236,66 @@ const ProductDetail = () => {
       copied: 'تم نسخ الرابط',
       share: 'مشاركة',
       whatsapp: 'واتساب',
-      offerEnds: 'ينتهي العرض خلال:',
-      selectVariant: 'اختاري المقاس واللون',
-      sizeGuide: 'دليل المقاسات',
-      orderViaWhatsapp: 'اطلبي عبر واتساب',
+      selectVariant: 'اختر اللون والسعة',
+      orderViaWhatsapp: 'اطلب عبر واتساب',
       related: 'قد يعجبك أيضًا',
       recentlyViewed: 'شاهدت مؤخرًا',
       reviews: 'آراء العملاء',
       verifiedBuyer: 'مشتري موثق',
       noReviews: 'لا توجد تقييمات بعد. كوني أول من يراجع هذا المنتج.',
-      writeReview: 'اكتبي تقييمًا',
+      writeReview: 'اكتب تقييمًا',
       rating: 'التقييم',
       yourReview: 'تقييمك',
       reviewPlaceholder: 'شاركي رأيك حول هذا المنتج...',
       submitting: 'جارٍ الإرسال...',
       submitReview: 'إرسال التقييم',
-      loginToReview: 'سجلي الدخول لكتابة تقييم',
-      fitGuide: 'دليل المقاس',
-      dimensionsCm: 'الأبعاد (سم)',
-      strapDrop: 'طول الحمالة (سم)',
-      measurementsNote: '* المقاسات تقريبية وقد تختلف قليلًا حسب الموديل.',
-      size: 'المقاس',
-      fit: 'الملاءمة',
+      loginToReview: 'سجّل الدخول لكتابة تقييم',
       reviewSuccess: 'تم إرسال التقييم بنجاح!',
       reviewError: 'فشل إرسال التقييم',
       addSuccess: 'تمت الإضافة إلى السلة',
       orderMessage: `مرحبًا، أود طلب: ${localizedName} بسعر ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
-      shareMessage: `مرحبًا، شاهدي هذه الحقيبة: ${typeof window !== 'undefined' ? window.location.href : ''}`,
+      shareMessage: `شاهد هذا المنتج من آرام: ${typeof window !== 'undefined' ? window.location.href : ''}`,
     });
   }
 
   const trustCopy = {
     en: {
       authenticTitle: '100% Authentic Guaranteed',
-      authenticDesc: 'Every Melora handbag passes strict quality control and originality verification.',
+      authenticDesc: 'Every ARAM product is quality-checked and verified as original.',
       shippingTitle: 'Free Express Shipping',
       shippingDesc: 'Enjoy complimentary local delivery on all orders over ₺500.',
       featuresTitle: 'Key Features',
-      featuresDesc: 'Premium materials with a refined finish made for daily elegance.',
+      featuresDesc: 'Original devices and accessories, checked before shipping and backed by warranty where stated.',
       deliveryTitle: 'Delivery & Returns',
       deliveryDesc: 'Fast delivery and a smooth return process for a more confident shopping experience.',
     },
     ar: {
       authenticTitle: 'ضمان الأصالة 100%',
-      authenticDesc: 'كل حقيبة من Melora تمر بمراحل تدقيق جودة وتحقيق من الأصالة.',
+      authenticDesc: 'كل منتج في آرام يمر بفحص الجودة والتحقق من أنه أصلي.',
       shippingTitle: 'شحن سريع مجاني',
-      shippingDesc: 'استمتعي بشحن محلي مجاني للطلبات التي تزيد عن 500 ليرة تركية.',
+      shippingDesc: 'استمتع بشحن محلي مجاني للطلبات التي تزيد عن 500 ليرة تركية.',
       featuresTitle: 'أبرز المميزات',
-      featuresDesc: 'خامات فاخرة وتشطيب راقٍ مصمم للاستخدام اليومي بأناقة.',
+      featuresDesc: 'أجهزة وإكسسوارات أصلية تُفحص قبل الشحن، مع ضمان حسب المذكور في صفحة المنتج.',
       deliveryTitle: 'التوصيل والإرجاع',
       deliveryDesc: 'توصيل سريع وإرجاع سلس لتجربة شراء أكثر راحة.',
     },
     tr: {
       authenticTitle: 'Yuzde 100 Orijinallik Garantisi',
-      authenticDesc: 'Her Melora canta, kalite kontrol ve orijinallik dogrulamasindan gecer.',
+      authenticDesc: 'Her ARAM ürünü, kalite kontrol ve orijinallik dogrulamasindan gecer.',
       shippingTitle: 'Ucretsiz Hizli Kargo',
       shippingDesc: '500 TL uzeri tum siparislerde ucretsiz yerel teslimatin keyfini cikarın.',
       featuresTitle: 'One Cikan Ozellikler',
-      featuresDesc: 'Gunluk zarafet icin rafine yuzeyli premium malzemeler.',
+      featuresDesc: 'Gönderimden önce kontrol edilen orijinal cihaz ve aksesuarlar; belirtilen ürünlerde garanti.',
       deliveryTitle: 'Teslimat ve Iade',
       deliveryDesc: 'Daha guvenli bir alisveris deneyimi icin hizli teslimat ve kolay iade sureci.',
     },
   }[language] || {
     authenticTitle: '100% Authentic Guaranteed',
-    authenticDesc: 'Every Melora handbag passes strict quality control and originality verification.',
+    authenticDesc: 'Every ARAM product is quality-checked and verified as original.',
     shippingTitle: 'Free Express Shipping',
     shippingDesc: 'Enjoy complimentary local delivery on all orders over ₺500.',
     featuresTitle: 'Key Features',
-    featuresDesc: 'Premium materials with a refined finish made for daily elegance.',
+    featuresDesc: 'Original devices and accessories, checked before shipping and backed by warranty where stated.',
     deliveryTitle: 'Delivery & Returns',
     deliveryDesc: 'Fast delivery and a smooth return process for a more confident shopping experience.',
   };
@@ -368,11 +303,11 @@ const ProductDetail = () => {
   if (language === 'ar') {
     Object.assign(trustCopy, {
       authenticTitle: 'ضمان الأصالة 100%',
-      authenticDesc: 'كل حقيبة من Melora تمر بمراحل تدقيق جودة وتحقيق من الأصالة.',
+      authenticDesc: 'كل منتج في آرام يمر بفحص الجودة والتحقق من أنه أصلي.',
       shippingTitle: 'شحن سريع مجاني',
-      shippingDesc: 'استمتعي بشحن محلي مجاني للطلبات التي تزيد عن 500 ليرة تركية.',
+      shippingDesc: 'استمتع بشحن محلي مجاني للطلبات التي تزيد عن 500 ليرة تركية.',
       featuresTitle: 'أبرز المميزات',
-      featuresDesc: 'خامات فاخرة وتشطيب راقٍ مصمم للاستخدام اليومي بأناقة.',
+      featuresDesc: 'أجهزة وإكسسوارات أصلية تُفحص قبل الشحن، مع ضمان حسب المذكور في صفحة المنتج.',
       deliveryTitle: 'التوصيل والإرجاع',
       deliveryDesc: 'توصيل سريع وإرجاع سلس لتجربة شراء أكثر راحة.',
     });
@@ -383,25 +318,31 @@ const ProductDetail = () => {
       try {
         setLoading(true);
         const isObjectId = /^[0-9a-fA-F]{24}$/.test(id);
-        const [data, contentRes] = await Promise.all([
-          isObjectId ? productService.getProductById(id) : productService.getProductBySlug(id),
-          contentService.getContent()
-        ]);
+        const data = await (isObjectId ? productService.getProductById(id) : productService.getProductBySlug(id));
           
         const prodData = data.data;
         setProduct(prodData);
-        setContent(contentRes.data);
         if (prodData.images && prodData.images.length > 0) {
           setMainImageIndex(0);
         }
-        if (prodData.variants && prodData.variants.length > 0) {
-          setSelectedVariant(prodData.variants[0]);
+        setQuantity(1);
+        setBaseColor(prodData.variants?.length ? '' : prodData.availableColors?.[0] || '');
+        setSelectedVariant(null);
+        if (prodData.variants?.length) {
+          setSelectedVariant(prodData.variants.find(v => v.stock > 0) || prodData.variants[0]);
         }
         
         if (prodData.category) {
           const catId = typeof prodData.category === 'object' ? prodData.category._id : prodData.category;
-          productService.getProducts({ category: catId, limit: 5 }).then(res => {
-             setRelatedProducts(res.data.filter(p => p._id !== prodData._id).slice(0, 4));
+          productService.getProducts({ category: catId, limit: 12 }).then(res => {
+             const currentProductPrice = Number(prodData.salePrice || prodData.price || 0);
+             const rows = Array.isArray(res.data) ? res.data : (res.data?.data || []);
+             setRelatedProducts(
+               rows
+                 .filter(p => p._id !== prodData._id)
+                 .sort((a, b) => Math.abs(Number(a.salePrice || a.price || 0) - currentProductPrice) - Math.abs(Number(b.salePrice || b.price || 0) - currentProductPrice))
+                 .slice(0, 4)
+             );
           }).catch(console.error);
         }
 
@@ -437,8 +378,8 @@ const ProductDetail = () => {
   // SEO & Dynamic Meta Tags
   useEffect(() => {
     if (product) {
-      const prodName = product.name?.en || 'Melora Bag';
-      document.title = `${prodName} | Melora`;
+      const prodName = product.name?.en || 'ARAM';
+      document.title = `${prodName} | ARAM`;
       
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
@@ -474,7 +415,7 @@ const ProductDetail = () => {
 
       // Save to Recently Viewed
       try {
-        const recent = JSON.parse(localStorage.getItem('melora_recent') || '[]');
+        const recent = JSON.parse(localStorage.getItem('aram_recent') || '[]');
         const existingIdx = recent.findIndex(r => r._id === product._id || r.id === product._id);
         if (existingIdx > -1) recent.splice(existingIdx, 1);
         recent.unshift({
@@ -486,13 +427,13 @@ const ProductDetail = () => {
           salePrice: product.salePrice
         });
         if (recent.length > 10) recent.pop();
-        localStorage.setItem('melora_recent', JSON.stringify(recent));
+        localStorage.setItem('aram_recent', JSON.stringify(recent));
         setRecentItems(recent.filter(r => r._id !== product._id && r.slug !== product.slug));
       } catch(e) { console.error('Recent sync error', e) }
     }
 
     return () => {
-      document.title = "Melora | Luxury Handbags";
+      document.title = "ARAM Telecom";
       const ld = document.querySelector('#product-jsonld');
       if (ld) ld.remove();
     };
@@ -510,28 +451,28 @@ const ProductDetail = () => {
   const currentPrice = selectedVariant?.salePrice || selectedVariant?.price || product.salePrice || product.price;
   const salesCopy = {
     en: {
-      orderLine: 'Hello Melora, I would like to order this product',
+      orderLine: 'Hello ARAM, I would like to order this product',
       name: 'Product',
       price: 'Price',
       quantity: 'Quantity',
       link: 'Link',
     },
     ar: {
-      orderLine: 'مرحباً ميلورا، أريد طلب هذا المنتج',
+      orderLine: 'مرحباً ARAM، أريد طلب هذا المنتج',
       name: 'المنتج',
       price: 'السعر',
       quantity: 'الكمية',
       link: 'الرابط',
     },
     tr: {
-      orderLine: 'Merhaba Melora, bu urunu siparis vermek istiyorum',
+      orderLine: 'Merhaba ARAM, bu urunu siparis vermek istiyorum',
       name: 'Urun',
       price: 'Fiyat',
       quantity: 'Adet',
       link: 'Link',
     },
   }[language] || {
-    orderLine: 'Hello Melora, I would like to order this product',
+    orderLine: 'Hello ARAM, I would like to order this product',
     name: 'Product',
     price: 'Price',
     quantity: 'Quantity',
@@ -542,14 +483,15 @@ const ProductDetail = () => {
     salesCopy.orderLine,
     `${salesCopy.name}: ${name}`,
     `${salesCopy.price}: ${formatPrice(currentPrice)}`,
+    selectedVariant ? [selectedVariant.color, selectedVariant.size].filter(Boolean).join(' / ') : baseColor,
     `${salesCopy.quantity}: ${quantity}`,
     productUrl ? `${salesCopy.link}: ${productUrl}` : '',
   ].filter(Boolean).join('\n');
   const quickBenefits = {
-    en: ['Boutique selection', 'Fast support', 'Secure ordering'],
-    ar: ['اختيار بوتيكي', 'دعم سريع', 'طلب آمن'],
-    tr: ['Butik secim', 'Hizli destek', 'Guvenli siparis'],
-  }[language] || ['Boutique selection', 'Fast support', 'Secure ordering'];
+    en: ['Original products', 'Fast support', 'Secure ordering'],
+    ar: ['منتجات أصلية', 'دعم سريع', 'طلب آمن'],
+    tr: ['Orijinal ürünler', 'Hızlı destek', 'Güvenli sipariş'],
+  }[language] || ['Original products', 'Fast support', 'Secure ordering'];
 
 
   const handleAddToCart = () => {
@@ -559,10 +501,10 @@ const ProductDetail = () => {
     }
 
     const itemToAdd = selectedVariant 
-      ? { ...product, selectedColor: selectedVariant.color, size: selectedVariant.size, price: selectedVariant.salePrice || selectedVariant.price || product.salePrice || product.price, _variantId: selectedVariant._id } 
+      ? { ...product, selectedVariant, selectedColor: selectedVariant.color, size: selectedVariant.size, price: selectedVariant.salePrice || selectedVariant.price || product.salePrice || product.price, _variantId: selectedVariant._id } 
       : { ...product, price: product.salePrice || product.price };
       
-    addItem(itemToAdd, quantity);
+    addItem(itemToAdd, quantity, selectedVariant?.color || baseColor || null);
     toast.success(ui.addSuccess, { duration: 2000 });
   };
 
@@ -609,7 +551,7 @@ const ProductDetail = () => {
               <button 
                 key={idx} 
                 onClick={() => setMainImageIndex(idx)}
-                className={`overflow-hidden rounded-[22px] border bg-[#f8f1e8] shadow-sm transition-all duration-300 relative h-24 md:h-[110px] ${mainImageIndex === idx ? 'border-gold opacity-100 scale-[1.02] shadow-[0_16px_30px_rgba(78,48,24,0.14)]' : 'border-[#eadcc8] opacity-75 hover:opacity-100 hover:border-[#d9c0a2]'}`}
+                className={`overflow-hidden rounded-[22px] border bg-[#eef5fc] shadow-sm transition-all duration-300 relative h-24 md:h-[110px] ${mainImageIndex === idx ? 'border-gold opacity-100 scale-[1.02] shadow-[0_16px_30px_rgba(78,48,24,0.14)]' : 'border-[#cadcf0] opacity-75 hover:opacity-100 hover:border-[#87acd5]'}`}
               >
                 <img
                   loading="lazy"
@@ -625,7 +567,7 @@ const ProductDetail = () => {
           </div>
           
           <div 
-            className="flex-1 bg-[radial-gradient(circle_at_top,#fffdf9_0%,#f7efe5_55%,#efe2d2_100%)] aspect-[4/5] relative overflow-hidden group cursor-zoom-in rounded-[34px] border border-[#eadcc8] shadow-[0_25px_55px_rgba(66,42,18,0.09)]"
+            className="flex-1 bg-[radial-gradient(circle_at_top,#f8fbff_0%,#eef5fc_55%,#cadcf0_100%)] aspect-[4/5] relative overflow-hidden group cursor-zoom-in rounded-[34px] border border-[#cadcf0] shadow-[0_25px_55px_rgba(25,58,99,0.09)]"
             onClick={() => setIsLightboxOpen(true)}
           >
             {product.images?.map((img, idx) => {
@@ -656,7 +598,7 @@ const ProductDetail = () => {
                     event.stopPropagation();
                     setMainImageIndex((prev) => (prev === 0 ? imageCount - 1 : prev - 1));
                   }}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/88 text-[#2f2117] shadow-[0_10px_24px_rgba(47,33,23,0.16)] backdrop-blur-sm"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/88 text-[#112748] shadow-[0_10px_24px_rgba(25,58,99,0.16)] backdrop-blur-sm"
                   aria-label="Previous image"
                 >
                   ‹
@@ -667,7 +609,7 @@ const ProductDetail = () => {
                     event.stopPropagation();
                     setMainImageIndex((prev) => (prev === imageCount - 1 ? 0 : prev + 1));
                   }}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/88 text-[#2f2117] shadow-[0_10px_24px_rgba(47,33,23,0.16)] backdrop-blur-sm"
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-white/88 text-[#112748] shadow-[0_10px_24px_rgba(25,58,99,0.16)] backdrop-blur-sm"
                   aria-label="Next image"
                 >
                   ›
@@ -680,7 +622,7 @@ const ProductDetail = () => {
                 event.stopPropagation();
                 setIsLightboxOpen(true);
               }}
-              className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full border border-white/80 bg-[#fffaf4]/92 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#2c1d12] shadow-[0_14px_34px_rgba(66,42,18,0.16)] backdrop-blur-md transition hover:bg-white md:px-4 md:text-[11px] md:tracking-[0.28em]"
+              className="absolute left-4 top-4 z-20 inline-flex items-center gap-2 rounded-full border border-white/80 bg-[#f8fbff]/92 px-3 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#112748] shadow-[0_14px_34px_rgba(25,58,99,0.16)] backdrop-blur-md transition hover:bg-white md:px-4 md:text-[11px] md:tracking-[0.28em]"
             >
               <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <circle cx="11" cy="11" r="5.5" strokeWidth="1.8" />
@@ -762,7 +704,7 @@ const ProductDetail = () => {
         )}
 
         {/* Product Details */}
-        <div className="w-full md:w-1/2 flex flex-col justify-center rounded-[30px] border border-[#eadcc8] bg-white/78 p-4 shadow-[0_18px_40px_rgba(66,42,18,0.05)] backdrop-blur-sm sm:p-6 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+        <div className="w-full md:w-1/2 flex flex-col justify-center rounded-[30px] border border-[#cadcf0] bg-white/78 p-4 shadow-[0_18px_40px_rgba(25,58,99,0.05)] backdrop-blur-sm sm:p-6 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
           <h1 className="mb-3 text-[1.85rem] leading-tight font-serif text-black sm:mb-4 sm:text-4xl">{name}</h1>
           
           {/* Star Rating Display */}
@@ -776,10 +718,10 @@ const ProductDetail = () => {
           </div>
 
           <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <div className="rounded-[1.35rem] border border-[#ead9c5] bg-[#fffaf3] px-4 py-3 text-xl font-medium text-black shadow-[0_12px_28px_rgba(66,42,18,0.07)] sm:rounded-full sm:px-5 sm:text-2xl">
+            <div className="rounded-[1.35rem] border border-[#cadcf0] bg-[#f8fbff] px-4 py-3 text-xl font-medium text-black shadow-[0_12px_28px_rgba(25,58,99,0.07)] sm:rounded-full sm:px-5 sm:text-2xl">
               {formatPrice(currentPrice)}
             </div>
-            <div className={`rounded-[1.2rem] border px-4 py-2 text-[11px] font-semibold tracking-[0.14em] sm:rounded-full sm:text-xs sm:tracking-[0.18em] ${canPurchase ? 'border-[#cfe2d0] bg-[#f2faf3] text-[#2f6b38]' : 'border-[#e8c8bc] bg-[#fff4ef] text-[#a45139]'}`}>
+            <div className={`rounded-[1.2rem] border px-4 py-2 text-[11px] font-semibold tracking-[0.14em] sm:rounded-full sm:text-xs sm:tracking-[0.18em] ${canPurchase ? 'border-[#cfe2d0] bg-[#f2faf3] text-[#2f6b38]' : 'border-[#cadcf0] bg-[#f8fbff] text-[#235397]'}`}>
               {canPurchase ? (t.inStock?.replace('{n}', availableStock) || `${availableStock} in stock`) : stockMessages.backSoon}
             </div>
           </div>
@@ -791,22 +733,15 @@ const ProductDetail = () => {
             {quickBenefits.map((item) => (
               <div
                 key={item}
-                className="min-w-max rounded-full border border-[#e6d7c5] bg-white/88 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7d6040] shadow-[0_8px_18px_rgba(66,42,18,0.05)]"
+                className="min-w-max rounded-full border border-[#cadcf0] bg-white/88 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#235397] shadow-[0_8px_18px_rgba(25,58,99,0.05)]"
               >
                 {item}
               </div>
             ))}
           </div>
-          <div className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-[24px] border border-[#eadcc8] bg-[#fffaf3] px-5 py-4 shadow-[0_10px_30px_rgba(73,43,16,0.06)]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8a6948]">{productFacts.materialLabel}</p>
-              <p className="mt-2 text-sm font-medium text-[#2f2117]">{productFacts.material}</p>
-            </div>
-            <div className="rounded-[24px] border border-[#eadcc8] bg-[#fffaf3] px-5 py-4 shadow-[0_10px_30px_rgba(73,43,16,0.06)]">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[#8a6948]">{productFacts.dimensionsLabel}</p>
-              <p className="mt-2 text-sm font-medium text-[#2f2117]">{productFacts.dimensions}</p>
-            </div>
-          </div>
+          {specRows.length > 0 && <dl className="mb-8 grid grid-cols-2 gap-4 border-y border-[var(--border-color)] py-4">
+            {specRows.map(([label,value]) => <div key={label.en}><dt className="text-sm text-[var(--text-secondary)]">{label[language] || label.en}</dt><dd className="font-semibold">{value}</dd></div>)}
+          </dl>}
 
           {/* Share & Actions */}
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-6">
@@ -821,13 +756,13 @@ const ProductDetail = () => {
                {ui.share}
             </button>
             
-            <a href={toWhatsAppUrl('05057777723', whatsappOrderMessage)} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-[#25D366] hover:text-[#128C7E] transition-colors">
+            <a href={toWhatsAppUrl(storeWhatsApp, whatsappOrderMessage)} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-[#25D366] hover:text-[#128C7E] transition-colors">
                {ui.whatsapp}
             </a>
           </div>
 
           {/* Stock Display */}
-          <div className="mb-6 flex flex-col gap-3 rounded-[28px] border border-[#eadcc8] bg-[linear-gradient(180deg,#fffdf9_0%,#f8f0e5_100%)] p-4 text-start shadow-[0_16px_34px_rgba(66,42,18,0.06)] sm:p-5">
+          <div className="mb-6 flex flex-col gap-3 rounded-[28px] border border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] p-4 text-start shadow-[0_16px_34px_rgba(25,58,99,0.06)] sm:p-5">
             <span className={`text-sm font-medium ${canPurchase ? 'text-green-600' : 'text-red-500'}`}>
               {canPurchase ? (t.inStock?.replace('{n}', availableStock) || `${availableStock} in stock`) : stockMessages.backSoon}
             </span>
@@ -842,56 +777,58 @@ const ProductDetail = () => {
               </span>
             )}
             {!canPurchase && (
-              <div className="rounded-md border border-[#d8c0a6] bg-[#fbf4ed] px-4 py-3 text-sm text-[#7a5630]">
+              <div className="rounded-md border border-[#87acd5] bg-[#eef5fc] px-4 py-3 text-sm text-[#235397]">
                 {stockMessages.notifyTone}
-              </div>
-            )}
-            {/* Fake Countdown Timer */}
-            {(product.salePrice || availableStock < 10) && canPurchase && (
-              <div className="flex items-center gap-2 text-sm font-bold text-brand bg-[#F5EFE6] px-4 py-3 w-fit border-l-4 border-gold">
-                <svg className="w-5 h-5 text-gold animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                {ui.offerEnds} <span className="text-red-600 mx-1">04h 32m 15s</span>
               </div>
             )}
           </div>
 
           {/* Variants Selector */}
+          {!product.variants?.length && product.availableColors?.length > 0 && (
+            <label className="mb-4 flex items-center gap-3">
+              {({ ar: 'اللون', en: 'Color', tr: 'Renk' })[language]}
+              <select value={baseColor} onChange={e => setBaseColor(e.target.value)} className="rounded border p-2">
+                {product.availableColors.map(color => <option key={color}>{color}</option>)}
+              </select>
+            </label>
+          )}
           {product.variants && product.variants.length > 0 && (
             <div className="mb-6">
               <div className="flex justify-between items-center mb-3">
-                 <h4 className="text-sm font-medium uppercase tracking-wide">{ui.selectVariant}</h4>
-                 <button onClick={() => setIsSizeGuideOpen(true)} className="text-xs uppercase tracking-widest text-brand underline underline-offset-4 hover:text-gold transition-colors">{ui.sizeGuide}</button>
+                 <h4 className="text-sm font-medium uppercase tracking-wide">{language === 'ar' ? 'اللون والسعة أو الإصدار' : language === 'tr' ? 'Renk ve kapasite / sürüm' : 'Color and capacity / edition'}</h4>
               </div>
               <div className="flex flex-wrap gap-3">
                 {product.variants.map((v) => (
                   <button 
                     key={v._id}
-                    onClick={() => setSelectedVariant(v)}
+                    disabled={v.stock <= 0}
+                    aria-pressed={selectedVariant?._id === v._id}
+                    onClick={() => { setSelectedVariant(v); setQuantity(1); }}
                     className={`border px-4 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${selectedVariant?._id === v._id ? 'border-brand bg-brand text-white' : 'border-gray-300 text-gray-700 hover:border-gray-500'}`}
                   >
-                    {v.size} - {v.color}
+                    {v.color} · {v.size}{v.stock <= 0 ? ' (0)' : ''}
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="mb-10 rounded-[30px] border border-[#eadcc8] bg-white/92 p-4 shadow-[0_18px_40px_rgba(66,42,18,0.07)] sm:p-5">
+          <div className="mb-10 rounded-[30px] border border-[#cadcf0] bg-white/92 p-4 shadow-[0_18px_40px_rgba(25,58,99,0.07)] sm:p-5">
           <div className="flex flex-col gap-4 sm:flex-row">
             {/* Quantity Selector */}
-            <div className="flex w-full items-center justify-between rounded-[1.35rem] border border-[#d9c8b4] bg-[#fffaf4] sm:w-fit sm:justify-start sm:rounded-full">
-              <button onClick={decrement} className="px-5 py-3 text-[#6d563e] transition-colors hover:bg-[#f5eadc]">-</button>
-              <span className="min-w-12 px-4 py-3 text-center font-medium text-[#2f2117]">{quantity}</span>
-              <button onClick={increment} className="px-5 py-3 text-[#6d563e] transition-colors hover:bg-[#f5eadc]">+</button>
+            <div className="flex w-full items-center justify-between rounded-[1.35rem] border border-[#cadcf0] bg-[#f8fbff] sm:w-fit sm:justify-start sm:rounded-full">
+              <button onClick={decrement} className="px-5 py-3 text-[#235397] transition-colors hover:bg-[#eef5fc]">-</button>
+              <span className="min-w-12 px-4 py-3 text-center font-medium text-[#112748]">{quantity}</span>
+              <button onClick={increment} className="px-5 py-3 text-[#235397] transition-colors hover:bg-[#eef5fc]">+</button>
             </div>
             
             {/* Add to Cart */}
-            <button disabled={!canPurchase} onClick={handleAddToCart} className={`flex-1 rounded-[1.35rem] px-6 py-4 text-sm font-bold uppercase tracking-[0.18em] transition-colors duration-300 border whitespace-nowrap sm:rounded-full md:px-8 ${canPurchase ? 'bg-[#2f2117] text-[#f8efe2] hover:bg-[#8b5e34] border-[#2f2117]' : 'bg-gray-200 text-gray-500 border-gray-200 cursor-not-allowed'}`}>
+            <button disabled={!canPurchase} onClick={handleAddToCart} className={`flex-1 rounded-[1.35rem] px-6 py-4 text-sm font-bold uppercase tracking-[0.18em] transition-colors duration-300 border whitespace-nowrap sm:rounded-full md:px-8 ${canPurchase ? 'bg-[#112748] text-[#eef5fc] hover:bg-[#235397] border-[#112748]' : 'bg-gray-200 text-gray-500 border-gray-200 cursor-not-allowed'}`}>
               {canPurchase ? (t.addToCart || 'Add to Cart') : stockMessages.backSoon}
             </button>
             
             <a 
-              href={toWhatsAppUrl('05057777723', whatsappOrderMessage)}
+              href={toWhatsAppUrl(storeWhatsApp, whatsappOrderMessage)}
               target="_blank" 
               rel="noreferrer"
               className="flex w-full items-center justify-center gap-2 rounded-[1.35rem] bg-[#25D366] px-4 py-4 text-sm font-medium uppercase tracking-[0.12em] text-white transition-colors duration-300 hover:bg-[#128C7E] sm:w-auto sm:rounded-full md:px-6 whitespace-nowrap"
@@ -902,39 +839,13 @@ const ProductDetail = () => {
           </div>
           </div>
 
-          {/* Trust Signals */}
-          <div className="flex flex-col gap-4 mb-10 text-start">
-            <div className="flex items-center gap-4 bg-gray-50 border border-gray-100 p-4 rounded-sm">
-              <svg className="w-8 h-8 text-brand shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
-              <div>
-                <h4 className="text-sm font-bold uppercase tracking-widest text-brand">{content?.productPage?.authenticText?.[language] || trustCopy.authenticTitle}</h4>
-                <p className="text-xs text-gray-500 mt-1">{content?.productPage?.authenticDesc?.[language] || trustCopy.authenticDesc}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 bg-[#F5EFE6]/70 border border-brand/10 p-4 rounded-sm">
-              <svg className="w-8 h-8 text-gold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"></path></svg>
-              <div>
-                <h4 className="text-sm font-bold text-brand uppercase tracking-widest">{content?.productPage?.shippingText?.[language] || trustCopy.shippingTitle}</h4>
-                <p className="text-xs text-gray-600 mt-1">{content?.productPage?.shippingDesc?.[language] || trustCopy.shippingDesc}</p>
-              </div>
-            </div>
-          </div>
-          
-          <div className="space-y-4 text-sm text-start">
-            <div className="border-b border-gray-200 pb-4">
-              <h4 className="font-medium mb-2 uppercase tracking-wide">{content?.productPage?.featuresText?.[language] || t.features || trustCopy.featuresTitle}</h4>
-              <p className="text-gray-500">{content?.productPage?.featuresDesc?.[language] || trustCopy.featuresDesc}</p>
-            </div>
-            <div className="border-b border-gray-200 pb-4">
-              <h4 className="font-medium mb-2 uppercase tracking-wide">{content?.productPage?.deliveryText?.[language] || t.deliveryReturns || trustCopy.deliveryTitle}</h4>
-              <p className="text-gray-500">{content?.productPage?.deliveryDesc?.[language] || trustCopy.deliveryDesc}</p>
-            </div>
-          </div>
+          <StorePolicies />
         </div>
         
       </div>
 
       {/* Related Products Section */}
+      {['phones', 'used-phones'].includes(catalogSection(product)) && <CompatibleAccessories key={product._id} phone={product} language={language} />}
       {relatedProducts.length > 0 && (
         <div className="mt-20 border-t border-gray-100 pt-14 sm:mt-24 sm:pt-16">
           <div className="text-center mb-10">
@@ -1041,39 +952,11 @@ const ProductDetail = () => {
         </div>
       </div>
       
-      {/* Size Guide Modal */}
-      {isSizeGuideOpen && (
-        <div className="fixed inset-0 z-[120] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setIsSizeGuideOpen(false)}>
-          <div className="bg-white p-8 max-w-2xl w-full relative shadow-2xl animate-fade-in" onClick={e => e.stopPropagation()}>
-            <button onClick={() => setIsSizeGuideOpen(false)} className="absolute top-4 right-4 text-gray-400 hover:text-black text-3xl focus:outline-none">&times;</button>
-            <h3 className="text-2xl font-serif text-brand mb-6 text-center">{ui.fitGuide}</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm text-left border-collapse border border-gray-100">
-                <thead>
-                  <tr className="bg-[#F5EFE6] uppercase tracking-widest text-xs text-brand">
-                    <th className="p-4 border border-gray-100">{ui.size}</th>
-                    <th className="p-4 border border-gray-100">{ui.dimensionsCm}</th>
-                    <th className="p-4 border border-gray-100">{ui.strapDrop}</th>
-                    <th className="p-4 border border-gray-100">{ui.fit}</th>
-                  </tr>
-                </thead>
-                <tbody className="text-gray-600">
-                  <tr className="hover:bg-gray-50"><td className="p-4 border border-gray-100 font-bold text-brand">Mini / Micro</td><td className="p-4 border border-gray-100">18 x 12 x 6</td><td className="p-4 border border-gray-100">50-55</td><td className="p-4 border border-gray-100">Phone, Cards, Keys</td></tr>
-                  <tr className="hover:bg-gray-50"><td className="p-4 border border-gray-100 font-bold text-brand">Medium</td><td className="p-4 border border-gray-100">25 x 16 x 8</td><td className="p-4 border border-gray-100">45-50</td><td className="p-4 border border-gray-100">Everyday essentials</td></tr>
-                  <tr className="hover:bg-gray-50"><td className="p-4 border border-gray-100 font-bold text-brand">Large / Tote</td><td className="p-4 border border-gray-100">32 x 22 x 12</td><td className="p-4 border border-gray-100">30-40</td><td className="p-4 border border-gray-100">Laptop, Makeup, Essentials</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-center text-gray-400 mt-6 mt-4 italic">{ui.measurementsNote}</p>
-          </div>
-        </div>
-      )}
-
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e6d8c6] bg-white/96 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_rgba(66,42,18,0.12)] backdrop-blur-md md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#cadcf0] bg-white/96 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_rgba(25,58,99,0.12)] backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-2">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[10px] uppercase tracking-[0.16em] text-[#8a6948]">{name}</div>
-            <div className="mt-1 text-base font-semibold text-[#2f2117]">{formatPrice(currentPrice)}</div>
+            <div className="truncate text-[10px] uppercase tracking-[0.16em] text-[#235397]">{name}</div>
+            <div className="mt-1 text-base font-semibold text-[#112748]">{formatPrice(currentPrice)}</div>
           </div>
           <button
             disabled={!canPurchase}
@@ -1085,7 +968,7 @@ const ProductDetail = () => {
             {canPurchase ? (t.addToCart || 'Add to Cart') : 'Soon'}
           </button>
           <a
-            href={toWhatsAppUrl('05057777723', whatsappOrderMessage)}
+            href={toWhatsAppUrl(storeWhatsApp, whatsappOrderMessage)}
             target="_blank"
             rel="noreferrer"
             className="rounded-full bg-[#25D366] px-4 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white"

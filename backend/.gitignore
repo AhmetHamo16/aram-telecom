@@ -6,4 +6,5 @@ node_modules/
 coverage/
 seed_output.txt
 tmp-*.js
+tmp_*.js
 test_*.jpg

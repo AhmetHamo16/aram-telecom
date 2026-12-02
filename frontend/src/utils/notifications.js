@@ -83,13 +83,13 @@ export const setNotificationTone = (tone) => {
   currentNotificationTone = toneStepsMap[tone] ? tone : 'custom';
 
   if (typeof window !== 'undefined') {
-    window.localStorage.setItem('melora-notification-tone', currentNotificationTone);
+    window.localStorage.setItem('aram-notification-tone', currentNotificationTone);
   }
 };
 
 export const getNotificationTone = () => {
   if (typeof window === 'undefined') return currentNotificationTone;
-  return window.localStorage.getItem('melora-notification-tone') || currentNotificationTone;
+  return window.localStorage.getItem('aram-notification-tone') || currentNotificationTone;
 };
 
 const getLoopAudio = () => {
@@ -116,7 +116,7 @@ export const isNotificationLooping = () => isLooping;
 export const enableNotificationAudio = () => {
   if (typeof window === 'undefined' || audioPrimed) return () => {};
 
-  const storedTone = window.localStorage.getItem('melora-notification-tone');
+  const storedTone = window.localStorage.getItem('aram-notification-tone');
   if (storedTone && toneStepsMap[storedTone] !== undefined) {
     currentNotificationTone = storedTone;
   }

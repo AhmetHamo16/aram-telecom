@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Loader from '../../components/shared/Loader';
 import { orderService } from '../../services/orderService';
 import useLangStore from '../../store/useLangStore';
-import { resolveProductImage } from '../../utils/assets';
+import { resolveAssetUrl, resolveProductImage } from '../../utils/assets';
 import { toWhatsAppUrl } from '../../utils/whatsapp';
 
 const copyMap = {
@@ -21,9 +21,11 @@ const copyMap = {
     statuses: {
       pending: 'Pending',
       confirmed: 'Confirmed',
-      processing: 'Processing',
-      shipped: 'Shipped',
+      processing: 'Your order is being prepared',
+      out_for_delivery: 'Your order is on the way',
+      shipped: 'Your order is on the way',
       delivered: 'Delivered',
+      cancelled: 'Cancelled',
     },
   },
   ar: {
@@ -40,9 +42,11 @@ const copyMap = {
     statuses: {
       pending: 'قيد الانتظار',
       confirmed: 'تم التأكيد',
-      processing: 'قيد التجهيز',
-      shipped: 'تم الشحن',
+      processing: 'طلبك يتجهز',
+      out_for_delivery: 'طلبك عالطريق',
+      shipped: 'طلبك عالطريق',
       delivered: 'تم التسليم',
+      cancelled: 'تم الإلغاء',
     },
   },
   tr: {
@@ -59,9 +63,11 @@ const copyMap = {
     statuses: {
       pending: 'Beklemede',
       confirmed: 'Onaylandi',
-      processing: 'Hazirlaniyor',
-      shipped: 'Kargolandi',
+      processing: 'Siparisiniz hazirlaniyor',
+      out_for_delivery: 'Siparisiniz yolda',
+      shipped: 'Siparisiniz yolda',
       delivered: 'Teslim edildi',
+      cancelled: 'Iptal edildi',
     },
   },
 };
@@ -105,8 +111,11 @@ const Orders = () => {
       <h2 className="mb-6 border-b border-gray-200 pb-4 text-2xl font-serif">{copy.title}</h2>
       <div className="space-y-6">
         {orders.map((order) => {
-          const steps = ['pending', 'confirmed', 'processing', 'shipped', 'delivered'];
-          const normalizedStatus = steps.includes(order.status?.toLowerCase()) ? order.status.toLowerCase() : 'pending';
+          const steps = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered'];
+          const rawStatus = order.status?.toLowerCase();
+          const normalizedStatus = rawStatus === 'shipped'
+            ? 'out_for_delivery'
+            : (steps.includes(rawStatus) ? rawStatus : 'pending');
           const currentIndex = steps.indexOf(normalizedStatus);
           const progressWidth = `${(currentIndex / (steps.length - 1)) * 100}%`;
 
@@ -116,7 +125,7 @@ const Orders = () => {
                 <div>
                   <p className="font-medium text-brand">{copy.order} #{order._id}</p>
                   <p className="mt-1 text-xs text-gray-500">{copy.placedOn} {new Date(order.createdAt).toLocaleString()}</p>
-                  {order.status === 'shipped' && (
+                  {['shipped', 'out_for_delivery'].includes(order.status) && (
                     <div className="mt-4">
                       <div className="mb-3 flex w-fit items-center gap-2 rounded border border-green-200 bg-green-50 p-3 text-sm font-bold text-green-700">
                         <span>{copy.orderOnWay} 🚚</span>
@@ -178,7 +187,7 @@ const Orders = () => {
               <div className="grid grid-cols-1 gap-6 rounded-b bg-gray-50/50 p-4 sm:grid-cols-2 md:grid-cols-3">
                 {order.items?.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-4 rounded border border-gray-100 bg-white p-3 shadow-sm transition-shadow hover:shadow-md">
-                    <img loading="lazy" src={resolveProductImage(item, 'https://via.placeholder.com/100')} alt={item.name} className="h-16 w-16 rounded bg-gray-50 object-cover" />
+                    <img loading="lazy" src={resolveAssetUrl(item.image, resolveProductImage(item, '/placeholder.svg'))} alt={item.name} className="h-16 w-16 rounded bg-gray-50 object-cover" />
                     <div className="flex-1 text-sm">
                       <p className="line-clamp-2 font-medium text-brand">{item.name?.en || item.name}</p>
                       <div className="mt-2 flex items-center justify-between">

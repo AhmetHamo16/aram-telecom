@@ -1,18 +1,18 @@
 import api, { apiBaseUrl } from './api';
 
+async function submit(channel, payload) {
+  const storageKey = 'aram:checkout:' + channel;
+  const signature = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload))))).join('.');
+  const previous = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+  const key = previous?.signature === signature ? previous.key : crypto.randomUUID();
+  sessionStorage.setItem(storageKey, JSON.stringify({signature,key}));
+  const response = await api.post(channel === 'pos' ? '/orders/pos' : '/orders',payload,{headers:{'Idempotency-Key':key}});
+  sessionStorage.removeItem(storageKey);
+  return response.data;
+}
 export const orderService = {
-  createOrder: async (orderData) => {
-    const isFormData = orderData instanceof FormData;
-    const response = await api.post('/orders', orderData, {
-      headers: isFormData ? { 'Content-Type': undefined } : {}
-    });
-    return response.data;
-  },
-
-  createPosOrder: async (orderData) => {
-    const response = await api.post('/orders/pos', orderData);
-    return response.data;
-  },
+  createOrder: data => submit('web',data),
+  createPosOrder: data => submit('pos',data),
 
   resetDemoData: async () => {
     const response = await api.post('/orders/reset-demo');
@@ -59,12 +59,6 @@ export const orderService = {
     return response.data;
   },
 
-  uploadReceipt: async (formData) => {
-    const response = await api.post('/orders/upload', formData, {
-      headers: { 'Content-Type': undefined }
-    });
-    return response.data;
-  },
 
   getMyOrders: async () => {
     const response = await api.get('/orders/myorders');

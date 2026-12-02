@@ -22,7 +22,7 @@ const Wishlist = () => {
     ar: {
       title: 'مفضلتي',
       empty: 'قائمة المفضلة فارغة.',
-      discover: 'اكتشفي المنتجات',
+      discover: 'اكتشف المنتجات',
       add: 'إضافة إلى السلة',
       removed: 'تمت الإزالة من المفضلة',
       addedToCart: 'تمت الإضافة إلى السلة',
@@ -68,7 +68,7 @@ const Wishlist = () => {
       {items.length === 0 ? (
         <div className="py-16 text-center">
           <p className="mb-8 text-lg text-[var(--text-secondary)]">{copy.empty}</p>
-          <Link to="/shop" className="inline-block bg-[#2f1f15] px-8 py-4 font-medium uppercase tracking-widest text-white transition-colors duration-300 hover:bg-gold">
+          <Link to="/shop" className="inline-block bg-[#0f1f38] px-8 py-4 font-medium uppercase tracking-widest text-white transition-colors duration-300 hover:bg-gold">
             {copy.discover}
           </Link>
         </div>
@@ -96,7 +96,7 @@ const Wishlist = () => {
 
                 <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden bg-[var(--bg-secondary)]">
                   <Link to={`/product/${product.slug || product._id || product.id}`}>
-                    <img loading="lazy" src={resolveProductImage(product, 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809')} alt={safeName} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    <img loading="lazy" src={resolveProductImage(product, '/placeholder.svg')} alt={safeName} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
                   </Link>
                 </div>
 

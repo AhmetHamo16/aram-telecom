@@ -1,0 +1,55 @@
+.brand-page { max-width: 1200px; margin: 0 auto; padding: 16px 16px 56px; color: var(--text-primary); }
+.brand-crumbs { display: flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--text-secondary); margin-bottom: 14px; flex-wrap: wrap; }
+.brand-crumbs a { color: inherit; text-decoration: none; }
+.brand-crumbs a:hover { color: var(--accent); }
+[dir="rtl"] .brand-crumbs svg { transform: scaleX(-1); }
+
+.brand-hero { position: relative; overflow: hidden; border-radius: 20px; min-height: 220px; display: flex; align-items: flex-end;
+  background: linear-gradient(135deg, #0f2a4d, #1d4f8f); color: #fff; margin-bottom: 20px; }
+.brand-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.brand-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,16,30,.85), rgba(8,16,30,.15) 70%); }
+.brand-hero > div { position: relative; z-index: 1; padding: 24px; max-width: 640px; }
+.brand-hero h1 { font: 800 2.4rem/1.15 var(--font-sans-ui); margin: 0 0 8px; }
+.brand-hero p { margin: 0; opacity: .9; line-height: 1.6; }
+.brand-hero-plain { min-height: 160px; }
+.brand-hero-plain::after { display: none; }
+.brand-count { display: inline-block; margin-top: 12px; padding: 4px 12px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: .85rem; font-weight: 700; }
+
+.brand-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px; scrollbar-width: none; position: sticky; top: 0; z-index: 5; background: var(--bg-primary); }
+.brand-tabs button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--border-color); background: var(--bg-card);
+  color: var(--text-primary); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: .88rem; cursor: pointer; transition: all .2s; }
+.brand-tabs button span { font-size: .75rem; color: var(--text-secondary); background: var(--bg-secondary); border-radius: 999px; padding: 1px 7px; }
+.brand-tabs button[aria-selected="true"], .brand-tabs button:hover { border-color: var(--accent); color: var(--accent); }
+.brand-tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.brand-tabs button[aria-selected="true"] span { background: rgba(255,255,255,.2); color: #fff; }
+
+.brand-group { margin-top: 22px; }
+.brand-group > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.brand-group h2 { font: 800 1.35rem/1.3 var(--font-sans-ui); margin: 0; }
+.brand-group > header a { color: var(--accent); font-weight: 700; font-size: .9rem; text-decoration: none; }
+.brand-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+
+.brand-index { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+.brand-index-card { display: grid; gap: 6px; text-decoration: none; color: var(--text-primary); background: var(--bg-card);
+  border: 1px solid var(--border-color); border-radius: 16px; overflow: hidden; padding-bottom: 12px; text-align: center; transition: transform .2s, border-color .2s; }
+.brand-index-card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.brand-index-card img, .brand-index-mark { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.brand-index-mark { display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f2a4d, #1d4f8f); color: #fff; font: 800 1.4rem var(--font-sans-ui); }
+.brand-index-card strong { font-size: 1rem; }
+.brand-index-card small { color: var(--text-secondary); }
+
+.brand-others { margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 20px; }
+.brand-others h2 { font: 800 1.1rem var(--font-sans-ui); margin: 0 0 12px; }
+.brand-others div { display: flex; flex-wrap: wrap; gap: 8px; }
+.brand-others a { border: 1px solid var(--border-color); border-radius: 999px; padding: 6px 14px; color: var(--text-primary); text-decoration: none; font-weight: 600; font-size: .9rem; }
+.brand-others a:hover { border-color: var(--accent); color: var(--accent); }
+
+.brand-status, .brand-empty { text-align: center; padding: 48px 0; color: var(--text-secondary); }
+.brand-status button { margin-top: 12px; border: 1px solid var(--accent); color: var(--accent); background: transparent; border-radius: 999px; padding: 8px 18px; font-weight: 700; cursor: pointer; }
+.brand-spinner { display: inline-block; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--border-color); border-top-color: var(--accent); animation: brand-spin .8s linear infinite; }
+@keyframes brand-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 640px) {
+  .brand-hero h1 { font-size: 1.8rem; }
+  .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

@@ -8,58 +8,10 @@ const Analytics = require('../models/Analytics');
 const mongoose = require('mongoose');
 const sendEmail = require('../utils/sendEmail');
 
-const normalizeItemName = (name) => {
-  if (!name) return 'Melora Product';
-  if (typeof name === 'string') return name;
-  if (typeof name === 'object') return name.en || name.ar || name.tr || Object.values(name)[0] || 'Melora Product';
-  return String(name);
-};
-
-const extractProductImageUrl = (product) => {
-  const images = Array.isArray(product?.images) ? product.images : [];
-  const selectedImage = images.find((entry) => entry?.isMain && (entry?.url || entry)) || images[0];
-
-  if (!selectedImage) return '';
-  if (typeof selectedImage === 'string') return selectedImage;
-
-  return selectedImage.url || selectedImage.secure_url || selectedImage.image || selectedImage.src || selectedImage.path || selectedImage.publicUrl || '';
-};
-
-const getRequestBaseUrl = (req) => {
-  const forwardedProto = req.headers['x-forwarded-proto'];
-  const protocol = (Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto || req.protocol || 'https')
-    .toString()
-    .split(',')[0]
-    .trim();
-  return `${protocol}://${req.get('host')}`;
-};
-
-const getUploadedReceiptUrl = (file, req) => {
-  if (!file) return null;
-  if (file.path && /^https?:\/\//i.test(file.path)) {
-    return file.path;
-  }
-
-  const baseUrl = getRequestBaseUrl(req);
-
-  if (file.filename) {
-    return `${baseUrl}/uploads/receipts/${file.filename}`;
-  }
-
-  if (file.path) {
-    const normalized = file.path.replace(/\\/g, '/');
-    const marker = '/uploads/';
-    const markerIndex = normalized.lastIndexOf(marker);
-    if (markerIndex >= 0) {
-      return `${baseUrl}${normalized.slice(markerIndex)}`;
-    }
-  }
-
-  return null;
-};
+const BRAND_NAME = 'ARAM';
 
 const getStorefrontBaseUrl = () => {
-  const explicitClientUrl = String(process.env.CLIENT_URL || '').trim();
+  const explicitClientUrl = String(process.env.SITE_URL || process.env.CLIENT_URL || '').trim();
   if (explicitClientUrl) return explicitClientUrl.replace(/\/$/, '');
 
   const firstClientUrl = String(process.env.CLIENT_URLS || '')
@@ -67,58 +19,10 @@ const getStorefrontBaseUrl = () => {
     .map((item) => item.trim())
     .filter(Boolean)[0];
 
-  return (firstClientUrl || 'https://meloramoda.com').replace(/\/$/, '');
+  return (firstClientUrl || 'http://localhost:5173').replace(/\/$/, '');
 };
 
 const getPublicOrderTrackingUrl = (orderId) => `${getStorefrontBaseUrl()}/order-confirmation/${orderId}`;
-
-const calculateCouponDiscount = (coupon, subtotal, shippingCost = 0) => {
-  if (!coupon) return 0;
-
-  if (coupon.discountType === 'percentage') {
-    return Number(((subtotal * coupon.discountValue) / 100).toFixed(2));
-  }
-
-  if (coupon.discountType === 'fixed') {
-    return Math.min(Number(coupon.discountValue || 0), Number(subtotal || 0));
-  }
-
-  if (coupon.discountType === 'free_shipping') {
-    return Number(shippingCost || 0);
-  }
-
-  return 0;
-};
-
-const notifyAdminForBankTransfer = async (order) => {
-  if (order.payment?.method !== 'iban') return;
-
-  try {
-    const [settings, adminUser] = await Promise.all([
-      Setting.findOne().lean(),
-      User.findOne({ role: 'admin', isActive: true }).lean()
-    ]);
-
-    const adminEmail = settings?.storeEmail || adminUser?.email;
-    if (!adminEmail) return;
-
-    await sendEmail({
-      to: adminEmail,
-      subject: `New IBAN order received: ${order._id}`,
-      type: 'adminBankTransferAlert',
-      data: {
-        orderId: order._id,
-        total: order.total,
-        customerName: order.shippingAddress?.fullName || 'Guest customer',
-        customerEmail: order.shippingAddress?.email || '',
-        customerPhone: order.shippingAddress?.phone || '',
-        receiptImage: order.payment?.receiptImage || ''
-      }
-    });
-  } catch (error) {
-    console.error('Admin notification failed:', error.message);
-  }
-};
 
 const getOrderCustomerEmail = (order) => (
   order?.shippingAddress?.email?.trim()
@@ -129,7 +33,7 @@ const getOrderCustomerEmail = (order) => (
 const getOrderCustomerName = (order) => (
   order?.shippingAddress?.fullName?.trim()
   || order?.user?.name?.trim()
-  || 'Melora customer'
+  || ''
 );
 
 const getOrderPreferredLanguage = (order) => {
@@ -137,328 +41,138 @@ const getOrderPreferredLanguage = (order) => {
   return ['ar', 'tr', 'en'].includes(language) ? language : 'en';
 };
 
-const repairArabicMojibake = (value = '') => {
-  const text = String(value || '');
-
-  if (!text || !/[ÃØÙ]/.test(text)) {
-    return text;
-  }
-
-  try {
-    const repaired = Buffer.from(text, 'latin1').toString('utf8');
-    return /[\u0600-\u06FF]/.test(repaired) ? repaired : text;
-  } catch (_error) {
-    return text;
-  }
-};
-
-const normalizeArabicEmailText = (value = '') => {
-  let text = repairArabicMojibake(value);
-
-  if (!/[ÃØÙ]/.test(text)) {
-    return text;
-  }
-
-  try {
-    const repaired = Buffer.from(text, 'latin1').toString('utf8');
-    return repaired || text;
-  } catch (_error) {
-    return text;
-  }
-};
-
-const getStatusEmailContent = (status, order) => {
-  const language = getOrderPreferredLanguage(order);
-  const trackingNumber = order?.trackingNumber || '';
-  const trackUrl = getPublicOrderTrackingUrl(order?._id);
-
-  const localizedContent = {
-    ar: {
-      pending_payment: {
-        subject: 'ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø·Ù„Ø¨Ùƒ Ù…Ù† Ù…ÙŠÙ„ÙˆØ±Ø§ ÙˆØ¨Ø§Ù†ØªØ¸Ø§Ø± ØªØ£ÙƒÙŠØ¯ Ø§Ù„Ø¯ÙØ¹',
-        title: 'ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø·Ù„Ø¨Ùƒ',
-        greeting: 'Ù…Ø±Ø­Ø¨Ø§Ù‹',
-        message: 'Ø§Ø³ØªÙ„Ù…Ù†Ø§ Ø·Ù„Ø¨Ùƒ Ø¨Ù†Ø¬Ø§Ø­. Ø³Ù†Ø±Ø§Ø¬Ø¹ Ø¥ÙŠØµØ§Ù„ Ø§Ù„Ø¯ÙØ¹ ÙˆÙ†Ø±Ø³Ù„ Ù„Ùƒ ØªØ­Ø¯ÙŠØ«Ø§Øª Ø§Ù„Ø·Ù„Ø¨ Ù…Ø¨Ø§Ø´Ø±Ø© Ø¹Ù„Ù‰ Ù‡Ø°Ø§ Ø§Ù„Ø¨Ø±ÙŠØ¯.',
-        cta: 'Ù…ØªØ§Ø¨Ø¹Ø© Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨',
-      },
-      pending: {
-        subject: 'ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø·Ù„Ø¨Ùƒ Ù…Ù† Ù…ÙŠÙ„ÙˆØ±Ø§',
-        title: 'ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø·Ù„Ø¨Ùƒ',
-        greeting: 'Ù…Ø±Ø­Ø¨Ø§Ù‹',
-        message: 'ØªÙ… Ø§Ø³ØªÙ„Ø§Ù… Ø·Ù„Ø¨Ùƒ Ø¨Ù†Ø¬Ø§Ø­ØŒ ÙˆÙØ±ÙŠÙ‚ Ù…ÙŠÙ„ÙˆØ±Ø§ Ø³ÙŠØ¨Ø¯Ø£ Ù…Ø±Ø§Ø¬Ø¹ØªÙ‡ ÙˆØªØ­Ø¶ÙŠØ±Ù‡ ÙÙŠ Ø£Ù‚Ø±Ø¨ ÙˆÙ‚Øª.',
-        cta: 'Ù…ØªØ§Ø¨Ø¹Ø© Ø­Ø§Ù„Ø© Ø§Ù„Ø·Ù„Ø¨',
-      },
-      confirmed: {
-        subject: 'تم تأكيد طلبك من ميلورا',
-        title: 'تم قبول طلبك',
-        greeting: 'مرحباً',
-        message: 'يسعدنا إبلاغك أن طلبك تمت الموافقة عليه بنجاح، وسنبدأ بتجهيزه قريباً.',
-        cta: 'متابعة حالة الطلب',
-      },
-      processing: {
-        subject: 'طلبك من ميلورا قيد التحضير',
-        title: 'طلبك يتحضر الآن',
-        greeting: 'مرحباً',
-        message: 'فريق ميلورا بدأ الآن بتجهيز طلبك وتجهيزه للشحن.',
-        cta: 'متابعة حالة الطلب',
-      },
-      shipped: {
-        subject: 'طلبك من ميلورا أصبح في الشحن',
-        title: 'طلبك في الطريق إليك',
-        greeting: 'مرحباً',
-        message: 'تم تسليم طلبك إلى شركة الشحن وهو الآن في الطريق إليك.',
-        cta: 'تتبع الطلب',
-      },
-      delivered: {
-        subject: 'تم تسليم طلبك من ميلورا',
-        title: 'تم تسليم الطلب بنجاح',
-        greeting: 'مرحباً',
-        message: 'يسعدنا إبلاغك بأن طلبك تم تسليمه بنجاح. نتمنى أن تنال تجربتك مع ميلورا إعجابك، وسنكون سعداء بخدمتك مجدداً في أي وقت.',
-        cta: 'عرض تفاصيل الطلب',
-      },
-    },
-    tr: {
-      pending_payment: {
-        subject: 'Melora siparisiniz alindi, odeme onayi bekleniyor',
-        title: 'Siparisiniz ozenle kayda alindi',
-        greeting: 'Merhaba',
-        message: 'Melora\'ya gosterdiginiz guven icin tesekkur ederiz. Siparisiniz basariyla tarafimiza ulasti. Odeme dekontunuz titizlikle incelendikten sonra tum surec boyunca sizi e-posta ile bilgilendirecegiz.',
-        cta: 'Siparisinizi inceleyin',
-      },
-      pending: {
-        subject: 'Melora siparisiniz basariyla alindi',
-        title: 'Siparisiniz artik Melora\'da',
-        greeting: 'Merhaba',
-        message: 'Siparisiniz basariyla olusturuldu. Melora ekibi siparisinizi ozenle inceleyerek hazirlama surecine en kisa zamanda baslayacaktir.',
-        cta: 'Siparis durumunu goruntuleyin',
-      },
-      confirmed: {
-        subject: 'Melora siparisiniz onaylandi',
-        title: 'Siparisiniz onaylandi',
-        greeting: 'Merhaba',
-        message: 'Siparisiniz ekibimiz tarafindan onaylandi. Simdi siparisinizi, Melora deneyimine yakisir bir ozenle hazirlama asamasina geciyoruz.',
-        cta: 'Siparisinizi takip edin',
-      },
-      processing: {
-        subject: 'Melora siparisiniz ozenle hazirlaniyor',
-        title: 'Siparisiniz hazirlaniyor',
-        greeting: 'Merhaba',
-        message: 'Ekibimiz siparisinizi su anda paketleme ve son hazirlik asamasina aldi. Kisa sure sonra kargoya teslim edilmek uzere hazir olacak.',
-        cta: 'Siparis durumunu goruntuleyin',
-      },
-      shipped: {
-        subject: 'Melora siparisiniz kargoya verildi',
-        title: 'Siparisiniz yola cikti',
-        greeting: 'Merhaba',
-        message: 'Siparisiniz kargo firmasina guvenle teslim edildi ve artik size dogru yolda. Dilerseniz guncel durumu anlik olarak takip edebilirsiniz.',
-        cta: 'Siparisinizi takip edin',
-      },
-      delivered: {
-        subject: 'Melora siparisiniz teslim edildi',
-        title: 'Siparisiniz teslim edildi',
-        greeting: 'Merhaba',
-        message: 'Siparisiniz basariyla teslim edildi. Melora deneyiminizin keyifli gecmesini diler, sizi yeniden agirlamaktan mutluluk duyariz.',
-        cta: 'Siparis detaylarini goruntuleyin',
-      },
-    },
-    en: {
-      pending_payment: {
-        subject: 'Your Melora order has been received and is awaiting payment review',
-        title: 'Your order has been beautifully received',
-        greeting: 'Hello',
-        message: 'Thank you for choosing Melora. Your order has been received successfully, and our team will carefully review your payment confirmation before sharing the next update with you by email.',
-        cta: 'Review your order',
-      },
-      pending: {
-        subject: 'We received your Melora order',
-        title: 'Your order is now with Melora',
-        greeting: 'Hello',
-        message: 'Your order has been placed successfully. The Melora team will now review every detail and begin preparing it with the care and attention your experience deserves.',
-        cta: 'View your order status',
-      },
-      confirmed: {
-        subject: 'Your Melora order has been confirmed',
-        title: 'Your order has been confirmed',
-        greeting: 'Hello',
-        message: 'We are delighted to let you know that your order has been confirmed. Our team is now moving forward with the preparation process with special care.',
-        cta: 'Track your order',
-      },
-      processing: {
-        subject: 'Your Melora order is being carefully prepared',
-        title: 'Your order is being prepared',
-        greeting: 'Hello',
-        message: 'The Melora team is currently preparing and packaging your order with care, getting it ready for shipment.',
-        cta: 'View your order status',
-      },
-      shipped: {
-        subject: 'Your Melora order is now on its way',
-        title: 'Your order is on the way',
-        greeting: 'Hello',
-        message: 'Your order has been handed to the shipping carrier and is now making its way to you. You can follow its latest status at any time from your tracking page.',
-        cta: 'Track your order',
-      },
-      delivered: {
-        subject: 'Your Melora order has been delivered',
-        title: 'Your order has been delivered',
-        greeting: 'Hello',
-        message: 'We are delighted to let you know that your order has been delivered successfully. We hope you love your Melora experience and would be glad to serve you again.',
-        cta: 'View your order details',
-      },
-    },
-  };
-
-  const arabicOverrides = {
-    pending_payment: {
-      subject: 'تم استلام طلبك من ميلورا وبانتظار تأكيد الدفع',
-      title: 'تم استلام طلبك',
-      greeting: 'مرحباً',
-      message: 'استلمنا طلبك بنجاح. سنراجع إشعار الدفع ونرسل لك تحديثات الطلب مباشرة على هذا البريد.',
-      cta: 'متابعة حالة الطلب',
-    },
+// Customer-facing status emails. Statuses without an entry send no email.
+const STATUS_EMAILS = {
+  ar: {
     pending: {
-      subject: 'تم استلام طلبك من ميلورا',
+      subject: `استلمنا طلبك من ${BRAND_NAME}`,
       title: 'تم استلام طلبك',
-      greeting: 'مرحباً',
-      message: 'تم استلام طلبك بنجاح، وفريق ميلورا سيبدأ مراجعته وتحضيره في أقرب وقت.',
+      message: `شكراً لتسوقك من ${BRAND_NAME}. استلمنا طلبك بنجاح، وسيتواصل معك فريقنا لتأكيده قبل الشحن. الدفع يتم نقداً عند الاستلام.`,
       cta: 'متابعة حالة الطلب',
     },
     confirmed: {
-      subject: 'تم تأكيد طلبك من ميلورا',
-      title: 'تم قبول طلبك',
-      greeting: 'مرحباً',
-      message: 'يسعدنا إبلاغك أن طلبك تمت الموافقة عليه بنجاح، وسنبدأ بتجهيزه قريباً.',
-      cta: 'متابعة حالة الطلب',
-    },
-    processing: {
-      subject: 'طلبك من ميلورا قيد التحضير',
-      title: 'طلبك يتحضر الآن',
-      greeting: 'مرحباً',
-      message: 'فريق ميلورا بدأ الآن بتجهيز طلبك وتحضيره للشحن.',
+      subject: `تم تأكيد طلبك من ${BRAND_NAME}`,
+      title: 'تم تأكيد طلبك',
+      message: 'تم تأكيد طلبك وبدأنا بتجهيزه. نفحص كل جهاز ونغلّفه بعناية قبل تسليمه لشركة الشحن.',
       cta: 'متابعة حالة الطلب',
     },
     shipped: {
-      subject: 'طلبك من ميلورا أصبح في الشحن',
-      title: 'طلبك في الطريق إليك',
-      greeting: 'مرحباً',
-      message: 'تم تسليم طلبك إلى شركة الشحن وهو الآن في الطريق إليك.',
+      subject: `طلبك من ${BRAND_NAME} في الطريق إليك`,
+      title: 'تم شحن طلبك',
+      message: 'سلّمنا طلبك لشركة الشحن وهو الآن في الطريق إليك. جهّز المبلغ للدفع عند الاستلام.',
       cta: 'تتبع الطلب',
     },
     delivered: {
-      subject: 'تم تسليم طلبك من ميلورا',
-      title: 'تم تسليم الطلب بنجاح',
-      greeting: 'مرحباً',
-      message: 'يسعدنا إبلاغك بأن طلبك تم تسليمه بنجاح. نتمنى أن تنال تجربتك مع ميلورا إعجابك، وسنكون سعداء بخدمتك مجدداً في أي وقت.',
+      subject: `تم تسليم طلبك من ${BRAND_NAME}`,
+      title: 'تم تسليم طلبك',
+      message: `تم تسليم طلبك بنجاح. نتمنى أن ينال الجهاز إعجابك، وفريق ${BRAND_NAME} جاهز لمساعدتك في أي وقت بخصوص الضمان أو الاستفسارات.`,
       cta: 'عرض تفاصيل الطلب',
     },
-  };
+    cancelled: {
+      subject: `تم إلغاء طلبك من ${BRAND_NAME}`,
+      title: 'تم إلغاء الطلب',
+      message: 'تم إلغاء طلبك. إذا كان ذلك عن طريق الخطأ أو لديك أي سؤال، تواصل معنا وسنساعدك فوراً.',
+      cta: 'عرض تفاصيل الطلب',
+    },
+  },
+  tr: {
+    pending: {
+      subject: `${BRAND_NAME} siparişiniz alındı`,
+      title: 'Siparişiniz alındı',
+      message: `${BRAND_NAME}'ı tercih ettiğiniz için teşekkür ederiz. Siparişiniz bize ulaştı; kargoya vermeden önce ekibimiz onay için sizinle iletişime geçecek. Ödeme kapıda nakit olarak alınır.`,
+      cta: 'Sipariş durumunu görüntüle',
+    },
+    confirmed: {
+      subject: `${BRAND_NAME} siparişiniz onaylandı`,
+      title: 'Siparişiniz onaylandı',
+      message: 'Siparişiniz onaylandı ve hazırlanmaya başlandı. Her cihazı kargoya vermeden önce kontrol edip özenle paketliyoruz.',
+      cta: 'Siparişinizi takip edin',
+    },
+    shipped: {
+      subject: `${BRAND_NAME} siparişiniz kargoya verildi`,
+      title: 'Siparişiniz yolda',
+      message: 'Siparişiniz kargo firmasına teslim edildi ve size doğru yola çıktı. Kapıda ödeme için tutarı hazır bulundurmayı unutmayın.',
+      cta: 'Siparişinizi takip edin',
+    },
+    delivered: {
+      subject: `${BRAND_NAME} siparişiniz teslim edildi`,
+      title: 'Siparişiniz teslim edildi',
+      message: `Siparişiniz başarıyla teslim edildi. Cihazınızı keyifle kullanmanızı dileriz; garanti ve tüm sorularınız için ${BRAND_NAME} ekibi her zaman yanınızda.`,
+      cta: 'Sipariş detaylarını görüntüle',
+    },
+    cancelled: {
+      subject: `${BRAND_NAME} siparişiniz iptal edildi`,
+      title: 'Sipariş iptal edildi',
+      message: 'Siparişiniz iptal edildi. Bu bir hataysa veya sorunuz varsa bizimle iletişime geçin, hemen yardımcı olalım.',
+      cta: 'Sipariş detaylarını görüntüle',
+    },
+  },
+  en: {
+    pending: {
+      subject: `We received your ${BRAND_NAME} order`,
+      title: 'Your order has been received',
+      message: `Thank you for shopping with ${BRAND_NAME}. We received your order and our team will contact you to confirm it before shipping. Payment is cash on delivery.`,
+      cta: 'View order status',
+    },
+    confirmed: {
+      subject: `Your ${BRAND_NAME} order is confirmed`,
+      title: 'Your order is confirmed',
+      message: 'Your order has been confirmed and is being prepared. We check every device and pack it carefully before handing it to the courier.',
+      cta: 'Track your order',
+    },
+    shipped: {
+      subject: `Your ${BRAND_NAME} order is on its way`,
+      title: 'Your order has shipped',
+      message: 'Your order has been handed to the courier and is on its way to you. Please have the amount ready for cash on delivery.',
+      cta: 'Track your order',
+    },
+    delivered: {
+      subject: `Your ${BRAND_NAME} order has been delivered`,
+      title: 'Your order has been delivered',
+      message: `Your order has been delivered. We hope you enjoy your device — the ${BRAND_NAME} team is always here for warranty support and questions.`,
+      cta: 'View order details',
+    },
+    cancelled: {
+      subject: `Your ${BRAND_NAME} order was cancelled`,
+      title: 'Order cancelled',
+      message: 'Your order has been cancelled. If this was a mistake or you have any questions, contact us and we will help right away.',
+      cta: 'View order details',
+    },
+  },
+};
 
-  const selected = language === 'ar'
-    ? arabicOverrides
-    : (localizedContent[language] || localizedContent.en);
+const GREETINGS = { ar: 'مرحباً', tr: 'Merhaba', en: 'Hello' };
 
-  let payload = null;
-
-  switch (status) {
-    case 'pending_payment':
-      payload = {
-        ...selected.pending_payment,
-        trackingNumber: '',
-        trackUrl
-      };
-      break;
-    case 'pending':
-      payload = {
-        ...selected.pending,
-        trackingNumber: '',
-        trackUrl
-      };
-      break;
-    case 'confirmed':
-      payload = {
-        ...selected.confirmed,
-        trackingNumber: '',
-        trackUrl
-      };
-      break;
-    case 'processing':
-      payload = {
-        ...selected.processing,
-        trackingNumber: '',
-        trackUrl
-      };
-      break;
-    case 'out_for_delivery':
-    case 'shipped':
-      payload = {
-        ...selected.shipped,
-        trackingNumber,
-        trackUrl
-      };
-      break;
-    case 'delivered':
-      payload = {
-        ...selected.delivered,
-        trackingNumber,
-        trackUrl
-      };
-      break;
-    default:
-      payload = null;
-  }
-
-  if (!payload) {
-    return null;
-  }
-
-  if (language !== 'ar') {
-    return payload;
-  }
+const getStatusEmailContent = (status, order) => {
+  const language = getOrderPreferredLanguage(order);
+  const key = status === 'out_for_delivery' ? 'shipped' : status === 'pending_payment' ? 'pending' : status;
+  const template = STATUS_EMAILS[language][key];
+  if (!template) return null;
 
   return {
-    ...payload,
-    subject: normalizeArabicEmailText(payload.subject),
-    title: normalizeArabicEmailText(payload.title),
-    greeting: normalizeArabicEmailText(payload.greeting),
-    message: normalizeArabicEmailText(payload.message),
-    cta: normalizeArabicEmailText(payload.cta),
+    ...template,
+    greeting: GREETINGS[language],
+    trackingNumber: ['shipped', 'delivered'].includes(key) ? order?.trackingNumber || '' : '',
+    trackUrl: getPublicOrderTrackingUrl(order?._id),
   };
 };
 
 const notifyCustomerAboutOrderStatus = async (order, status) => {
+  if (order?.salesChannel === 'pos') return;
+
   const customerEmail = getOrderCustomerEmail(order);
-  if (!customerEmail) {
-    console.warn('Customer status email skipped because no customer email was found on the order.', {
-      orderId: order?._id,
-      status,
-      shippingEmail: order?.shippingAddress?.email || '',
-      userEmail: order?.user?.email || '',
-    });
-    return;
-  }
+  if (!customerEmail) return;
 
   const statusEmail = getStatusEmailContent(status, order);
-  if (!statusEmail) {
-    console.warn('Customer status email skipped because no email template matched the order status.', {
-      orderId: order?._id,
-      status,
-      customerEmail,
-    });
-    return;
-  }
+  if (!statusEmail) return;
 
   try {
-    console.log('Preparing customer status email.', {
-      orderId: order?._id,
-      status,
-      customerEmail,
-      paymentMethod: order?.payment?.method || '',
-    });
     const emailSent = await sendEmail({
       to: customerEmail,
       subject: statusEmail.subject,
       type: 'orderStatusUpdate',
       data: {
-        orderId: order._id,
+        orderId: order.invoiceNumber || order._id,
         customerName: getOrderCustomerName(order),
         greeting: statusEmail.greeting,
         title: statusEmail.title,
@@ -471,30 +185,10 @@ const notifyCustomerAboutOrderStatus = async (order, status) => {
     });
 
     if (!emailSent) {
-      console.warn('Customer status email was not sent.', {
-        orderId: order?._id,
-        status,
-        customerEmail,
-      });
+      console.warn('Customer status email was not sent.', { orderId: order?._id, status });
     }
   } catch (error) {
     console.error('Customer status notification failed:', error.message);
-  }
-};
-
-const decrementOrderStock = async (items) => {
-  for (const item of items) {
-    if (item.variant) {
-      await Product.updateOne(
-        { _id: item.product, 'variants._id': item.variant },
-        { $inc: { 'variants.$.stock': -item.quantity, 'stockControl.totalStock': -item.quantity } }
-      );
-    } else {
-      await Product.updateOne(
-        { _id: item.product },
-        { $inc: { stock: -item.quantity } }
-      );
-    }
   }
 };
 
@@ -555,323 +249,27 @@ const calculatePosMetrics = (orders = []) => {
   return metrics;
 };
 
-const buildShiftSummary = async (cashierId, openedAt, closedAt = new Date()) => {
-  const orders = await Order.find({
-    salesChannel: 'pos',
-    createdBy: cashierId,
-    createdAt: { $gte: openedAt, $lte: closedAt }
-  }).lean();
-
-  return calculatePosMetrics(orders);
+const buildShiftSummary = async (cashierId, openedAt, shiftId) => {
+  const orders = await Order.find({ salesChannel:'pos', createdBy:cashierId,
+    $or:[{shift:shiftId},{shift:null,createdAt:{$gte:openedAt}}] }).lean();
+  const refunds = orders.filter(o => ['cancelled','returned'].includes(o.status));
+  return {...calculatePosMetrics(orders.filter(o => !refunds.includes(o))),
+    refunds:refunds.reduce((sum,o)=>sum+o.total,0)};
 };
 
-// @desc    Create new order
-// @route   POST /api/orders
-// @access  Private
-exports.createOrder = async (req, res) => {
+const orders = require('../services/orderService');
+const respondError = (res,error) => res.status(error.status || 500).json({
+  success:false, code:error.status ? error.code : 'ORDER_FAILED', message:error.status ? error.code : 'Order operation failed'
+});
+const submit = channel => async (req,res) => {
   try {
-    let orderData;
-    if (req.body.orderData) {
-      try {
-        orderData = JSON.parse(req.body.orderData);
-      } catch(parseErr) {
-        console.log('JSON PARSE ERROR:', parseErr.message);
-        return res.status(400).json({ message: 'Invalid order data format', error: parseErr.message });
-      }
-    } else {
-      orderData = req.body;
-    }
-
-    const receiptImage = getUploadedReceiptUrl(req.file, req);
-
-    if (!receiptImage && orderData?.payment?.method === 'iban') {
-      return res.status(400).json({ message: 'Receipt image is required' });
-    }
-
-    if (!orderData?.shippingAddress) {
-      return res.status(400).json({ message: 'Shipping address missing' });
-    }
-
-    if (!orderData?.items || orderData.items.length === 0) {
-      return res.status(400).json({ message: 'Order items missing' });
-    }
-
-    const sanitizedItems = [];
-
-    for (const item of orderData.items) {
-      const productDoc = await Product.findById(item.product).lean();
-      if (!productDoc) {
-        return res.status(404).json({ message: 'One of the selected products was not found' });
-      }
-
-      if (item.variant) {
-        const variant = productDoc.variants?.find((entry) => String(entry._id) === String(item.variant));
-        if (!variant) {
-          return res.status(400).json({ message: `Variant not found for ${normalizeItemName(item.name)}` });
-        }
-        if (Number(variant.stock || 0) < Number(item.quantity || 0)) {
-          return res.status(400).json({ message: `${normalizeItemName(item.name)} does not have enough stock` });
-        }
-      } else if (Number(productDoc.stock || 0) < Number(item.quantity || 0)) {
-        return res.status(400).json({ message: `${normalizeItemName(item.name)} does not have enough stock` });
-      }
-
-      const submittedImage = typeof item.image === 'object'
-        ? (item.image?.url || item.image?.secure_url || item.image?.src || '')
-        : String(item.image || '').trim();
-
-      sanitizedItems.push({
-        product: item.product,
-        name: normalizeItemName(item.name),
-        quantity: Number(item.quantity) || 1,
-        price: Number(item.price) || Number(productDoc.salePrice || productDoc.price || 0),
-        costPrice: Number(item.costPrice) || Number(productDoc.costPrice || 0),
-        image: submittedImage || extractProductImageUrl(productDoc) || '/placeholder.jpg',
-        color: item.color,
-        size: item.size,
-        variant: item.variant || null
-      });
-    }
-
-    let validatedCoupon = null;
-    if (orderData?.coupon?.code) {
-      validatedCoupon = await Coupon.findOne({ code: String(orderData.coupon.code).toUpperCase(), isActive: true });
-
-      if (!validatedCoupon) {
-        return res.status(400).json({ message: 'Coupon is invalid or inactive' });
-      }
-
-      if (new Date() > new Date(validatedCoupon.expiryDate)) {
-        return res.status(400).json({ message: 'Coupon has expired' });
-      }
-
-      if (validatedCoupon.usedCount >= validatedCoupon.maxUses) {
-        return res.status(400).json({ message: 'Coupon usage limit reached' });
-      }
-
-      const subtotalValue = Number(orderData.subtotal || 0);
-      const shippingCostValue = Number(orderData.shippingCost || 0);
-
-      if (subtotalValue < Number(validatedCoupon.minPurchaseAmount || 0)) {
-        return res.status(400).json({ message: `Minimum purchase amount is ${validatedCoupon.minPurchaseAmount}` });
-      }
-
-      const userUsage = validatedCoupon.redeemedBy.find((entry) => entry.user?.toString() === req.user?._id?.toString());
-      if (userUsage && userUsage.count >= validatedCoupon.maxUsesPerUser) {
-        return res.status(400).json({ message: `You have reached the usage limit for this coupon` });
-      }
-
-      const verifiedDiscount = calculateCouponDiscount(validatedCoupon, subtotalValue, shippingCostValue);
-      orderData.discountAmount = verifiedDiscount;
-      orderData.coupon.discount = verifiedDiscount;
-      orderData.total = Math.max(0, subtotalValue + shippingCostValue - verifiedDiscount);
-    }
-
-    const orderPayload = {
-      ...orderData,
-      shippingAddress: {
-        ...orderData.shippingAddress,
-        fullName: orderData.shippingAddress?.fullName
-          || [orderData.shippingAddress?.firstName, orderData.shippingAddress?.lastName].filter(Boolean).join(' ').trim(),
-        phone: orderData.shippingAddress?.phone || '',
-        email: orderData.shippingAddress?.email || ''
-      },
-      items: sanitizedItems,
-      totalPrice: Number(orderData.totalPrice || orderData.total),
-      user: req.user?._id || null,
-      payment: {
-        ...orderData.payment,
-        status: orderData?.payment?.method === 'iban' ? 'pending_payment' : 'pending'
-      },
-      preferredLanguage: ['en', 'ar', 'tr'].includes(String(orderData?.preferredLanguage || '').toLowerCase())
-        ? String(orderData.preferredLanguage).toLowerCase()
-        : 'en',
-      status: orderData?.payment?.method === 'iban' ? 'pending_payment' : 'pending'
-    };
-    if (receiptImage && orderPayload.payment) {
-        orderPayload.payment.receiptImage = receiptImage;
-    }
-
-    const newOrder = new Order(orderPayload);
-    const saved = await newOrder.save();
-    const notificationOrder = await Order.findById(saved._id).populate('user', 'name email').exec();
-
-    if (validatedCoupon) {
-      validatedCoupon.usedCount += 1;
-      const existingRedemption = validatedCoupon.redeemedBy.find((entry) => entry.user?.toString() === req.user?._id?.toString());
-      if (existingRedemption) {
-        existingRedemption.count += 1;
-      } else if (req.user?._id) {
-        validatedCoupon.redeemedBy.push({ user: req.user._id, count: 1 });
-      }
-      await validatedCoupon.save();
-    }
-
-    setImmediate(() => {
-      notifyAdminForBankTransfer(saved).catch((error) => {
-        console.error('Admin notification failed:', error.message);
-      });
-    });
-
-    setImmediate(() => {
-      notifyCustomerAboutOrderStatus(notificationOrder || saved, saved.status).catch((error) => {
-        console.error('Customer order receipt notification failed:', error.message);
-      });
-    });
-    
-    // Stock Deductions (Simplified for debug phase)
-    try {
-      await decrementOrderStock(orderData.items);
-    } catch(err) { console.error('Stock Deduction Failed', err); }
-
-    res.status(201).json({ success: true, order: saved });
-
-  } catch (error) {
-    console.error('=== ORDER CREATION FAILED ===');
-    console.error('Error name:', error.name);
-    console.error('Error message:', error.message);
-    console.error('Error stack:', error.stack);
-    res.status(500).json({ 
-      message: 'Failed to create order', 
-      error: error.message,
-      details: error.stack 
-    });
-  }
+    const {order,replay} = await orders.create(channel,req.body,req.user,req.get('Idempotency-Key'));
+    if(channel==='web' && !replay) setImmediate(()=>notifyCustomerAboutOrderStatus(order,order.status).catch(()=>{}));
+    return res.status(replay?200:201).json({success:true,order,data:order});
+  } catch(error){return respondError(res,error);}
 };
-
-// @desc    Create in-store POS order
-// @route   POST /api/orders/pos
-// @access  Private/Admin/Cashier
-exports.createPosOrder = async (req, res) => {
-  try {
-    const { items = [], customer = {}, payment = {}, notes = '', discountAmount = 0 } = req.body;
-    const activeShift = await CashierShift.findOne({ cashier: req.user?._id, status: 'open' }).lean();
-
-    if (!activeShift) {
-      return res.status(400).json({ success: false, message: 'Open a cashier shift before recording POS sales' });
-    }
-
-    if (!Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ success: false, message: 'Please add at least one product' });
-    }
-
-      const paymentMethod = payment.method || 'cash';
-      if (!['cash', 'card', 'mixed'].includes(paymentMethod)) {
-        return res.status(400).json({ success: false, message: 'Unsupported POS payment method' });
-      }
-
-    const sanitizedItems = [];
-    let subtotal = 0;
-
-    for (const item of items) {
-      const productDoc = await Product.findById(item.product).lean();
-      if (!productDoc) {
-        return res.status(404).json({ success: false, message: 'One of the selected products was not found' });
-      }
-
-      const quantity = Number(item.quantity) || 1;
-      const price = Number(item.price ?? item.unitPrice ?? productDoc.salePrice ?? productDoc.price) || 0;
-
-      if (item.variant) {
-        const variant = productDoc.variants?.find((entry) => String(entry._id) === String(item.variant));
-        if (!variant) {
-          return res.status(400).json({ success: false, message: `Variant not found for ${normalizeItemName(item.name || productDoc.name)}` });
-        }
-        if (Number(variant.stock || 0) < quantity) {
-          return res.status(400).json({ success: false, message: `${normalizeItemName(item.name || productDoc.name)} does not have enough stock` });
-        }
-      } else if (Number(productDoc.stock || 0) < quantity) {
-        return res.status(400).json({ success: false, message: `${normalizeItemName(item.name || productDoc.name)} does not have enough stock` });
-      }
-
-      subtotal += price * quantity;
-      sanitizedItems.push({
-        product: productDoc._id,
-        name: normalizeItemName(item.name || productDoc.name),
-        image: typeof item.image === 'object' ? (item.image?.url || '/placeholder.jpg') : (item.image || productDoc.images?.[0]?.url || productDoc.images?.[0] || '/placeholder.jpg'),
-        price,
-        costPrice: Number(productDoc.costPrice || 0),
-        quantity,
-        color: item.color,
-        size: item.size,
-        variant: item.variant || null
-      });
-    }
-
-    const parsedDiscount = Math.max(0, Number(discountAmount || 0));
-    if (parsedDiscount > subtotal) {
-      return res.status(400).json({ success: false, message: 'Discount cannot be greater than subtotal' });
-    }
-
-      const fullName = customer.fullName?.trim() || 'Walk-in Customer';
-      const total = Math.max(0, subtotal - parsedDiscount);
-      let cashAmount = 0;
-      let cardAmount = 0;
-
-      if (paymentMethod === 'cash') {
-        cashAmount = total;
-      } else if (paymentMethod === 'card') {
-        cardAmount = total;
-      } else {
-        cashAmount = Math.max(0, Number(payment.cashAmount || 0));
-        cardAmount = Math.max(0, Number(payment.cardAmount || 0));
-        const splitTotal = Number((cashAmount + cardAmount).toFixed(2));
-        const orderTotal = Number(total.toFixed(2));
-
-        if (cashAmount <= 0 || cardAmount <= 0) {
-          return res.status(400).json({ success: false, message: 'Mixed payment must include both cash and card amounts' });
-        }
-
-        if (Math.abs(splitTotal - orderTotal) > 0.01) {
-          return res.status(400).json({ success: false, message: 'Cash and card amounts must match the POS total' });
-        }
-      }
-
-      const order = await Order.create({
-        user: null,
-        createdBy: req.user?._id || null,
-      salesChannel: 'pos',
-      items: sanitizedItems,
-      shippingAddress: {
-        fullName,
-        email: customer.email?.trim() || '',
-        phone: customer.phone?.trim() || '',
-        street: customer.street?.trim() || 'In-store pickup',
-        city: customer.city?.trim() || 'Store',
-        state: customer.state?.trim() || '',
-        zipCode: customer.zipCode?.trim() || '00000',
-        country: customer.country?.trim() || 'Turkey'
-      },
-        payment: {
-          method: paymentMethod,
-          cashAmount,
-          cardAmount,
-          status: 'paid'
-        },
-      subtotal,
-      shippingCost: 0,
-      discountAmount: parsedDiscount,
-      total,
-      preferredLanguage: ['en', 'ar', 'tr'].includes(String(req.body?.preferredLanguage || '').toLowerCase())
-        ? String(req.body.preferredLanguage).toLowerCase()
-        : 'en',
-      status: 'delivered',
-      notes: notes?.trim() || ''
-    });
-
-    try {
-      await decrementOrderStock(sanitizedItems);
-    } catch (err) {
-      console.error('POS stock deduction failed', err);
-    }
-
-    res.status(201).json({ success: true, order });
-  } catch (error) {
-    console.error('POS ORDER FAILED', error);
-    res.status(500).json({ success: false, message: error.message || 'Failed to create POS order' });
-  }
-};
-
+exports.createOrder = submit('web');
+exports.createPosOrder = submit('pos');
 // @desc    Get POS summary for cashier/admin
 // @route   GET /api/orders/pos/summary
 // @access  Private/Admin/Cashier
@@ -1000,7 +398,7 @@ exports.getCurrentPosShift = async (req, res) => {
       return res.status(200).json({ success: true, data: null });
     }
 
-    const liveSummary = await buildShiftSummary(shift.cashier._id || shift.cashier, shift.openedAt);
+    const liveSummary = await buildShiftSummary(shift.cashier._id || shift.cashier, shift.openedAt, shift._id);
 
     return res.status(200).json({
       success: true,
@@ -1062,7 +460,7 @@ exports.closePosShift = async (req, res) => {
       return res.status(404).json({ success: false, message: 'No active shift found to close' });
     }
 
-    const liveSummary = await buildShiftSummary(cashierId, shift.openedAt);
+    const liveSummary = await buildShiftSummary(cashierId, shift.openedAt, shift._id);
     const actualCash = Math.max(0, Number(req.body?.actualCash ?? liveSummary.expectedCash ?? 0));
     const actualCard = Math.max(0, Number(req.body?.actualCard ?? liveSummary.expectedCard ?? 0));
     const notes = String(req.body?.notes || shift.notes || '').trim();
@@ -1081,9 +479,12 @@ exports.closePosShift = async (req, res) => {
     shift.invoicesCount = Number(liveSummary.invoicesCount || 0);
     shift.piecesCount = Number(liveSummary.piecesCount || 0);
     shift.discountTotal = Number(liveSummary.discountTotal || 0);
+    shift.refunds = Number(liveSummary.refunds || 0);
     shift.estimatedProfit = Number(liveSummary.estimatedProfit || 0);
     shift.notes = notes;
-    await shift.save();
+    const closed = await CashierShift.updateOne({_id:shift._id, status:'open', __v:shift.__v,pendingWrites:{$not:{$gt:0}}},
+      {$set: Object.fromEntries(shift.modifiedPaths().map(path=>[path,shift.get(path)]))});
+    if(!closed.modifiedCount) return res.status(409).json({success:false,code:'SHIFT_CHANGED'});
 
     const populated = await CashierShift.findById(shift._id).populate('cashier', 'name email').lean();
     res.status(200).json({ success: true, data: populated });
@@ -1096,45 +497,24 @@ exports.closePosShift = async (req, res) => {
 // @desc    Void POS order and restore stock
 // @route   PUT /api/orders/:id/void-pos
 // @access  Private/Admin/Cashier
-exports.voidPosOrder = async (req, res) => {
+const changeStatus = mode => async(req,res) => {
   try {
-    const order = await Order.findById(req.params.id);
-    if (!order) {
-      return res.status(404).json({ success: false, message: 'POS order not found' });
+    const data=await orders.transition(req.params.id,mode,req.body || {},req.user);
+    if(data.$locals.previousStatus!==data.status) {
+      setImmediate(()=>notifyCustomerAboutOrderStatus(data,data.status).catch(()=>{}));
     }
-
-    if (order.salesChannel !== 'pos') {
-      return res.status(400).json({ success: false, message: 'This action is only available for POS orders' });
-    }
-
-    if (req.user?.role === 'cashier' && String(order.createdBy || '') !== String(req.user._id || '')) {
-      return res.status(403).json({ success: false, message: 'You can only void your own POS sales' });
-    }
-
-    if (order.status === 'cancelled') {
-      return res.status(400).json({ success: false, message: 'This POS sale has already been voided' });
-    }
-
-    await restoreOrderStock(order.items || []);
-
-    order.status = 'cancelled';
-    order.payment.status = 'refunded';
-    order.notes = [order.notes, req.body?.reason ? `VOID: ${String(req.body.reason).trim()}` : 'VOID: POS sale cancelled']
-      .filter(Boolean)
-      .join('\n');
-    await order.save();
-
-    res.status(200).json({ success: true, data: order });
-  } catch (error) {
-    console.error('VOID POS ORDER FAILED', error);
-    res.status(500).json({ success: false, message: error.message || 'Failed to void POS order' });
-  }
+    res.json({success:true,data});
+  } catch(error){respondError(res,error);}
 };
+exports.voidPosOrder = changeStatus('void');
 
 // @desc    Reset demo sales, orders, analytics, and targets
 // @route   POST /api/orders/reset-demo
 // @access  Private/Admin/Cashier
 exports.resetDemoData = async (req, res) => {
+  if (!require('../config/devDatabase').isDevDatabase() || mongoose.connection.name !== 'aram_dev') {
+    return res.status(403).json({success:false,code:'DEV_ONLY'});
+  }
   try {
     const orders = await Order.find().lean();
 
@@ -1236,41 +616,7 @@ exports.getOrderAlerts = async (req, res) => {
 // @desc    Mark online order alert as preparing
 // @route   PUT /api/orders/:id/prepare
 // @access  Private/Admin/Cashier
-exports.markOrderPreparing = async (req, res) => {
-  try {
-    const order = await Order.findById(req.params.id);
-
-    if (!order) {
-      return res.status(404).json({ success: false, message: 'Order not found' });
-    }
-
-    if (order.salesChannel !== 'online') {
-      return res.status(400).json({ success: false, message: 'Only online orders can be prepared from alerts' });
-    }
-
-    if (order.status === 'pending_payment') {
-      return res.status(400).json({
-        success: false,
-        message: 'This order is still waiting for payment confirmation'
-      });
-    }
-
-    order.status = 'processing';
-    await order.save();
-    setImmediate(() => {
-      notifyCustomerAboutOrderStatus(order, 'processing');
-    });
-
-    res.status(200).json({
-      success: true,
-      data: order,
-      message: 'Order moved to processing'
-    });
-  } catch (error) {
-    console.error('MARK ORDER PREPARING FAILED', error);
-    res.status(500).json({ success: false, message: error.message || 'Failed to update order status' });
-  }
-};
+exports.markOrderPreparing = changeStatus('prepare');
 
 
 // @desc    Get logged in user orders
@@ -1395,61 +741,8 @@ exports.getOrderById = async (req, res) => {
 // @desc    Update order status
 // @route   PUT /api/orders/:id/status
 // @access  Private/Admin
-exports.updateOrderStatus = async (req, res) => {
-  try {
-    const order = await Order.findById(req.params.id).populate('user', 'name email');
-    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
-    const nextStatus = req.body.status;
-
-    if (nextStatus) {
-      order.status = nextStatus;
-      if (['confirmed', 'processing', 'out_for_delivery', 'shipped', 'delivered'].includes(nextStatus) && order.payment.method === 'iban') {
-        order.payment.status = 'paid';
-      }
-      if (nextStatus === 'cancelled' && order.payment.method === 'iban' && order.payment.status === 'pending_payment') {
-        order.payment.status = 'failed';
-      }
-    }
-    if (req.body.trackingNumber) order.trackingNumber = req.body.trackingNumber;
-    
-    await order.save();
-
-    if (nextStatus) {
-      setImmediate(() => {
-        notifyCustomerAboutOrderStatus(order, nextStatus);
-      });
-    }
-
-    res.status(200).json({ success: true, data: order });
-  } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
-  }
-};
-
-// @desc    Cancel order
-// @route   PUT /api/orders/:id/cancel
-// @access  Private
-exports.cancelOrder = async (req, res) => {
-  try {
-    const order = await Order.findById(req.params.id);
-    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
-    
-    // Check ownership if not admin
-    if (req.user.role !== 'admin' && (!order.user || order.user.toString() !== req.user._id.toString())) {
-      return res.status(403).json({ success: false, message: 'User not authorized to update this order' });
-    }
-
-    if (!['pending', 'confirmed'].includes(order.status) && req.user.role !== 'admin') {
-      return res.status(400).json({ success: false, message: 'Cannot cancel an order that is already being prepared or sent. Contact support.' });
-    }
-
-    order.status = 'cancelled';
-    await order.save();
-    res.status(200).json({ success: true, data: order });
-  } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
-  }
-};
+exports.updateOrderStatus = changeStatus('admin');
+exports.cancelOrder = changeStatus('cancel');
 
 // @desc    Mark order as paid (Manual for COD)
 // @route   PUT /api/orders/:id/pay
@@ -1582,7 +875,7 @@ exports.getAdminStats = async (req, res) => {
       id: p._id,
       name: p.name?.en || p.name,
       stock: p.variants?.length ? p.stockControl?.totalStock : p.stock,
-      image: p.images?.[0]?.url || p.images?.[0] || 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809'
+      image: p.images?.[0]?.url || ''
     }));
 
     const Analytics = require('../models/Analytics');
@@ -1654,19 +947,29 @@ exports.getAdminStats = async (req, res) => {
 // @access  Private/Admin
 exports.exportOrdersCSV = async (req, res) => {
   try {
-    const orders = await Order.find().populate('user', 'name email').sort('-createdAt');
-    let csv = 'Order ID,Date,Customer Name,Customer Email,Total ($),Status,Payment Method\n';
-    
-    orders.forEach(order => {
-      const date = new Date(order.createdAt).toLocaleDateString();
-      const name = order.user ? `"${order.user.name.replace(/"/g, '""')}"` : 'Guest';
-      const email = order.user ? order.user.email : 'N/A';
-      csv += `"${order._id}",${date},${name},${email},${order.total},${order.status},${order.payment.method}\n`;
-    });
+    const orders = await Order.find().populate('user', 'name email').sort('-createdAt').lean();
+    // Quote every cell and neutralise spreadsheet formulas (=, +, -, @).
+    const cell = (value) => {
+      const text = String(value ?? '');
+      return `"${(/^[=+\-@]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+    };
+    const header = ['Invoice', 'Order ID', 'Date', 'Channel', 'Customer', 'Phone', 'Email', 'Total', 'Status', 'Payment'];
+    const rows = orders.map((order) => [
+      order.invoiceNumber,
+      order._id,
+      new Date(order.createdAt).toISOString().slice(0, 10),
+      order.salesChannel,
+      order.shippingAddress?.fullName || order.user?.name || '',
+      order.shippingAddress?.phone || '',
+      order.shippingAddress?.email || order.user?.email || '',
+      order.total,
+      order.status,
+      order.payment?.method,
+    ].map(cell).join(','));
 
-    res.setHeader('Content-Type', 'text/csv');
-    res.setHeader('Content-Disposition', 'attachment; filename=orders.csv');
-    res.status(200).send(csv);
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename=aram-orders.csv');
+    res.status(200).send('﻿' + [header.join(','), ...rows].join('\n'));
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -1675,25 +978,6 @@ exports.exportOrdersCSV = async (req, res) => {
 // @desc    Upload Post-Checkout Receipt
 // @route   POST /api/orders/:id/receipt
 // @access  Public
-exports.uploadOrderReceipt = async (req, res) => {
-  try {
-    const order = await Order.findById(req.params.id);
-    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
-    
-    const receiptImage = getUploadedReceiptUrl(req.file, req);
-    if (!receiptImage) return res.status(400).json({ success: false, message: 'No valid receipt uploaded' });
-
-    order.receiptUrl = receiptImage;
-    await order.save();
-
-    res.status(200).json({ success: true, message: 'Receipt uploaded successfully', receiptUrl: receiptImage });
-  } catch (error) {
-    console.error('RECEIPT UPLOAD FAILED', error);
-    res.status(500).json({ success: false, message: error.message || 'Failed to upload receipt' });
-  }
-};
-
-// @desc    Get limited public order status by ID
 // @route   GET /api/orders/public/:id
 // @access  Public
 exports.getPublicOrderStatus = async (req, res) => {

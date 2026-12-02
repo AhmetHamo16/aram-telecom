@@ -11,15 +11,38 @@ export const translations = {
       cart: 'Cart',
       admin: 'Admin'
     },
+    auth: {
+      register: {
+        title: 'Create Account',
+        subtitle: 'Join ARAM to manage your orders and waitlist.',
+        nameLabel: 'Full Name',
+        emailLabel: 'Email address',
+        passwordLabel: 'Password',
+        confirmPasswordLabel: 'Confirm Password',
+        submitIdle: 'Create Account',
+        submitLoading: 'Creating...',
+        signInPrompt: 'Already have an account?',
+        signInCta: 'Sign In',
+        success: 'Account created successfully!',
+        errors: {
+          nameRequired: 'Name is required',
+          emailRequired: 'Email is required',
+          emailInvalid: 'Invalid email address',
+          passwordRequired: 'Password is required',
+          passwordMin: 'Password must be at least 6 characters',
+          passwordMismatch: 'Passwords do not match'
+        }
+      }
+    },
     home: {
-      heroTitle: 'Elegance in Every Detail',
-      heroSubtitle: 'Discover our exclusive collection of luxury handbags, crafted for the modern woman who appreciates timeless style.',
-      shopNow: 'Shop the Collection',
-      featured: 'Featured Collections',
+      heroTitle: 'Phones, PlayStation and accessories',
+      heroSubtitle: 'New and inspected used phones, PlayStation consoles and genuine accessories, with cash on delivery.',
+      shopNow: 'Shop now',
+      featured: 'Featured products',
       newArrivals: 'New Arrivals'
     },
     shop: {
-      title: 'Our Collection',
+      title: 'All products',
       filters: 'Filters',
       priceRange: 'Price Range',
       min: 'Min ($)',
@@ -74,8 +97,8 @@ export const translations = {
       promoCode: 'Promo Code'
     },
     footer: {
-      about: 'About Melora',
-      aboutText: 'Dedicated to bringing you the finest luxury handbags globally.',
+      about: 'About ARAM',
+      aboutText: 'ARAM Telecom: new and used phones, PlayStation and mobile accessories.',
       quickLinks: 'Quick Links',
       contact: 'Contact Us',
       rights: 'All rights reserved.'
@@ -96,6 +119,7 @@ export const translations = {
         adminPortal: 'Admin Portal'
       },
       common: {
+        blocked: 'Blocked',
         add: 'Add',
         edit: 'Edit',
         delete: 'Delete',
@@ -162,10 +186,12 @@ export const translations = {
         trackingPrompt: 'Enter tracking number (optional):'
       },
       users: {
+        name: 'Name', phone: 'Phone', email: 'Email', role: 'Role', joinDate: 'Joined', editUser: 'Edit user', orders: 'Orders', noPhone: 'No phone', roleAdmin: 'Admin', roleCashier: 'Cashier', roleCustomer: 'Customer',
         title: 'Users',
         deleteConfirm: 'Are you sure you want to delete this user?'
       },
       categories: {
+        name: 'Name', image: 'Category image', editCategory: 'Edit category', keepImage: 'Leave empty to keep the current image', order: 'Order', imageCol: 'Image', noImage: 'No image', up: 'Up', down: 'Down',
         title: 'Categories',
         addCategory: 'Add Category'
       },
@@ -200,14 +226,14 @@ export const translations = {
       admin: 'المدير'
     },
     home: {
-      heroTitle: 'أناقة في كل التفاصيل',
-      heroSubtitle: 'اكتشفي مجموعتنا الحصرية من حقائب اليد الفاخرة، المصممة للمرأة العصرية التي تقدر الأسلوب الخالد.',
-      shopNow: 'تسوقي المجموعة',
-      featured: 'تشكيلات مميزة',
+      heroTitle: 'هواتف، بلايستيشن وإكسسوارات',
+      heroSubtitle: 'هواتف جديدة ومستعملة مفحوصة، أجهزة بلايستيشن وإكسسوارات أصلية مع الدفع عند الاستلام.',
+      shopNow: 'تسوق الآن',
+      featured: 'منتجات مميزة',
       newArrivals: 'وصل حديثاً'
     },
     shop: {
-      title: 'مجموعتنا',
+      title: 'كل المنتجات',
       filters: 'الفلاتر',
       priceRange: 'نطاق السعر',
       min: 'الحد الأدنى (₺)',
@@ -259,8 +285,8 @@ export const translations = {
       promoCode: 'كود الخصم'
     },
     footer: {
-      about: 'عن ميلورا',
-      aboutText: 'مكرسون لنقدم لكِ أرقى حقائب اليد الفاخرة عالمياً.',
+      about: 'عن آرام',
+      aboutText: 'آرام للاتصالات: هواتف جديدة ومستعملة، بلايستيشن وإكسسوارات موبايل.',
       quickLinks: 'روابط سريعة',
       contact: 'تواصل معنا',
       rights: 'جميع الحقوق محفوظة.'
@@ -281,6 +307,7 @@ export const translations = {
         adminPortal: 'بوابة الإدارة'
       },
       common: {
+        blocked: 'محظور',
         add: 'إضافة',
         edit: 'تعديل',
         delete: 'حذف',
@@ -347,10 +374,12 @@ export const translations = {
         trackingPrompt: 'أدخل رقم التتبع (اختياري):'
       },
       users: {
+        name: 'الاسم', phone: 'الهاتف', email: 'البريد الإلكتروني', role: 'الدور', joinDate: 'تاريخ الانضمام', editUser: 'تعديل المستخدم', orders: 'الطلبات', noPhone: 'لا يوجد هاتف', roleAdmin: 'مدير', roleCashier: 'كاشير', roleCustomer: 'عميل',
         title: 'المستخدمين',
         deleteConfirm: 'هل أنت متأكد من حذف هذا المستخدم؟'
       },
       categories: {
+        name: 'الاسم', image: 'صورة الفئة', editCategory: 'تعديل الفئة', keepImage: 'اتركه فارغًا للإبقاء على الصورة الحالية', order: 'الترتيب', imageCol: 'الصورة', noImage: 'بلا صورة', up: 'أعلى', down: 'أسفل',
         title: 'الفئات',
         addCategory: 'إضافة فئة'
       },
@@ -385,14 +414,14 @@ export const translations = {
       admin: 'Yönetici'
     },
     home: {
-      heroTitle: 'Her Detayda Zarafet',
-      heroSubtitle: 'Zamansız stili takdir eden modern kadınlar için tasarlanmış özel lüks el çantası koleksiyonumuzu keşfedin.',
-      shopNow: 'Koleksiyonu Keşfet',
-      featured: 'Öne Çıkan Koleksiyonlar',
+      heroTitle: 'Telefon, PlayStation ve aksesuar',
+      heroSubtitle: 'Yeni ve kontrol edilmiş ikinci el telefonlar, PlayStation konsolları ve orijinal aksesuarlar; kapıda ödeme ile.',
+      shopNow: 'Alışverişe başla',
+      featured: 'Öne çıkan ürünler',
       newArrivals: 'Yeni Gelenler'
     },
     shop: {
-      title: 'Koleksiyonumuz',
+      title: 'Tüm ürünler',
       filters: 'Filtreler',
       priceRange: 'Fiyat Aralığı',
       min: 'Min (₺)',
@@ -444,8 +473,8 @@ export const translations = {
       promoCode: 'Promosyon Kodu'
     },
     footer: {
-      about: 'Melora Hakkında',
-      aboutText: 'Size küresel olarak en iyi lüks el çantalarını sunmaya adanmıştır.',
+      about: 'ARAM Hakkında',
+      aboutText: 'ARAM Telecom: yeni ve ikinci el telefonlar, PlayStation ve mobil aksesuarlar.',
       quickLinks: 'Hızlı Bağlantılar',
       contact: 'İletişim',
       rights: 'Tüm hakları saklıdır.'
@@ -466,6 +495,7 @@ export const translations = {
         adminPortal: 'Yönetici Portalı'
       },
       common: {
+        blocked: 'Engellendi',
         add: 'Ekle',
         edit: 'Düzenle',
         delete: 'Sil',
@@ -532,10 +562,12 @@ export const translations = {
         trackingPrompt: 'Takip numarası girin (isteğe bağlı):'
       },
       users: {
+        name: 'Ad', phone: 'Telefon', email: 'E-posta', role: 'Rol', joinDate: 'Katılım', editUser: 'Kullanıcıyı düzenle', orders: 'Siparişler', noPhone: 'Telefon yok', roleAdmin: 'Yönetici', roleCashier: 'Kasiyer', roleCustomer: 'Müşteri',
         title: 'Kullanıcılar',
         deleteConfirm: 'Bu kullanıcıyı silmek istediğinize emin misiniz?'
       },
       categories: {
+        name: 'Ad', image: 'Kategori görseli', editCategory: 'Kategoriyi düzenle', keepImage: 'Mevcut görseli korumak için boş bırakın', order: 'Sıra', imageCol: 'Görsel', noImage: 'Görsel yok', up: 'Yukarı', down: 'Aşağı',
         title: 'Kategoriler',
         addCategory: 'Kategori Ekle'
       },

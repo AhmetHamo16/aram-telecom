@@ -1,10 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import api from '../../services/api';
+import React, { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
 import { orderService } from '../../services/orderService';
 import useLangStore from '../../store/useLangStore';
 import { toWhatsAppUrl } from '../../utils/whatsapp';
+import { useContext } from 'react';
+import { StoreContent } from '../../utils/storeInfo';
 
 const STATUS_FLOW = [
   'pending_payment',
@@ -55,17 +55,13 @@ const getSafeImage = (item) => {
   if (typeof item?.image === 'string' && item.image.trim()) return item.image;
   if (typeof item?.productImage === 'string' && item.productImage.trim()) return item.productImage;
   if (typeof item?.image?.url === 'string' && item.image.url.trim()) return item.image.url;
-  return '/placeholder.jpg';
+  return '/placeholder.svg';
 };
 
 const OrderSuccess = () => {
+  const storeWhatsApp = useContext(StoreContent)?.contactInfo?.whatsapp;
   const { id } = useParams();
-  const location = useLocation();
-  const paymentIntent = location.state?.paymentIntent;
   const language = useLangStore((state) => state.language);
-  const [file, setFile] = useState(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [uploadSuccess, setUploadSuccess] = useState(false);
   const [orderStatus, setOrderStatus] = useState(null);
   const [statusLoading, setStatusLoading] = useState(Boolean(id));
 
@@ -84,7 +80,7 @@ const OrderSuccess = () => {
         if (isMounted) {
           setOrderStatus(response.data || null);
         }
-      } catch (error) {
+      } catch {
         if (isMounted) {
           setOrderStatus(null);
         }
@@ -104,22 +100,15 @@ const OrderSuccess = () => {
 
   const content = {
     ar: {
-      title: 'تم استلام طلبكم بأناقة',
+      title: 'تم استلام طلبكم بنجاح',
       description:
-        'رحلة طلبكم مع ميلورا بدأت الآن. من هذه الصفحة يمكنكم متابعة الحالة الحالية، تفاصيل الطلب، وأي تحديث جديد لحظة بلحظة.',
-      eyebrow: 'MELORA ORDER',
+        'رحلة طلبكم مع ARAM بدأت الآن. من هذه الصفحة يمكنكم متابعة الحالة الحالية، تفاصيل الطلب، وأي تحديث جديد لحظة بلحظة.',
+      eyebrow: 'ARAM ORDER',
       heroNote: 'تجربة متابعة أفخم، أوضح، وأكثر رقيًا.',
-      paymentReference: 'مرجع الدفع',
       viewOrders: 'متابعة الطلب',
       continueShopping: 'متابعة التسوق',
       loadingStatus: 'جاري تحميل حالة الطلب...',
       statusUnavailable: 'حالة الطلب غير متاحة حاليًا.',
-      uploadReceiptTitle: 'رفع إيصال الدفع',
-      uploadReceiptDescription: 'ارفع صورة التحويل أو ملف PDF لتأكيد الطلب ومتابعة مراجعته بسرعة.',
-      uploadReceiptAction: 'رفع إيصال الدفع',
-      uploading: 'جاري الرفع...',
-      receiptUploaded: 'تم رفع إيصال الدفع بنجاح',
-      receiptUploadFailed: 'فشل رفع إيصال الدفع',
       orderJourney: 'رحلة الطلب',
       orderDetails: 'تفاصيل الطلب',
       items: 'المنتجات',
@@ -128,29 +117,20 @@ const OrderSuccess = () => {
       trackingNumber: 'رقم التتبع',
       trackHint: 'يمكنكم العودة إلى هذه الصفحة في أي وقت لمتابعة أحدث تطورات الطلب.',
       timelineHint: 'نحدّث حالة الطلب هنا كلما انتقل إلى مرحلة جديدة.',
-      receiptPanel: 'تأكيد الدفع',
-      summaryCard: 'ملخص أنيق لطلبكم',
-      supportLine: 'فريق ميلورا يراجع طلبكم بعناية ليصلكم بأفضل صورة ممكنة.',
+      summaryCard: 'ملخص طلبكم',
+      supportLine: 'فريق ARAM يراجع طلبكم بعناية ليصلكم بأفضل صورة ممكنة.',
       productsCount: 'عدد القطع',
-      receiptReady: 'تم استلام الإيصال',
     },
     tr: {
-      title: 'Siparisiniz zarif bir sekilde alindi',
+      title: 'Siparişiniz başarıyla alındı',
       description:
-        'Melora siparis yolculugunuz simdi basladi. Bu sayfadan siparisinizin mevcut durumunu, urun detaylarini ve yeni guncellemeleri rahatlikla takip edebilirsiniz.',
-      eyebrow: 'MELORA ORDER',
-      heroNote: 'Daha guclu, daha seckin, daha zarif bir takip deneyimi.',
-      paymentReference: 'Odeme Referansi',
+        'ARAM siparis yolculugunuz simdi basladi. Bu sayfadan siparisinizin mevcut durumunu, urun detaylarini ve yeni guncellemeleri rahatlikla takip edebilirsiniz.',
+      eyebrow: 'ARAM ORDER',
+      heroNote: 'Siparişinizi her adımda kolayca takip edin.',
       viewOrders: 'Siparisi Takip Et',
       continueShopping: 'Alisverise Devam Et',
       loadingStatus: 'Siparis durumu yukleniyor...',
       statusUnavailable: 'Siparis durumu su anda kullanilamiyor.',
-      uploadReceiptTitle: 'Odeme Dekontu Yukle',
-      uploadReceiptDescription: 'Siparisinizi hizli sekilde dogrulamak icin havale ekran goruntusunu veya PDF dekontunu yukleyin.',
-      uploadReceiptAction: 'Odeme Dekontunu Yukle',
-      uploading: 'Yukleniyor...',
-      receiptUploaded: 'Odeme dekontu basariyla yuklendi',
-      receiptUploadFailed: 'Odeme dekontu yuklenemedi',
       orderJourney: 'Siparis Yolculugu',
       orderDetails: 'Siparis Detaylari',
       items: 'Urunler',
@@ -159,29 +139,20 @@ const OrderSuccess = () => {
       trackingNumber: 'Takip numarasi',
       trackHint: 'Siparisinizin en yeni guncellemelerini gormek icin bu sayfaya dilediginiz zaman donebilirsiniz.',
       timelineHint: 'Her yeni asamada siparis durumunu burada guncelliyoruz.',
-      receiptPanel: 'Odeme dogrulamasi',
-      summaryCard: 'Siparisiniz icin zarif bir ozet',
-      supportLine: 'Melora ekibi siparisinizi ozenle inceliyor ve en iyi sekilde hazirliyor.',
+      summaryCard: 'Sipariş özeti',
+      supportLine: 'ARAM ekibi siparisinizi ozenle inceliyor ve en iyi sekilde hazirliyor.',
       productsCount: 'Urun adedi',
-      receiptReady: 'Dekont alindi',
     },
     en: {
       title: 'Your order has been received in style',
       description:
-        'Your Melora order journey begins here. From this page, you can follow the latest status, order details, and every new update with ease.',
-      eyebrow: 'MELORA ORDER',
-      heroNote: 'A more elevated, refined, and premium tracking experience.',
-      paymentReference: 'Payment Reference',
+        'Your ARAM order journey begins here. From this page, you can follow the latest status, order details, and every new update with ease.',
+      eyebrow: 'ARAM ORDER',
+      heroNote: 'Track your order easily at every step.',
       viewOrders: 'Track This Order',
       continueShopping: 'Continue Shopping',
       loadingStatus: 'Loading order status...',
       statusUnavailable: 'Order status is not available right now.',
-      uploadReceiptTitle: 'Upload Payment Receipt',
-      uploadReceiptDescription: 'Upload your transfer screenshot or PDF receipt so your order can be reviewed more quickly.',
-      uploadReceiptAction: 'Upload Payment Receipt',
-      uploading: 'Uploading...',
-      receiptUploaded: 'Receipt uploaded successfully',
-      receiptUploadFailed: 'Failed to upload receipt',
       orderJourney: 'Order Journey',
       orderDetails: 'Order Details',
       items: 'Items',
@@ -190,11 +161,9 @@ const OrderSuccess = () => {
       trackingNumber: 'Tracking number',
       trackHint: 'You can return to this page anytime to follow the latest progress of your order.',
       timelineHint: 'We update this journey every time your order moves to a new stage.',
-      receiptPanel: 'Payment Confirmation',
-      summaryCard: 'A refined overview of your order',
-      supportLine: 'The Melora team is reviewing your order with care to deliver it in the best possible way.',
+      summaryCard: 'Order summary',
+      supportLine: 'The ARAM team is reviewing your order with care to deliver it in the best possible way.',
       productsCount: 'Total pieces',
-      receiptReady: 'Receipt received',
     },
   }[language] || {};
 
@@ -264,25 +233,6 @@ const OrderSuccess = () => {
     },
   }[language] || {};
 
-  const handleUpload = async () => {
-    if (!file || !id) return;
-    try {
-      setIsUploading(true);
-      const formData = new FormData();
-      formData.append('receipt', file);
-      await api.post(`/orders/${id}/receipt`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      setUploadSuccess(true);
-      toast.success(content.receiptUploaded);
-    } catch (err) {
-      console.error(err);
-      toast.error(content.receiptUploadFailed);
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
   const currentStatus = orderStatus?.status || 'pending';
   const currentStatusLabel = statusLabels[currentStatus] || currentStatus;
   const currentTheme = STATUS_THEMES[currentStatus] || STATUS_THEMES.pending;
@@ -292,16 +242,16 @@ const OrderSuccess = () => {
     en: 'Contact on WhatsApp',
   }[language] || 'Contact on WhatsApp';
   const supportMessage = {
-    ar: `مرحباً ميلورا، أريد الاستفسار عن طلبي${id ? ` رقم ${id}` : ''}`,
-    tr: `Merhaba Melora, siparisim hakkinda destek istiyorum${id ? `: ${id}` : ''}`,
-    en: `Hello Melora, I need support with my order${id ? `: ${id}` : ''}`,
-  }[language] || `Hello Melora, I need support with my order${id ? `: ${id}` : ''}`;
+    ar: `مرحباً ARAM، أريد الاستفسار عن طلبي${id ? ` رقم ${id}` : ''}`,
+    tr: `Merhaba ARAM, siparisim hakkinda destek istiyorum${id ? `: ${id}` : ''}`,
+    en: `Hello ARAM, I need support with my order${id ? `: ${id}` : ''}`,
+  }[language] || `Hello ARAM, I need support with my order${id ? `: ${id}` : ''}`;
 
-  const timelineSteps = useMemo(() => {
+  const timelineSteps = (() => {
     const currentIndex = STATUS_FLOW.indexOf(currentStatus);
     const finalIndex = currentIndex === -1 ? 1 : currentIndex;
 
-    return STATUS_FLOW.filter((status) => status !== 'pending_payment' || orderStatus?.paymentMethod === 'iban' || currentStatus === 'pending_payment')
+    return STATUS_FLOW.filter((status) => status !== 'pending_payment' || currentStatus === 'pending_payment')
       .map((status, index) => {
         const stepIndex = STATUS_FLOW.indexOf(status);
         const reached = currentStatus === 'cancelled' ? false : stepIndex <= finalIndex;
@@ -315,18 +265,18 @@ const OrderSuccess = () => {
           index,
         };
       });
-  }, [currentStatus, orderStatus?.paymentMethod, statusDescriptions, statusLabels]);
+  })();
 
   return (
-    <div className="relative overflow-hidden bg-[#f7f1ea] px-4 py-10 text-[var(--text-primary)] md:px-6 lg:px-8">
+    <div className="relative overflow-hidden bg-[#eef5fc] px-4 py-10 text-[var(--text-primary)] md:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 opacity-70">
-        <div className="absolute left-[-10%] top-0 h-72 w-72 rounded-full bg-[#ead8c4] blur-3xl" />
-        <div className="absolute right-[-5%] top-24 h-80 w-80 rounded-full bg-[#d7bb9b] blur-3xl" />
-        <div className="absolute bottom-0 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#efe4d8] blur-3xl" />
+        <div className="absolute left-[-10%] top-0 h-72 w-72 rounded-full bg-[#cadcf0] blur-3xl" />
+        <div className="absolute right-[-5%] top-24 h-80 w-80 rounded-full bg-[#87acd5] blur-3xl" />
+        <div className="absolute bottom-0 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-[#cadcf0] blur-3xl" />
       </div>
 
       <div className="relative mx-auto max-w-7xl">
-        <section className="overflow-hidden rounded-[34px] border border-[#ead8c4] bg-[#fffaf5] shadow-[0_25px_80px_rgba(76,45,24,0.10)]">
+        <section className="overflow-hidden rounded-[34px] border border-[#cadcf0] bg-[#f8fbff] shadow-[0_25px_80px_rgba(76,45,24,0.10)]">
           <div className={`bg-gradient-to-br ${currentTheme.accent} px-6 py-10 text-white md:px-10`}>
             <div className="max-w-3xl">
               <p className="mb-4 text-xs uppercase tracking-[0.5em] text-white/80">{content.eyebrow}</p>
@@ -346,42 +296,42 @@ const OrderSuccess = () => {
           <div className="grid gap-8 px-6 py-8 md:px-10 lg:grid-cols-[1.2fr_0.8fr]">
             <div className="space-y-8">
               {id && (
-                <div className="rounded-[28px] border border-[#ead8c4] bg-[#fffdf9] p-6 shadow-sm">
+                <div className="rounded-[28px] border border-[#cadcf0] bg-[#f8fbff] p-6 shadow-sm">
                   <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                      <p className="mb-2 text-xs uppercase tracking-[0.34em] text-[#9a7657]">{content.orderJourney}</p>
-                      <h2 className="font-serif text-2xl text-[#28170f]">{content.summaryCard}</h2>
+                      <p className="mb-2 text-xs uppercase tracking-[0.34em] text-[#3869a0]">{content.orderJourney}</p>
+                      <h2 className="font-serif text-2xl text-[#112748]">{content.summaryCard}</h2>
                     </div>
-                    <p className="max-w-sm text-sm leading-7 text-[#7a6350]">{content.timelineHint}</p>
+                    <p className="max-w-sm text-sm leading-7 text-[#235397]">{content.timelineHint}</p>
                   </div>
 
                   {statusLoading ? (
-                    <p className="text-sm text-[#7a6350]">{content.loadingStatus}</p>
+                    <p className="text-sm text-[#235397]">{content.loadingStatus}</p>
                   ) : orderStatus ? (
                     <div className="space-y-6">
                       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        <div className="rounded-[22px] border border-[#efe2d5] bg-white p-5">
-                          <p className="mb-2 text-xs uppercase tracking-[0.26em] text-[#9a7657]">{content.orderNumber}</p>
-                          <p className="break-all text-sm font-semibold text-[#28170f]">{orderStatus.invoiceNumber || orderStatus._id}</p>
+                        <div className="rounded-[22px] border border-[#cadcf0] bg-white p-5">
+                          <p className="mb-2 text-xs uppercase tracking-[0.26em] text-[#3869a0]">{content.orderNumber}</p>
+                          <p className="break-all text-sm font-semibold text-[#112748]">{orderStatus.invoiceNumber || orderStatus._id}</p>
                         </div>
-                        <div className="rounded-[22px] border border-[#efe2d5] bg-white p-5">
-                          <p className="mb-2 text-xs uppercase tracking-[0.26em] text-[#9a7657]">{content.currentStatus}</p>
-                          <p className="text-sm font-semibold text-[#28170f]">{currentStatusLabel}</p>
+                        <div className="rounded-[22px] border border-[#cadcf0] bg-white p-5">
+                          <p className="mb-2 text-xs uppercase tracking-[0.26em] text-[#3869a0]">{content.currentStatus}</p>
+                          <p className="text-sm font-semibold text-[#112748]">{currentStatusLabel}</p>
                         </div>
-                        <div className="rounded-[22px] border border-[#efe2d5] bg-white p-5">
-                          <p className="mb-2 text-xs uppercase tracking-[0.26em] text-[#9a7657]">{content.productsCount}</p>
-                          <p className="text-sm font-semibold text-[#28170f]">{Array.isArray(orderStatus.items) ? orderStatus.items.length : 0}</p>
+                        <div className="rounded-[22px] border border-[#cadcf0] bg-white p-5">
+                          <p className="mb-2 text-xs uppercase tracking-[0.26em] text-[#3869a0]">{content.productsCount}</p>
+                          <p className="text-sm font-semibold text-[#112748]">{Array.isArray(orderStatus.items) ? orderStatus.items.length : 0}</p>
                         </div>
                       </div>
 
                       {orderStatus.trackingNumber ? (
-                        <div className="rounded-[24px] border border-[#efe2d5] bg-white p-5">
-                          <p className="mb-2 text-xs uppercase tracking-[0.26em] text-[#9a7657]">{content.trackingNumber}</p>
-                          <p className="text-sm font-semibold text-[#28170f]">{orderStatus.trackingNumber}</p>
+                        <div className="rounded-[24px] border border-[#cadcf0] bg-white p-5">
+                          <p className="mb-2 text-xs uppercase tracking-[0.26em] text-[#3869a0]">{content.trackingNumber}</p>
+                          <p className="text-sm font-semibold text-[#112748]">{orderStatus.trackingNumber}</p>
                         </div>
                       ) : null}
 
-                      <div className="rounded-[24px] border border-[#efe2d5] bg-white p-5">
+                      <div className="rounded-[24px] border border-[#cadcf0] bg-white p-5">
                         <div className="space-y-5">
                           {timelineSteps.map((step) => (
                             <div key={step.key} className="flex gap-4">
@@ -398,32 +348,32 @@ const OrderSuccess = () => {
                                   {step.reached ? '•' : step.index + 1}
                                 </div>
                                 {step.index !== timelineSteps.length - 1 ? (
-                                  <div className={`mt-2 h-10 w-px ${step.reached ? 'bg-[#d1b18b]' : 'bg-[#eee2d4]'}`} />
+                                  <div className={`mt-2 h-10 w-px ${step.reached ? 'bg-[#87acd5]' : 'bg-[#cadcf0]'}`} />
                                 ) : null}
                               </div>
                               <div className="pb-2">
-                                <p className={`text-sm font-semibold ${step.active ? 'text-[#28170f]' : 'text-[#6d5542]'}`}>{step.label}</p>
-                                <p className="mt-1 max-w-xl text-sm leading-7 text-[#8a715c]">{step.description}</p>
+                                <p className={`text-sm font-semibold ${step.active ? 'text-[#112748]' : 'text-[#235397]'}`}>{step.label}</p>
+                                <p className="mt-1 max-w-xl text-sm leading-7 text-[#3869a0]">{step.description}</p>
                               </div>
                             </div>
                           ))}
                         </div>
                       </div>
 
-                      <p className="text-sm leading-7 text-[#7a6350]">{content.trackHint}</p>
+                      <p className="text-sm leading-7 text-[#235397]">{content.trackHint}</p>
                     </div>
                   ) : (
-                    <p className="text-sm text-[#7a6350]">{content.statusUnavailable}</p>
+                    <p className="text-sm text-[#235397]">{content.statusUnavailable}</p>
                   )}
                 </div>
               )}
 
               {Array.isArray(orderStatus?.items) && orderStatus.items.length > 0 ? (
-                <div className="rounded-[28px] border border-[#ead8c4] bg-[#fffdf9] p-6 shadow-sm">
+                <div className="rounded-[28px] border border-[#cadcf0] bg-[#f8fbff] p-6 shadow-sm">
                   <div className="mb-5 flex items-end justify-between gap-4">
                     <div>
-                      <p className="mb-2 text-xs uppercase tracking-[0.34em] text-[#9a7657]">{content.orderDetails}</p>
-                      <h2 className="font-serif text-2xl text-[#28170f]">{content.items}</h2>
+                      <p className="mb-2 text-xs uppercase tracking-[0.34em] text-[#3869a0]">{content.orderDetails}</p>
+                      <h2 className="font-serif text-2xl text-[#112748]">{content.items}</h2>
                     </div>
                   </div>
 
@@ -431,19 +381,19 @@ const OrderSuccess = () => {
                     {orderStatus.items.map((item, index) => (
                       <div
                         key={`${item.name}-${index}`}
-                        className="flex items-center gap-4 rounded-[22px] border border-[#efe2d5] bg-white p-4"
+                        className="flex items-center gap-4 rounded-[22px] border border-[#cadcf0] bg-white p-4"
                       >
                         <img
                           src={getSafeImage(item)}
                           alt={item.name}
                           className="h-20 w-20 rounded-[18px] object-cover"
                           onError={(event) => {
-                            event.currentTarget.src = '/placeholder.jpg';
+                            event.currentTarget.src = '/placeholder.svg';
                           }}
                         />
                         <div className="min-w-0 flex-1 text-left">
-                          <p className="truncate font-medium text-[#28170f]">{item.name}</p>
-                          <p className="mt-1 text-sm text-[#8a715c]">x{item.quantity}</p>
+                          <p className="truncate font-medium text-[#112748]">{item.name}</p>
+                          <p className="mt-1 text-sm text-[#3869a0]">x{item.quantity}</p>
                         </div>
                       </div>
                     ))}
@@ -453,53 +403,14 @@ const OrderSuccess = () => {
             </div>
 
             <aside className="space-y-6">
-              {paymentIntent ? (
-                <div className="rounded-[28px] border border-[#ead8c4] bg-[#fffdf9] p-6 shadow-sm">
-                  <p className="mb-2 text-xs uppercase tracking-[0.34em] text-[#9a7657]">{content.paymentReference}</p>
-                  <p className="break-all text-sm font-semibold text-[#28170f]">{paymentIntent.id}</p>
-                </div>
-              ) : null}
 
-              {id && !uploadSuccess ? (
-                <div className="rounded-[28px] border border-[#ead8c4] bg-[#fffdf9] p-6 shadow-sm">
-                  <p className="mb-2 text-xs uppercase tracking-[0.34em] text-[#9a7657]">{content.receiptPanel}</p>
-                  <h3 className="font-serif text-2xl text-[#28170f]">{content.uploadReceiptTitle}</h3>
-                  <p className="mt-3 text-sm leading-7 text-[#7a6350]">{content.uploadReceiptDescription}</p>
-
-                  <div className="mt-5 rounded-[22px] border border-dashed border-[#d7bea2] bg-[#fcf7f1] p-4 text-left">
-                    <input
-                      type="file"
-                      accept="image/jpeg, image/png, application/pdf"
-                      onChange={(e) => setFile(e.target.files[0])}
-                      className="block w-full text-sm text-[#7a6350] file:mr-4 file:rounded-full file:border-0 file:bg-[#f3e8db] file:px-4 file:py-2 file:text-sm file:font-semibold file:text-[#4a2c17] hover:file:bg-[#ead7bf]"
-                    />
-                  </div>
-
-                  <button
-                    onClick={handleUpload}
-                    disabled={!file || isUploading}
-                    className="mt-5 w-full rounded-full bg-[#2f1f15] px-6 py-4 text-sm font-semibold uppercase tracking-[0.24em] text-white transition-colors hover:bg-[#6b4a31] disabled:opacity-50"
-                  >
-                    {isUploading ? content.uploading : content.uploadReceiptAction}
-                  </button>
-                </div>
-              ) : null}
-
-              {uploadSuccess ? (
-                <div className="rounded-[28px] border border-emerald-200 bg-emerald-50 p-6 shadow-sm">
-                  <p className="mb-2 text-xs uppercase tracking-[0.34em] text-emerald-700">{content.receiptPanel}</p>
-                  <h3 className="font-serif text-2xl text-emerald-950">{content.receiptReady}</h3>
-                  <p className="mt-3 text-sm leading-7 text-emerald-800">{content.receiptUploaded}</p>
-                </div>
-              ) : null}
-
-              <div className="rounded-[28px] border border-[#ead8c4] bg-[#2c1d14] p-6 text-white shadow-sm">
-                <p className="mb-2 text-xs uppercase tracking-[0.34em] text-[#d8b792]">{content.orderDetails}</p>
+              <div className="rounded-[28px] border border-[#cadcf0] bg-[#112748] p-6 text-white shadow-sm">
+                <p className="mb-2 text-xs uppercase tracking-[0.34em] text-[#87acd5]">{content.orderDetails}</p>
                 <h3 className="font-serif text-2xl">{content.supportLine}</h3>
                 <div className="mt-6 flex flex-col gap-3">
                   <Link
                     to={id ? `/order-confirmation/${id}` : '/shop'}
-                    className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#2c1d14] transition hover:bg-[#f2e7da]"
+                    className="inline-flex items-center justify-center rounded-full bg-white px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-[#112748] transition hover:bg-[#eef5fc]"
                   >
                     {content.viewOrders}
                   </Link>
@@ -510,7 +421,7 @@ const OrderSuccess = () => {
                     {content.continueShopping}
                   </Link>
                   <a
-                    href={toWhatsAppUrl('05057777723', supportMessage)}
+                    href={toWhatsAppUrl(storeWhatsApp, supportMessage)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center justify-center rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#128C7E]"

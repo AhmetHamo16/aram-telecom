@@ -2,7 +2,7 @@ import { backendOrigin } from '../services/api';
 
 const uploadsOrigin = backendOrigin;
 
-export const resolveAssetUrl = (value, fallback = 'https://via.placeholder.com/300') => {
+export const resolveAssetUrl = (value, fallback = '/placeholder.svg') => {
   if (!value) return fallback;
 
   if (typeof value === 'object') {
@@ -57,7 +57,7 @@ export const resolveAssetUrl = (value, fallback = 'https://via.placeholder.com/3
 
 export const isBrokenCatalogImageUrl = () => false;
 
-export const resolveProductImage = (item, fallback = 'https://via.placeholder.com/300') => {
+export const resolveProductImage = (item, fallback = '/placeholder.svg') => {
   if (!item) return fallback;
 
   const pickValidImage = (images = []) => {
@@ -100,35 +100,5 @@ export const resolveProductImage = (item, fallback = 'https://via.placeholder.co
   return resolved;
 };
 
-export const getProductFallbackImage = (item) => {
-  const categorySlug = String(item?.category?.slug || item?.categorySlug || '').toLowerCase();
-  const name = String(item?.name?.en || item?.name?.tr || item?.name?.ar || '').toLowerCase();
-  const brandedFallback = '/logo.png';
-
-  if (['glasses', 'sunglasses', 'eyewear'].includes(categorySlug)) {
-    return 'https://images.unsplash.com/photo-1511499767150-a48a237f0083?auto=format&fit=crop&q=80&w=900';
-  }
-
-  if (categorySlug === 'watches' || name.includes('watch') || name.includes('saat')) {
-    return 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&q=80&w=900';
-  }
-
-  if (['perfume', 'perfumes', 'parfum', 'parfumler'].includes(categorySlug)) {
-    return 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&q=80&w=900';
-  }
-
-  if (
-    categorySlug === 'wallet' ||
-    name.includes('wallet') ||
-    name.includes('cuzdan') ||
-    name.includes('cüzdan')
-  ) {
-    return brandedFallback;
-  }
-
-  if (name.includes('accessory') || name.includes('aksesuar')) {
-    return brandedFallback;
-  }
-
-  return 'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&q=80&w=900';
-};
+// Neutral device placeholder used whenever a product has no usable image.
+export const getProductFallbackImage = () => '/placeholder.svg';

@@ -1,9 +1,9 @@
 import api from './api';
 
 export const productService = {
-  getProducts: async (params = {}) => {
+  getProducts: async (params = {}, options = {}) => {
     // e.g. params = { search, category, sort, page, limit }
-    const response = await api.get('/products', { params });
+    const response = await api.get('/products', { ...options, params });
     return response.data;
   },
 

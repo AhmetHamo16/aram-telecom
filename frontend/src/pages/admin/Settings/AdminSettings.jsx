@@ -10,7 +10,6 @@ const uiMap = {
     title: 'Global Settings',
     core: 'Core Attributes',
     commerce: 'Commerce Config',
-    bank: 'Bank Transfer Details (IBAN)',
     payments: 'Payment Methods',
     alerts: 'Notification Sound',
     danger: 'Danger Zone',
@@ -22,9 +21,7 @@ const uiMap = {
     monthlyTarget: 'Monthly Sales Target',
     weeklyTarget: 'Weekly Sales Target',
     monthlyHint: 'Set a monthly revenue goal so admin and cashier can track progress live.',
-    weeklyHint: 'Set a weekly target to track boutique pace more closely.',
-    accountHolder: 'Account Holder Name',
-    iban: 'IBAN Number',
+    weeklyHint: 'Set a weekly target to track store sales more closely.',
     cardPayment: 'Enable Credit Card Payments',
     codPayment: 'Enable Cash on Delivery (COD)',
     maintenance: 'Enable Maintenance Mode (takes storefront offline)',
@@ -46,7 +43,6 @@ const uiMap = {
     title: 'الإعدادات العامة',
     core: 'البيانات الأساسية',
     commerce: 'إعدادات المتجر',
-    bank: 'بيانات التحويل البنكي (IBAN)',
     payments: 'طرق الدفع',
     alerts: 'نغمة الإشعارات',
     danger: 'المنطقة الحساسة',
@@ -57,10 +53,8 @@ const uiMap = {
     shippingCost: 'تكلفة الشحن الأساسية',
     monthlyTarget: 'الهدف الشهري للمبيعات',
     weeklyTarget: 'الهدف الأسبوعي للمبيعات',
-    monthlyHint: 'حددي هدفًا شهريًا حتى يتابع الأدمن والكاشير التقدم مباشرة.',
-    weeklyHint: 'حددي هدفًا أسبوعيًا لمتابعة وتيرة المبيعات بشكل أدق.',
-    accountHolder: 'اسم صاحب الحساب',
-    iban: 'رقم الآيبان',
+    monthlyHint: 'حدد هدفًا شهريًا حتى يتابع الأدمن والكاشير التقدم مباشرة.',
+    weeklyHint: 'حدد هدفًا أسبوعيًا لمتابعة وتيرة المبيعات بشكل أدق.',
     cardPayment: 'تفعيل الدفع بالبطاقة',
     codPayment: 'تفعيل الدفع عند الاستلام',
     maintenance: 'تفعيل وضع الصيانة وإيقاف واجهة المتجر مؤقتًا',
@@ -82,7 +76,6 @@ const uiMap = {
     title: 'Genel Ayarlar',
     core: 'Temel Bilgiler',
     commerce: 'Magaza Ayarlari',
-    bank: 'Banka Havalesi Bilgileri (IBAN)',
     payments: 'Odeme Yontemleri',
     alerts: 'Bildirim Sesi',
     danger: 'Kritik Alan',
@@ -95,8 +88,6 @@ const uiMap = {
     weeklyTarget: 'Haftalik Satis Hedefi',
     monthlyHint: 'Admin ve kasiyer ekranlarinda ilerlemeyi anlik izlemek icin aylik hedef belirleyin.',
     weeklyHint: 'Haftalik satis temposunu daha yakindan takip etmek icin hedef belirleyin.',
-    accountHolder: 'Hesap Sahibi',
-    iban: 'IBAN Numarasi',
     cardPayment: 'Kart Odemelerini Etkinlestir',
     codPayment: 'Kapida Odemeyi Etkinlestir',
     maintenance: 'Bakim Modunu Etkinlestir',
@@ -135,6 +126,7 @@ const AdminSettings = () => {
     currency: 'TRY',
     freeShippingThreshold: 2000,
     shippingCost: 25,
+    cashierDiscountCap:10, codDailyLimit:0, codMaximum:0,
     monthlySalesTarget: 0,
     weeklySalesTarget: 0,
     notificationTone: 'custom',
@@ -154,6 +146,7 @@ const AdminSettings = () => {
           currency: data.currency || 'TRY',
           freeShippingThreshold: data.freeShippingThreshold ?? 2000,
           shippingCost: data.shippingCost ?? 25,
+          cashierDiscountCap:data.cashierDiscountCap ?? 10, codDailyLimit:data.codDailyLimit ?? 0, codMaximum:data.codMaximum ?? 0,
           monthlySalesTarget: data.monthlySalesTarget ?? 0,
           weeklySalesTarget: data.weeklySalesTarget ?? 0,
           notificationTone: nextTone,
@@ -205,6 +198,7 @@ const AdminSettings = () => {
         currency: formData.currency,
         freeShippingThreshold: Number(formData.freeShippingThreshold || 0),
         shippingCost: Number(formData.shippingCost || 0),
+        cashierDiscountCap:Number(formData.cashierDiscountCap), codDailyLimit:Number(formData.codDailyLimit), codMaximum:Number(formData.codMaximum),
         monthlySalesTarget: Number(formData.monthlySalesTarget || 0),
         weeklySalesTarget: Number(formData.weeklySalesTarget || 0),
         notificationTone: formData.notificationTone,
@@ -241,6 +235,11 @@ const AdminSettings = () => {
               <label className="mb-1 block text-sm font-medium">{ui.storeName}</label>
               <input required type="text" name="storeName" value={formData.storeName} onChange={handleChange} className="w-full border p-2 text-sm focus:border-black focus:outline-none" />
             </div>
+            {Object.entries({
+              cashierDiscountCap:{en:'Maximum cashier discount (%)',ar:'حد خصم الكاشير (%)',tr:'Azami kasiyer indirimi (%)'},
+              codMaximum:{en:'COD maximum (0: off)',ar:'الحد الأعلى للطلب (0: معطّل)',tr:'Sipariş üst sınırı (0: kapalı)'},
+              codDailyLimit:{en:'Open orders per phone per UTC day (0: off)',ar:'طلبات الهاتف المفتوحة يومياً بتوقيت UTC (0: معطّل)',tr:'Telefon başına günlük açık sipariş (UTC; 0: kapalı)'}
+            }).map(([key,labels])=><label key={key}>{labels[language]}<input type="number" name={key} min="0" max={key==='cashierDiscountCap'?100:undefined} step={key==='codDailyLimit'?1:0.01} required value={formData[key]} onChange={handleChange}/></label>)}
             <div>
               <label className="mb-1 block text-sm font-medium">{ui.supportEmail}</label>
               <input required type="email" name="storeEmail" value={formData.storeEmail} onChange={handleChange} className="w-full border p-2 text-sm focus:border-black focus:outline-none" />
@@ -301,13 +300,13 @@ const AdminSettings = () => {
 
             <div className="grid gap-3 md:grid-cols-2">
               {toneOptions.map((tone) => (
-                <div key={tone.value} className={`rounded-xl border p-4 ${formData.notificationTone === tone.value ? 'border-[#8B6914] bg-[#fff9f0]' : 'border-gray-200 bg-white'}`}>
+                <div key={tone.value} className={`rounded-xl border p-4 ${formData.notificationTone === tone.value ? 'border-[#1D6FE0] bg-[#fff9f0]' : 'border-gray-200 bg-white'}`}>
                   <p className="text-sm font-semibold text-black">{tone.label}</p>
                   <div className="mt-3 flex gap-2">
                     <button
                       type="button"
                       onClick={() => handlePreviewTone(tone.value)}
-                      className="rounded-lg border border-[#d1a85d] bg-[#f6e7bf] px-3 py-2 text-xs font-semibold text-[#1d1730] hover:bg-[#edd8a1]"
+                      className="rounded-lg border border-[#5aa2ff] bg-[#dbe9fb] px-3 py-2 text-xs font-semibold text-[#1d1730] hover:bg-[#bcd5f5]"
                     >
                       {ui.preview}
                     </button>

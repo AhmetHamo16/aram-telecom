@@ -74,6 +74,15 @@ const normalizeStockData = (payload) => {
     }));
   }
 
+  // Keep the top-level filter fields in sync with the specs sent by the admin form.
+  if (normalized.specs && typeof normalized.specs === 'object') {
+    const specBrand = String(normalized.specs.brand || '').trim();
+    if (specBrand) normalized.brand = specBrand;
+    if (Product.CONDITIONS.includes(normalized.specs.condition)) normalized.condition = normalized.specs.condition;
+    if (normalized.specs.batteryHealth === '' || normalized.specs.batteryHealth == null) delete normalized.specs.batteryHealth;
+    else normalized.specs.batteryHealth = Math.min(100, Math.max(0, Number(normalized.specs.batteryHealth)));
+  }
+
   if (shouldRecalculateStock) {
     const totalStock = normalized.variants?.length
       ? normalized.variants.reduce((total, variant) => total + (Number(variant.stock) || 0), 0)
@@ -118,6 +127,17 @@ const ensureUniqueSku = async (baseSku, excludeId = null) => {
   return candidate;
 };
 
+const escapeRegex = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Cost price and stock history are internal; only staff may see them.
+const toPublicProduct = (product, user) => {
+  const data = typeof product.toObject === 'function' ? product.toObject() : { ...product };
+  if (['admin', 'cashier'].includes(user?.role)) return data;
+  delete data.costPrice;
+  if (data.stockControl) data.stockControl = { totalStock: data.stockControl.totalStock };
+  return data;
+};
+
 // @desc    Get all products (with DB filtering)
 // @route   GET /api/products
 // @access  Public
@@ -133,7 +153,7 @@ exports.getProducts = async (req, res) => {
     
     // Multi-language full-text search support
     if (req.query.search) {
-      const searchRegex = new RegExp(req.query.search, 'i');
+      const searchRegex = new RegExp(escapeRegex(String(req.query.search).slice(0, 100)), 'i');
       query.$or = [
         { 'name.en': searchRegex },
         { 'name.ar': searchRegex },
@@ -152,6 +172,10 @@ exports.getProducts = async (req, res) => {
     }
     
     let limit = 0;
+    if (typeof req.query.compatiblePhone === 'string') {
+      if (!/^[a-f0-9]{24}$/i.test(req.query.compatiblePhone)) return res.status(400).json({ message: 'Invalid phone ID' });
+      query['specs.compatiblePhones'] = req.query.compatiblePhone;
+    }
     if (req.query.limit) {
       limit = parseInt(req.query.limit, 10);
     }
@@ -161,7 +185,21 @@ exports.getProducts = async (req, res) => {
         .limit(limit)
         .populate('category', 'name slug');
         
-    res.status(200).json({ success: true, count: products.length, data: products, products });
+    if (req.query.catalog === '1') {
+      const sales = products.length ? await require('../models/Order').aggregate([
+        { $match: { status: 'delivered', 'payment.status': { $ne: 'refunded' } } },
+        { $unwind: '$items' },
+        { $match: { 'items.product': { $in: products.map(p => p._id) } } },
+        { $group: { _id: '$items.product', units: { $sum: '$items.quantity' } } },
+      ]) : [];
+      const units = new Map(sales.map(s => [String(s._id), s.units]));
+      return res.json({ success: true, data: products.map(p => {
+        const { costPrice, stockControl, ...item } = p.toObject();
+        return { ...item, stockControl: { totalStock: stockControl?.totalStock }, unitsSold: units.get(String(p._id)) || 0 };
+      }) });
+    }
+    const data = products.map((product) => toPublicProduct(product, req.user));
+    res.status(200).json({ success: true, count: data.length, data, products: data });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -178,7 +216,7 @@ exports.getProductBySlug = async (req, res) => {
       product = await Product.findOne({ _id: req.params.slug, ...conditions }).populate('category', 'name slug');
     }
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
-    res.status(200).json({ success: true, data: product });
+    res.status(200).json({ success: true, data: toPublicProduct(product, req.user) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -195,7 +233,7 @@ exports.getProductById = async (req, res) => {
     }
     const product = await Product.findOne(query).populate('category', 'name slug');
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
-    res.status(200).json({ success: true, data: product });
+    res.status(200).json({ success: true, data: toPublicProduct(product, req.user) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -230,7 +268,7 @@ exports.createProduct = async (req, res) => {
     let uploadedImages = [];
     if (req.files && req.files.length > 0) {
       uploadedImages = await Promise.all(req.files.map(async (file, index) => ({
-        url: await resolveUploadedFileUrl(file, req, { folder: 'melora/products', resourceType: 'image' }),
+        url: await resolveUploadedFileUrl(file, req, { folder: 'phonepro/products', resourceType: 'image' }),
         altText: productData.name?.en || 'Product Image',
         isMain: index === 0 && existingImages.length === 0, // First uploaded is main if no existing
         sortOrder: existingImages.length + index
@@ -290,7 +328,7 @@ exports.updateProduct = async (req, res) => {
       if (!retainedUrls.includes(oldImg.url)) {
         const publicId = extractPublicId(oldImg.url);
         if (publicId) {
-          safeDestroy(`melora/products/${publicId}`);
+          safeDestroy(`phonepro/products/${publicId}`);
         }
       }
     });
@@ -303,7 +341,7 @@ exports.updateProduct = async (req, res) => {
       }));
 
       const addedImages = await Promise.all(req.files.map(async (file, index) => ({
-        url: await resolveUploadedFileUrl(file, req, { folder: 'melora/products', resourceType: 'image' }),
+        url: await resolveUploadedFileUrl(file, req, { folder: 'phonepro/products', resourceType: 'image' }),
         altText: updateData.name?.en || 'Product Image',
         isMain: index === 0,
         sortOrder: index
@@ -343,7 +381,7 @@ exports.deleteProduct = async (req, res) => {
     product.images.forEach(img => {
        const publicId = extractPublicId(img.url);
        if (publicId) {
-         safeDestroy(`melora/products/${publicId}`);
+         safeDestroy(`phonepro/products/${publicId}`);
        }
     });
     

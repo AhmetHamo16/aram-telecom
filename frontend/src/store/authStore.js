@@ -22,18 +22,6 @@ const useAuthStore = create(
         }
       },
 
-      register: async (userData) => {
-        set({ isLoading: true, error: null });
-        try {
-          const data = await authService.register(userData);
-          set({ user: data.data, isAuthenticated: true, isLoading: false });
-          return true;
-        } catch (error) {
-          set({ error: error.response?.data?.message || 'Registration failed', isLoading: false });
-          return false;
-        }
-      },
-
       logout: async () => {
         set({ isLoading: true });
         try {

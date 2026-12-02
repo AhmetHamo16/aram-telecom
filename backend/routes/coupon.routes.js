@@ -8,10 +8,10 @@ const {
   deleteCoupon,
   toggleCouponStatus
 } = require('../controllers/couponController');
-const { protect } = require('../middleware/auth.middleware');
+const { protect, optionalAuth } = require('../middleware/auth.middleware');
 const { admin } = require('../middleware/admin.middleware');
 
-router.post('/validate', protect, validateCoupon);
+router.post('/validate', optionalAuth, validateCoupon);
 
 router.route('/')
   .get(protect, admin, getCoupons)

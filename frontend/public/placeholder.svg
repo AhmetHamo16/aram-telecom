@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-label="No image">
+  <rect width="300" height="300" fill="#eef3fa"/>
+  <rect x="112" y="70" width="76" height="140" rx="14" fill="none" stroke="#a9bbd3" stroke-width="6"/>
+  <rect x="138" y="82" width="24" height="5" rx="2.5" fill="#a9bbd3"/>
+  <circle cx="150" cy="192" r="6" fill="#a9bbd3"/>
+  <text x="150" y="246" text-anchor="middle" fill="#7d90ab" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="4">ARAM</text>
+</svg>

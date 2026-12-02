@@ -4,6 +4,7 @@ import { orderService } from '../../services/orderService';
 import { settingsService } from '../../services/settingsService';
 import Loader from '../../components/shared/Loader';
 import useTranslation from '../../hooks/useTranslation';
+import { orderStatusLabel, orderNumber } from '../../utils/orderLabels';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import useLangStore from '../../store/useLangStore';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
@@ -13,6 +14,7 @@ import { getProductFallbackImage, resolveAssetUrl as resolveSharedAssetUrl } fro
 
 const dashboardUi = {
   en: {
+    visitorAnalytics: 'Visitors', visitsToday: 'Visits today', visitsWeek: 'Visits this week', visitsMonth: 'Visits this month', visitsAllTime: 'All-time visits', storeOverview: 'Store overview', revenue30: 'Revenue (last 30 days)', byStatus: 'Orders by status', orderCol: 'Order', customerCol: 'Customer', dateCol: 'Date', totalCol: 'Total', statusCol: 'Status', viewAllOrders: 'View all orders', guest: 'Guest',
     monthlyTarget: 'Monthly Target',
     weeklyTarget: 'Weekly Target',
     achieved: 'Achieved',
@@ -32,7 +34,7 @@ const dashboardUi = {
     weeklyPlaceholder: 'Enter weekly target',
     saveTargets: 'Save Targets',
     targetHelpMonth: 'The admin can set the monthly goal right here and track progress instantly.',
-    targetHelpWeek: 'Use the weekly goal to monitor short-term momentum for the boutique.',
+    targetHelpWeek: 'Use the weekly goal to monitor short-term sales momentum for the store.',
     sales: 'Sales',
     invoices: 'Invoices',
     bestDay: 'Best Day',
@@ -60,7 +62,6 @@ const dashboardUi = {
     ordersByStatus: 'Orders by Status',
     topProductsTitle: 'Top Products',
     recentOrdersTitle: 'Recent Orders',
-    viewAllOrders: 'View All Orders',
     noTopProducts: 'No data available',
     noRecentOrders: 'No recent orders',
     orderId: 'Order ID',
@@ -82,13 +83,14 @@ const dashboardUi = {
     statsSaveFailed: 'Failed to update dashboard totals.'
   },
   ar: {
+    visitorAnalytics: 'الزوار', visitsToday: 'زيارات اليوم', visitsWeek: 'زيارات هذا الأسبوع', visitsMonth: 'زيارات هذا الشهر', visitsAllTime: 'كل الزيارات', storeOverview: 'نظرة عامة على المتجر', revenue30: 'الإيرادات (آخر 30 يومًا)', byStatus: 'الطلبات حسب الحالة', orderCol: 'الطلب', customerCol: 'العميل', dateCol: 'التاريخ', totalCol: 'المجموع', statusCol: 'الحالة', viewAllOrders: 'كل الطلبات', guest: 'زائر',
     monthlyTarget: 'الهدف الشهري',
     weeklyTarget: 'الهدف الأسبوعي',
     achieved: 'المحقق',
     remaining: 'المتبقي',
     overTarget: 'فوق الهدف',
     progress: 'التقدم',
-    setTargetFirst: 'حددي الهدف أولًا',
+    setTargetFirst: 'حدد الهدف أولًا',
     monthRevenue: 'معدل التقدم نحو هدف هذا الشهر',
     weekRevenue: 'معدل التقدم نحو هدف هذا الأسبوع',
     posOverview: 'نظرة عامة على مبيعات الكاشير',
@@ -97,11 +99,11 @@ const dashboardUi = {
     recentPosSales: 'آخر مبيعات POS',
     cashierShifts: 'ورديات الكاشير',
     warehouse: 'ملخص المستودع',
-    monthlyPlaceholder: 'أدخلي الهدف الشهري',
-    weeklyPlaceholder: 'أدخلي الهدف الأسبوعي',
+    monthlyPlaceholder: 'أدخل الهدف الشهري',
+    weeklyPlaceholder: 'أدخل الهدف الأسبوعي',
     saveTargets: 'حفظ الأهداف',
     targetHelpMonth: 'يمكن للأدمن تحديد الهدف الشهري من هنا ومتابعة التقدم مباشرة.',
-    targetHelpWeek: 'استخدمي الهدف الأسبوعي لمتابعة زخم المبيعات خلال الأسبوع.',
+    targetHelpWeek: 'استخدم الهدف الأسبوعي لمتابعة زخم المبيعات خلال الأسبوع.',
     sales: 'المبيعات',
     invoices: 'الفواتير',
     bestDay: 'أفضل يوم',
@@ -129,7 +131,6 @@ const dashboardUi = {
     ordersByStatus: 'الطلبات حسب الحالة',
     topProductsTitle: 'أفضل المنتجات',
     recentOrdersTitle: 'أحدث الطلبات',
-    viewAllOrders: 'عرض كل الطلبات',
     noTopProducts: 'لا توجد بيانات متاحة',
     noRecentOrders: 'لا توجد طلبات حديثة',
     orderId: 'رقم الطلب',
@@ -143,13 +144,14 @@ const dashboardUi = {
     statsControl: 'التحكم في الإيراد والطلبات',
     revenueAdjustment: 'تعديل الإيراد',
     ordersAdjustment: 'تعديل الطلبات',
-    statsHelp: 'استخدمي رقمًا موجبًا للزيادة ورقمًا سالبًا للنقصان في إجماليات الداشبورد.',
+    statsHelp: 'استخدم رقمًا موجبًا للزيادة ورقمًا سالبًا للنقصان في إجماليات الداشبورد.',
     saveAdjustments: 'حفظ التعديلات',
     resetStats: 'تصفير الإيراد والطلبات',
     statsResetSuccess: 'تم تصفير إجماليات الداشبورد بنجاح.',
     statsSaveSuccess: 'تم حفظ تعديلات الداشبورد بنجاح.',
     statsSaveFailed: 'تعذر تحديث إجماليات الداشبورد.'
   },  tr: {
+    visitorAnalytics: 'Ziyaretçiler', visitsToday: 'Bugünkü ziyaretler', visitsWeek: 'Bu haftaki ziyaretler', visitsMonth: 'Bu ayki ziyaretler', visitsAllTime: 'Tüm ziyaretler', storeOverview: 'Mağaza özeti', revenue30: 'Gelir (son 30 gün)', byStatus: 'Duruma göre siparişler', orderCol: 'Sipariş', customerCol: 'Müşteri', dateCol: 'Tarih', totalCol: 'Toplam', statusCol: 'Durum', viewAllOrders: 'Tüm siparişler', guest: 'Misafir',
     monthlyTarget: 'Aylik Hedef',
     weeklyTarget: 'Haftalik Hedef',
     achieved: 'Ulasilan',
@@ -197,7 +199,6 @@ const dashboardUi = {
     ordersByStatus: 'Duruma Gore Siparisler',
     topProductsTitle: 'En İyi Ürünler',
     recentOrdersTitle: 'Son Siparisler',
-    viewAllOrders: 'Tum Siparisleri Gor',
     noTopProducts: 'Veri bulunamadi',
     noRecentOrders: 'Son sipariş yok',
     orderId: 'Siparis No',
@@ -282,7 +283,7 @@ const AdminDashboard = () => {
       
       setTrends(data.trends || { revenue: 0, orders: 0, users: 0 });
       setChartData(data.revenueByDay || []);
-      setPieData(data.ordersByStatus || []);
+      setPieData((data.ordersByStatus || []).map((row) => ({ ...row, name: orderStatusLabel(row.name, language) })));
       setLowStockAlerts(data.lowStockAlerts || []);
       setTopProducts(data.topProducts || []);
       setPosSummary(posRes.data || posRes || {
@@ -346,7 +347,7 @@ const AdminDashboard = () => {
     }
   };
 
-  const COLORS = ['#8B6914', '#1a1a2e', '#4f46e5', '#10b981', '#f43f5e'];
+  const COLORS = ['#1D6FE0', '#1a1a2e', '#4f46e5', '#10b981', '#f43f5e'];
   const monthSales = Number(posSummary.month?.totalSales || 0);
   const weeklySales = Number((posSummary.month?.salesByDay || []).slice(-7).reduce((sum, item) => sum + Number(item.total || item.revenue || 0), 0));
   const targetProgress = monthlySalesTarget > 0 ? (monthSales / monthlySalesTarget) * 100 : 0;
@@ -419,7 +420,7 @@ const AdminDashboard = () => {
     }
   };
 
-  const resolveAssetUrl = (value, fallback = '/placeholder.jpg') => resolveSharedAssetUrl(value, fallback);
+  const resolveAssetUrl = (value, fallback = '/placeholder.svg') => resolveSharedAssetUrl(value, fallback);
 
   if (loading) return <Loader />;
 
@@ -450,13 +451,13 @@ const AdminDashboard = () => {
       </div>
       
       {/* Visitor Stats Grid */}
-      <h3 className="text-lg font-serif text-brand mb-4 mt-8">{t?.dashboard?.visitorAnalytics || 'Visitor Analytics'}</h3>
+      <h3 className="text-lg font-serif text-brand mb-4 mt-8">{ui.visitorAnalytics}</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
         {[
-          { label: t?.dashboard?.visitsToday || 'Visits Today', value: stats.visitorStats?.today || 0, icon: Eye },
-          { label: t?.dashboard?.visitsWeek || 'Visits This Week', value: stats.visitorStats?.week || 0, icon: Eye },
-          { label: t?.dashboard?.visitsMonth || 'Visits This Month', value: stats.visitorStats?.month || 0, icon: Eye },
-          { label: t?.dashboard?.visitsAllTime || 'All-Time Visits', value: stats.visitorStats?.allTime || 0, icon: Eye },
+          { label: ui.visitsToday, value: stats.visitorStats?.today || 0, icon: Eye },
+          { label: ui.visitsWeek, value: stats.visitorStats?.week || 0, icon: Eye },
+          { label: ui.visitsMonth, value: stats.visitorStats?.month || 0, icon: Eye },
+          { label: ui.visitsAllTime, value: stats.visitorStats?.allTime || 0, icon: Eye },
         ].map((stat, idx) => {
           const Icon = stat.icon;
           return (
@@ -475,32 +476,32 @@ const AdminDashboard = () => {
       </div>
 
       {/* Stats Grid */}
-      <h3 className="text-lg font-serif text-brand mb-4">{t?.dashboard?.storeOverview || 'Store Overview'}</h3>
-      <div className="mb-6 rounded-2xl border border-[#eadbca] bg-[linear-gradient(135deg,#fffaf5,#f5eadf)] p-6 shadow-sm">
+      <h3 className="text-lg font-serif text-brand mb-4">{ui.storeOverview}</h3>
+      <div className="mb-6 rounded-2xl border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-6 shadow-sm">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.statsControl}</p>
-            <p className="mt-2 text-sm text-[#6f5b49]">{ui.statsHelp}</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.statsControl}</p>
+            <p className="mt-2 text-sm text-[#4f6280]">{ui.statsHelp}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <label className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.revenueAdjustment}</label>
+              <label className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.revenueAdjustment}</label>
               <input
                 type="number"
                 step="0.01"
                 value={revenueAdjustmentInput}
                 onChange={(e) => setRevenueAdjustmentInput(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[#e3d1bd] bg-white px-3 py-2 text-sm font-semibold text-[#25170f] outline-none transition focus:border-[#8b6914] focus:ring-2 focus:ring-[#8b6914]/15"
+                className="mt-2 w-full rounded-xl border border-[#d3dfee] bg-white px-3 py-2 text-sm font-semibold text-[#0f1f38] outline-none transition focus:border-[#1D6FE0] focus:ring-2 focus:ring-[#1D6FE0]/15"
               />
             </div>
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <label className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.ordersAdjustment}</label>
+              <label className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.ordersAdjustment}</label>
               <input
                 type="number"
                 step="1"
                 value={ordersAdjustmentInput}
                 onChange={(e) => setOrdersAdjustmentInput(e.target.value)}
-                className="mt-2 w-full rounded-xl border border-[#e3d1bd] bg-white px-3 py-2 text-sm font-semibold text-[#25170f] outline-none transition focus:border-[#8b6914] focus:ring-2 focus:ring-[#8b6914]/15"
+                className="mt-2 w-full rounded-xl border border-[#d3dfee] bg-white px-3 py-2 text-sm font-semibold text-[#0f1f38] outline-none transition focus:border-[#1D6FE0] focus:ring-2 focus:ring-[#1D6FE0]/15"
               />
             </div>
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
@@ -518,7 +519,7 @@ const AdminDashboard = () => {
                 type="button"
                 onClick={resetDashboardTotals}
                 disabled={savingAdjustments}
-                className="mt-6 w-full rounded-xl bg-[#8b6914] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#6f5310] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-6 w-full rounded-xl bg-[#1D6FE0] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#6f5310] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {savingAdjustments ? '...' : ui.resetStats}
               </button>
@@ -558,9 +559,9 @@ const AdminDashboard = () => {
       <h3 className="text-lg font-serif text-brand mb-4 mt-10">{ui.posOverview}</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6 mb-8">
         {[
-          { label: language === 'ar' ? 'مبيعات POS اليوم' : language === 'tr' ? 'Bugun POS Satislari' : 'POS Sales Today', value: formatPrice(posSummary.today?.totalSales || 0), tone: 'text-[#25170f] bg-[#fff9f2] border-[#eadbca]' },
-          { label: language === 'ar' ? 'فواتير POS اليوم' : language === 'tr' ? 'Bugun POS Fisleri' : 'POS Invoices Today', value: posSummary.today?.invoices || 0, tone: 'text-[#25170f] bg-white border-[#eadbca]' },
-          { label: language === 'ar' ? 'قطع POS اليوم' : language === 'tr' ? 'Bugun POS Parcalari' : 'POS Pieces Today', value: posSummary.today?.pieces || 0, tone: 'text-[#25170f] bg-white border-[#eadbca]' },
+          { label: language === 'ar' ? 'مبيعات POS اليوم' : language === 'tr' ? 'Bugun POS Satislari' : 'POS Sales Today', value: formatPrice(posSummary.today?.totalSales || 0), tone: 'text-[#0f1f38] bg-[#fff9f2] border-[#dbe3ee]' },
+          { label: language === 'ar' ? 'فواتير POS اليوم' : language === 'tr' ? 'Bugun POS Fisleri' : 'POS Invoices Today', value: posSummary.today?.invoices || 0, tone: 'text-[#0f1f38] bg-white border-[#dbe3ee]' },
+          { label: language === 'ar' ? 'قطع POS اليوم' : language === 'tr' ? 'Bugun POS Parcalari' : 'POS Pieces Today', value: posSummary.today?.pieces || 0, tone: 'text-[#0f1f38] bg-white border-[#dbe3ee]' },
           { label: language === 'ar' ? 'ربح POS اليوم' : language === 'tr' ? 'Bugun POS Kari' : 'POS Profit Today', value: formatPrice(posSummary.today?.estimatedProfit || 0), tone: 'text-emerald-800 bg-emerald-50 border-emerald-100' },
           { label: language === 'ar' ? 'خصومات POS اليوم' : language === 'tr' ? 'Bugun POS Indirimleri' : 'POS Discounts Today', value: formatPrice(posSummary.today?.discountTotal || 0), tone: 'text-amber-800 bg-amber-50 border-amber-100' },
         ].map((item) => (
@@ -571,25 +572,25 @@ const AdminDashboard = () => {
         ))}
       </div>
 
-      <div className="mb-8 rounded-2xl border border-[#eadbca] bg-[linear-gradient(135deg,#fffaf5,#f5eadf)] p-6 shadow-sm">
+      <div className="mb-8 rounded-2xl border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-6 shadow-sm">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.monthlyTarget}</p>
-            <h2 className="mt-2 text-2xl font-serif text-[#25170f]">{ui.monthRevenue}</h2>
-            <p className="mt-2 text-sm text-[#6f5b49]">{ui.targetHelpMonth}</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.monthlyTarget}</p>
+            <h2 className="mt-2 text-2xl font-serif text-[#0f1f38]">{ui.monthRevenue}</h2>
+            <p className="mt-2 text-sm text-[#4f6280]">{ui.targetHelpMonth}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <label className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.monthlyTarget}</label>
-              <input type="number" min="0" value={monthlyTargetInput} onChange={(e) => setMonthlyTargetInput(e.target.value)} placeholder={ui.monthlyPlaceholder} className="mt-2 w-full rounded-xl border border-[#e3d1bd] bg-white px-3 py-2 text-sm font-semibold text-[#25170f] outline-none transition focus:border-[#8b6914] focus:ring-2 focus:ring-[#8b6914]/15" />
+              <label className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.monthlyTarget}</label>
+              <input type="number" min="0" value={monthlyTargetInput} onChange={(e) => setMonthlyTargetInput(e.target.value)} placeholder={ui.monthlyPlaceholder} className="mt-2 w-full rounded-xl border border-[#d3dfee] bg-white px-3 py-2 text-sm font-semibold text-[#0f1f38] outline-none transition focus:border-[#1D6FE0] focus:ring-2 focus:ring-[#1D6FE0]/15" />
             </div>
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.achieved}</p>
-              <p className="mt-2 text-xl font-semibold text-[#25170f]">{formatPrice(monthSales)}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.achieved}</p>
+              <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(monthSales)}</p>
             </div>
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{monthlySalesTarget > 0 && exceededTarget > 0 ? ui.overTarget : ui.remaining}</p>
-              <p className={monthlySalesTarget > 0 && exceededTarget > 0 ? 'mt-2 text-xl font-semibold text-emerald-700' : 'mt-2 text-xl font-semibold text-[#25170f]'}>{monthlySalesTarget > 0 ? formatPrice(exceededTarget > 0 ? exceededTarget : remainingTarget) : '?'}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{monthlySalesTarget > 0 && exceededTarget > 0 ? ui.overTarget : ui.remaining}</p>
+              <p className={monthlySalesTarget > 0 && exceededTarget > 0 ? 'mt-2 text-xl font-semibold text-emerald-700' : 'mt-2 text-xl font-semibold text-[#0f1f38]'}>{monthlySalesTarget > 0 ? formatPrice(exceededTarget > 0 ? exceededTarget : remainingTarget) : '—'}</p>
             </div>
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
               <button type="button" onClick={saveSalesTargets} disabled={savingTargets} className="mt-6 w-full rounded-xl bg-[#1d1730] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#2a2145] disabled:cursor-not-allowed disabled:opacity-60">{savingTargets ? "..." : ui.saveTargets}</button>
@@ -598,8 +599,8 @@ const AdminDashboard = () => {
         </div>
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-medium text-[#6f5b49]">{ui.progress}</span>
-            <span className="font-semibold text-[#25170f]">{monthlySalesTarget > 0 ? (targetProgress.toFixed(1) + "%") : ui.setTargetFirst}</span>
+            <span className="font-medium text-[#4f6280]">{ui.progress}</span>
+            <span className="font-semibold text-[#0f1f38]">{monthlySalesTarget > 0 ? (targetProgress.toFixed(1) + "%") : ui.setTargetFirst}</span>
           </div>
           <div className="h-4 overflow-hidden rounded-full bg-white/80">
             <div className={monthlySalesTarget > 0 && targetProgress >= 100 ? "h-full rounded-full transition-all bg-emerald-500" : "h-full rounded-full transition-all bg-[#1d1730]"} style={{ width: (monthlySalesTarget > 0 ? progressWidth : 0) + "%" }} />
@@ -607,38 +608,38 @@ const AdminDashboard = () => {
         </div>
       </div>
 
-      <div className="mb-8 rounded-2xl border border-[#eadbca] bg-[linear-gradient(135deg,#fffdf9,#efe4d7)] p-6 shadow-sm">
+      <div className="mb-8 rounded-2xl border border-[#dbe3ee] bg-[linear-gradient(135deg,#fbfdff,#efe4d7)] p-6 shadow-sm">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-xs uppercase tracking-[0.3em] text-[#9d7848]">{ui.weeklyTarget}</p>
-            <h2 className="mt-2 text-2xl font-serif text-[#25170f]">{ui.weekRevenue}</h2>
-            <p className="mt-2 text-sm text-[#6f5b49]">{ui.targetHelpWeek}</p>
+            <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.weeklyTarget}</p>
+            <h2 className="mt-2 text-2xl font-serif text-[#0f1f38]">{ui.weekRevenue}</h2>
+            <p className="mt-2 text-sm text-[#4f6280]">{ui.targetHelpWeek}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-4">
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <label className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.weeklyTarget}</label>
-              <input type="number" min="0" value={weeklyTargetInput} onChange={(e) => setWeeklyTargetInput(e.target.value)} placeholder={ui.weeklyPlaceholder} className="mt-2 w-full rounded-xl border border-[#e3d1bd] bg-white px-3 py-2 text-sm font-semibold text-[#25170f] outline-none transition focus:border-[#8b6914] focus:ring-2 focus:ring-[#8b6914]/15" />
+              <label className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.weeklyTarget}</label>
+              <input type="number" min="0" value={weeklyTargetInput} onChange={(e) => setWeeklyTargetInput(e.target.value)} placeholder={ui.weeklyPlaceholder} className="mt-2 w-full rounded-xl border border-[#d3dfee] bg-white px-3 py-2 text-sm font-semibold text-[#0f1f38] outline-none transition focus:border-[#1D6FE0] focus:ring-2 focus:ring-[#1D6FE0]/15" />
             </div>
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{ui.achieved}</p>
-              <p className="mt-2 text-xl font-semibold text-[#25170f]">{formatPrice(weeklySales)}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.achieved}</p>
+              <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(weeklySales)}</p>
             </div>
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <p className="text-xs uppercase tracking-[0.2em] text-[#9d7848]">{weeklySalesTarget > 0 && weeklyExceeded > 0 ? ui.overTarget : ui.remaining}</p>
-              <p className={weeklySalesTarget > 0 && weeklyExceeded > 0 ? 'mt-2 text-xl font-semibold text-emerald-700' : 'mt-2 text-xl font-semibold text-[#25170f]'}>{weeklySalesTarget > 0 ? formatPrice(weeklyExceeded > 0 ? weeklyExceeded : weeklyRemaining) : '?'}</p>
+              <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{weeklySalesTarget > 0 && weeklyExceeded > 0 ? ui.overTarget : ui.remaining}</p>
+              <p className={weeklySalesTarget > 0 && weeklyExceeded > 0 ? 'mt-2 text-xl font-semibold text-emerald-700' : 'mt-2 text-xl font-semibold text-[#0f1f38]'}>{weeklySalesTarget > 0 ? formatPrice(weeklyExceeded > 0 ? weeklyExceeded : weeklyRemaining) : '—'}</p>
             </div>
             <div className="rounded-2xl border border-white/70 bg-white/80 px-4 py-4">
-              <button type="button" onClick={saveSalesTargets} disabled={savingTargets} className="mt-6 w-full rounded-xl bg-[#8b6914] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#725611] disabled:cursor-not-allowed disabled:opacity-60">{savingTargets ? "..." : ui.saveTargets}</button>
+              <button type="button" onClick={saveSalesTargets} disabled={savingTargets} className="mt-6 w-full rounded-xl bg-[#1D6FE0] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#725611] disabled:cursor-not-allowed disabled:opacity-60">{savingTargets ? "..." : ui.saveTargets}</button>
             </div>
           </div>
         </div>
         <div className="mt-5">
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-medium text-[#6f5b49]">{ui.progress}</span>
-            <span className="font-semibold text-[#25170f]">{weeklySalesTarget > 0 ? (weeklyProgress.toFixed(1) + "%") : ui.setTargetFirst}</span>
+            <span className="font-medium text-[#4f6280]">{ui.progress}</span>
+            <span className="font-semibold text-[#0f1f38]">{weeklySalesTarget > 0 ? (weeklyProgress.toFixed(1) + "%") : ui.setTargetFirst}</span>
           </div>
           <div className="h-4 overflow-hidden rounded-full bg-white/80">
-            <div className={weeklySalesTarget > 0 && weeklyProgress >= 100 ? "h-full rounded-full transition-all bg-emerald-500" : "h-full rounded-full transition-all bg-[#8b6914]"} style={{ width: (weeklySalesTarget > 0 ? weeklyProgressWidth : 0) + "%" }} />
+            <div className={weeklySalesTarget > 0 && weeklyProgress >= 100 ? "h-full rounded-full transition-all bg-emerald-500" : "h-full rounded-full transition-all bg-[#1D6FE0]"} style={{ width: (weeklySalesTarget > 0 ? weeklyProgressWidth : 0) + "%" }} />
           </div>
         </div>
       </div>
@@ -658,7 +659,7 @@ const AdminDashboard = () => {
             </div>
             <div className="flex items-center justify-between">
               <span>{ui.bestDay}</span>
-              <span className="font-semibold text-black">{posSummary.month?.bestDay?.date || '?'}</span>
+              <span className="font-semibold text-black">{posSummary.month?.bestDay?.date || '—'}</span>
             </div>
             <div className="flex items-center justify-between">
               <span>{ui.bestDaySales}</span>
@@ -675,7 +676,7 @@ const AdminDashboard = () => {
             {(posSummary.topProducts || []).length ? posSummary.topProducts.map((item, index) => (
               <div key={`${item._id || item.name}-${index}`} className="flex items-center justify-between gap-3 rounded-xl border border-gray-100 px-4 py-3">
                 <div>
-                  <p className="font-semibold text-black">{item.name || '?'}</p>
+                  <p className="font-semibold text-black">{item.name || '—'}</p>
                   <p className="mt-1 text-xs text-gray-500">{item.quantitySold || 0} {ui.sold}</p>
                 </div>
                 <span className="text-sm font-bold text-brand">{formatPrice(item.revenue || 0)}</span>
@@ -765,7 +766,7 @@ const AdminDashboard = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         {/* Line Chart */}
         <div className="bg-white shadow-sm border border-gray-100 rounded-xl p-6 lg:col-span-2">
-          <h3 className="text-lg font-serif text-brand mb-6">Revenue Overview (Last 30 Days)</h3>
+          <h3 className="text-lg font-serif text-brand mb-6">{ui.revenue30}</h3>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
@@ -773,7 +774,7 @@ const AdminDashboard = () => {
                 <XAxis dataKey="date" tick={{fontSize: 12, fill: '#64748b'}} tickLine={false} axisLine={false} />
                 <YAxis tick={{fontSize: 12, fill: '#64748b'}} tickLine={false} axisLine={false} tickFormatter={(val) => formatPrice(val)} />
                 <RechartsTooltip formatter={(value) => formatPrice(value)} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                <Line type="monotone" dataKey="revenue" stroke="#8B6914" strokeWidth={3} dot={{r: 4, fill: '#8B6914', strokeWidth: 0}} activeDot={{r: 6}} />
+                <Line type="monotone" dataKey="revenue" stroke="#1D6FE0" strokeWidth={3} dot={{r: 4, fill: '#1D6FE0', strokeWidth: 0}} activeDot={{r: 6}} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -781,7 +782,7 @@ const AdminDashboard = () => {
 
         {/* Pie Chart */}
         <div className="bg-white shadow-sm border border-gray-100 rounded-xl p-6">
-          <h3 className="text-lg font-serif text-brand mb-6">{t?.dashboard?.ordersByStatus || 'Orders by Status'}</h3>
+          <h3 className="text-lg font-serif text-brand mb-6">{ui.byStatus}</h3>
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -854,7 +855,7 @@ const AdminDashboard = () => {
                   <XAxis type="number" hide />
                   <YAxis dataKey="name" type="category" tick={{fontSize: 10, fill: '#64748b'}} width={100} axisLine={false} tickLine={false} />
                   <RechartsTooltip cursor={{fill: 'transparent'}} />
-                  <Bar dataKey="quantitySold" fill="#8B6914" radius={[0, 4, 4, 0]} barSize={20} />
+                  <Bar dataKey="quantitySold" fill="#1D6FE0" radius={[0, 4, 4, 0]} barSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
@@ -867,26 +868,26 @@ const AdminDashboard = () => {
         <div className="bg-white shadow-sm border border-gray-200 rounded-xl overflow-hidden md:col-span-2">
           <div className="px-6 py-5 border-b border-gray-200 flex justify-between items-center bg-gray-50">
             <h2 className="text-lg font-serif text-black">{t?.dashboard?.recentOrders || 'Recent Orders'}</h2>
-          <Link to="/admin/orders" className="text-sm font-medium text-[#8B6914] hover:text-black transition-colors">
-            {t?.common?.all || 'View All Orders'}
+          <Link to="/admin/orders" className="text-sm font-medium text-[#1D6FE0] hover:text-black transition-colors">
+            {ui.viewAllOrders}
           </Link>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
-                <th className="px-6 py-4 font-medium">Order ID</th>
-                <th className="px-6 py-4 font-medium">Customer</th>
-                <th className="px-6 py-4 font-medium hidden sm:table-cell">Date</th>
-                <th className="px-6 py-4 font-medium hidden sm:table-cell">Total</th>
-                <th className="px-6 py-4 font-medium text-right">Status</th>
+                <th className="px-6 py-4 font-medium">{ui.orderCol}</th>
+                <th className="px-6 py-4 font-medium">{ui.customerCol}</th>
+                <th className="px-6 py-4 font-medium hidden sm:table-cell">{ui.dateCol}</th>
+                <th className="px-6 py-4 font-medium hidden sm:table-cell">{ui.totalCol}</th>
+                <th className="px-6 py-4 font-medium text-right">{ui.statusCol}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
               {recentOrders.length > 0 ? recentOrders.map((order) => (
                 <tr key={order._id} className="hover:bg-gray-50 transition-colors cursor-pointer" onClick={() => window.location.href = `/admin/orders/${order._id}`}>
-                  <td className="px-6 py-4 text-sm font-bold text-brand">#{order._id.substring(order._id.length - 6).toUpperCase()}</td>
-                  <td className="px-6 py-4 text-sm text-gray-700 font-medium">{order.shippingAddress?.fullName || 'N/A'}</td>
+                  <td className="px-6 py-4 text-sm font-bold text-brand">{orderNumber(order)}</td>
+                  <td className="px-6 py-4 text-sm text-gray-700 font-medium">{order.shippingAddress?.fullName || ui.guest}</td>
                   <td className="px-6 py-4 text-sm text-gray-500 hidden sm:table-cell">{new Date(order.createdAt).toLocaleDateString()}</td>
                   <td className="px-6 py-4 text-sm font-bold text-gray-700 hidden sm:table-cell">{formatPrice(order.totalAmount || order.total || 0)}</td>
                   <td className="px-6 py-4 text-sm text-right">
@@ -897,7 +898,7 @@ const AdminDashboard = () => {
                       order.status === 'pending_payment' ? 'bg-red-600 text-white' :
                       'bg-yellow-100 text-yellow-800'
                     }`}>
-                      {order.status === 'pending_payment' ? '● Pending Payment' : order.status}
+                      {orderStatusLabel(order.status, language)}
                     </span>
                   </td>
                 </tr>

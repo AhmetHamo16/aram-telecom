@@ -1,14 +1,17 @@
 const mongoose = require('mongoose');
 
 const settingSchema = new mongoose.Schema({
+  cashierDiscountCap: { type: Number, min: 0, max: 100, default: 10 },
+  codMaximum: { type: Number, min: 0, default: 0 },
+  codDailyLimit: { type: Number, min: 0, validate: Number.isSafeInteger, default: 0 },
   storeName: {
     type: String,
-    default: 'Melora Luxury',
+    default: 'ARAM Telecom',
     required: true
   },
   storeEmail: {
     type: String,
-    default: 'support@melora.com',
+    default: 'info@aram-telecom.com',
     required: true
   },
   currency: {
@@ -47,21 +50,10 @@ const settingSchema = new mongoose.Schema({
     default: 'custom',
     enum: ['custom', 'message', 'luxury', 'classic', 'soft']
   },
-  iban: {
-    type: String,
-    default: ''
-  },
-  accountHolder: {
-    type: String,
-    default: ''},
   maintenanceMode: {
     type: Boolean,
     default: false
   },
-  paymentMethods: {
-    card: { type: Boolean, default: true },
-    cod: { type: Boolean, default: true }
-  }
 }, { timestamps: true });
 
 settingSchema.index({ updatedAt: -1 });

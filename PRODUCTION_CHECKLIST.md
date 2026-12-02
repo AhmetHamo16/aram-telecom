@@ -1,35 +1,33 @@
-# Melora Production Checklist
+# ARAM Telecom – Production Checklist
 
-## Before Deploy
-- Set a new strong `JWT_SECRET`.
-- Set a new strong `JWT_REFRESH_SECRET`.
-- Fill `backend/.env` from `backend/.env.example`.
-- Fill `frontend/.env` from `frontend/.env.example`.
-- Make sure `CLIENT_URL` points to the real storefront domain.
-- Add `CLIENT_URLS` if you will use both `www` and non-`www`.
-- Verify `storeEmail`, `iban`, and `accountHolder` from admin settings.
+## Before deploy
+- [ ] New strong `JWT_SECRET` and `JWT_REFRESH_SECRET`.
+- [ ] `backend/.env` and `frontend/.env` filled from the `.env.example` files.
+- [ ] `CLIENT_URL`, `SITE_URL` and `VITE_SITE_URL` point to the real store domain.
+- [ ] `RESEND_FROM` uses a domain verified in Resend (or SMTP settings are filled).
+- [ ] `npm run setup:catalog` has been run once.
+- [ ] Admin and cashier accounts created with `npm run create:staff` (strong passwords).
+- [ ] In the admin panel: store email, phone, WhatsApp number, address, IBAN and account holder.
 
-## Recommended Server Setup
-- Run the backend behind `pm2` using [ecosystem.config.cjs](C:\Users\Lenovo\Desktop\Melora\luxbag\ecosystem.config.cjs).
-- Put Nginx or a reverse proxy in front of the Node server.
-- Enable HTTPS on the domain.
-- Keep MongoDB Atlas IP rules updated for your server.
-- Use [nginx.melora.conf.example](C:\Users\Lenovo\Desktop\Melora\luxbag\nginx.melora.conf.example) as a starting point.
+## Server
+- [ ] Backend runs under `pm2` (`ecosystem.config.cjs`).
+- [ ] Nginx in front (`nginx.aram.conf.example`) with HTTPS.
+- [ ] MongoDB Atlas IP access list limited to the server.
 
-## Health Checks
-- API root: `GET /`
-- Liveness: `GET /healthz`
-- Readiness: `GET /readyz`
+## Health checks
+- `GET /` – API banner
+- `GET /healthz` – liveness
+- `GET /readyz` – readiness
 
 ## Security
-- Never upload `.env` files.
-- Never upload `seed_output.txt` or temporary scripts.
-- Keep admin credentials private and change them after first deployment.
-- Restrict Atlas `IP Access List` to the server IP later when you are ready.
+- Never commit `.env` files.
+- Change staff passwords after handing over accounts.
+- Product cost prices are only returned to admin and cashier accounts.
 
-## Final Verification
-- Test login, cart, checkout, IBAN upload, and admin order review.
-- Test one coupon with percentage discount.
-- Test one fixed-amount coupon in `₺`.
-- Test one `Free Shipping` coupon.
-- Verify images load from `/uploads`.
+## Final verification
+- [ ] Browse each section: phones, used phones, PlayStation, accessories.
+- [ ] Add to cart → checkout (cash on delivery) → order appears in admin.
+- [ ] Apply a coupon at checkout as a guest.
+- [ ] Change an order status and confirm the customer receives the email.
+- [ ] Cashier: open a shift, make a sale, close the shift.
+- [ ] Product images load (Cloudinary).

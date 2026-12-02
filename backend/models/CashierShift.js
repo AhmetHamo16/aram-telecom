@@ -68,6 +68,8 @@ const cashierShiftSchema = new mongoose.Schema(
       type: Number,
       default: 0
     },
+    refunds: { type:Number, default:0 },
+    pendingWrites: {type:Number,default:0},
     discountTotal: {
       type: Number,
       default: 0
