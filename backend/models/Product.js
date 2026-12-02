@@ -142,6 +142,13 @@ const productSchema = new mongoose.Schema({
 const unique = (values) => [...new Set(values.map((value) => String(value || '').trim()).filter(Boolean))];
 
 productSchema.pre('validate', function () {
+  for (const field of ['name', 'description']) {
+    const value = this[field] || {};
+    if (!String(value.en || '').trim()) {
+      const fallback = [value.ar, value.tr].map((v) => String(v || '').trim()).find(Boolean);
+      if (fallback) this.set(`${field}.en`, fallback);
+    }
+  }
   if (this.specs?.brand && !this.brand) this.brand = this.specs.brand;
   if (this.specs?.condition && CONDITIONS.includes(this.specs.condition)) this.condition = this.specs.condition;
 

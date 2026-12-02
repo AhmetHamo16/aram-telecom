@@ -237,8 +237,8 @@ const AdminSettings = () => {
             </div>
             {Object.entries({
               cashierDiscountCap:{en:'Maximum cashier discount (%)',ar:'حد خصم الكاشير (%)',tr:'Azami kasiyer indirimi (%)'},
-              codMaximum:{en:'COD maximum (0: off)',ar:'الحد الأعلى للطلب (0: معطّل)',tr:'Sipariş üst sınırı (0: kapalı)'},
-              codDailyLimit:{en:'Open orders per phone per UTC day (0: off)',ar:'طلبات الهاتف المفتوحة يومياً بتوقيت UTC (0: معطّل)',tr:'Telefon başına günlük açık sipariş (UTC; 0: kapalı)'}
+              codMaximum:{en:'Max cash-on-delivery order total (0: no limit)',ar:'أعلى مبلغ لطلب الدفع عند الاستلام بالليرة (0: بدون حد)',tr:'Kapıda ödeme sipariş üst tutarı (0: sınırsız)'},
+              codDailyLimit:{en:'Max open orders per phone number per day (0: no limit)',ar:'أقصى عدد طلبات مفتوحة لنفس رقم الهاتف في اليوم (0: بدون حد)',tr:'Telefon numarası başına günlük açık sipariş (0: sınırsız)'}
             }).map(([key,labels])=><label key={key}>{labels[language]}<input type="number" name={key} min="0" max={key==='cashierDiscountCap'?100:undefined} step={key==='codDailyLimit'?1:0.01} required value={formData[key]} onChange={handleChange}/></label>)}
             <div>
               <label className="mb-1 block text-sm font-medium">{ui.supportEmail}</label>
