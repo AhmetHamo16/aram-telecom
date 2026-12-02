@@ -322,3 +322,62 @@
 .aram-price-row strong { border-radius: 999px; background: #fff1e6; color: #b4480a; padding: .45rem .9rem; font-size: .95rem; font-weight: 800; }
 .aram-catalog .aram-hero-copy h1 { color: #fff; -webkit-text-fill-color: #fff; background: none; }
 @media (max-width:767px) { body:has(.aram-buy-bar) .aram-wa-floating { display: none !important; } }
+
+/* ── Product card (shared: home, brand pages, related products) ── */
+.aram-card { display: flex; flex-direction: column; height: 100%; background: var(--bg-card, #fff); border: 1px solid #e3eaf3; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 22px rgba(15,42,77,.06); transition: box-shadow .25s, transform .25s; }
+.aram-card:hover { box-shadow: 0 14px 34px rgba(15,42,77,.13); transform: translateY(-3px); }
+.aram-card-media { position: relative; aspect-ratio: 1; background: #fff; }
+.aram-card-media img { width: 100%; height: 100%; object-fit: contain; padding: 14px; transition: transform .5s; }
+.aram-card:hover .aram-card-media img { transform: scale(1.04); }
+.aram-card-heart { position: absolute; top: 10px; inset-inline-end: 10px; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: #0f2a4d; border: 1px solid #e3eaf3; box-shadow: 0 2px 8px rgba(15,42,77,.08); }
+.aram-card-heart[aria-pressed="true"] { color: #dc2626; }
+.aram-card-badges { position: absolute; top: 10px; inset-inline-start: 10px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.aram-card-badges span { border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; color: #fff; }
+.aram-card-badges .is-sale { background: #dc2626; }
+.aram-card-badges .is-used { background: #e56b00; }
+.aram-card-badges .is-new { background: #2563eb; }
+.aram-card-badges .is-best { background: #0f2a4d; }
+.aram-card-badges .is-soon { background: #f59e0b; }
+.aram-card-body { display: flex; flex: 1; flex-direction: column; gap: 6px; padding: 12px 14px 14px; }
+.aram-card-body h3 { margin: 0; font-size: 15px; font-weight: 800; line-height: 1.4; color: var(--text-primary, #0f1f38); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aram-card-body h3 a { color: inherit; text-decoration: none; }
+.aram-card-desc { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--text-secondary, #5b6f8c); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.aram-card-colors { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
+.aram-card-colors span { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(15,42,77,.2); box-shadow: inset 0 0 0 2px #fff; }
+.aram-card-price { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 2px; }
+.aram-card-price strong { font-size: 17px; font-weight: 900; color: #1d4ed8; }
+.aram-card-price del { font-size: 12.5px; color: #94a3b8; }
+.aram-card-stock { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 700; color: #059669; }
+.aram-card-stock span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.aram-card-stock.is-low { color: #d97706; }
+.aram-card-stock.is-out { color: #94a3b8; }
+.aram-card-actions { display: flex; flex-direction: column; gap: 8px; margin-top: auto; padding-top: 6px; }
+.aram-card-buy, .aram-card-more { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; border-radius: 12px; font-size: 14px; font-weight: 800; text-decoration: none; transition: background .2s, border-color .2s; }
+.aram-card-buy { background: #ffb900; color: #111827; border: 0; cursor: pointer; }
+.aram-card-buy:hover { background: #f59e0b; }
+.aram-card-buy:disabled { background: #e5e7eb; color: #94a3b8; cursor: not-allowed; }
+.aram-card-more { background: transparent; color: var(--text-primary, #0f1f38); border: 1px solid #dbe3ee; }
+.aram-card-more:hover { border-color: #0f2a4d; }
+.aram-card-buy:focus-visible, .aram-card-more:focus-visible, .aram-card-heart:focus-visible { outline: 3px solid #53a5eb; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .aram-card { border-radius: 16px; }
+  .aram-card-body { padding: 10px; }
+  .aram-card-body h3 { font-size: 13.5px; }
+  .aram-card-desc { display: none; }
+  .aram-card-buy, .aram-card-more { min-height: 38px; font-size: 12.5px; border-radius: 10px; }
+}
+.dark .aram-card, [data-theme="dark"] .aram-card { border-color: #2a4a72; }
+.dark .aram-card-media, [data-theme="dark"] .aram-card-media { background: #f8fbff; }
+
+/* Home shelves: reference-style headers and a 4-column grid */
+.aram-home-shelf > header { align-items: flex-end; padding-bottom: .9rem; border-bottom: 1px solid var(--border-color, #dbe3ee); margin-bottom: 1.25rem; }
+.aram-shelf-kicker { display: flex; align-items: center; gap: .5rem; margin-bottom: .3rem; font-size: .72rem; font-weight: 800; letter-spacing: .16em; color: #1d4f8f; }
+.aram-shelf-kicker::before { content: ''; width: 28px; height: 3px; border-radius: 3px; background: #ffb900; }
+.aram-home-shelf header a { display: inline-flex; align-items: center; gap: .4rem; flex-shrink: 0; background: #0f1f38; color: #fff; padding: .6rem 1.1rem; border-radius: 999px; font-size: .88rem; text-decoration: none; transition: background .2s; }
+.aram-home-shelf header a:hover { background: #1d4f8f; }
+[dir="ltr"] .aram-dir-icon { transform: scaleX(-1); }
+.aram-shelf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 1000px) { .aram-shelf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .aram-shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .aram-home-shelf h2 { font-size: 1.3rem; } .aram-home-shelf header a { padding: .5rem .85rem; font-size: .8rem; } }
+.aram-shelf-grid .aram-reveal { height: 100%; }
+.aram-card-body h3, .aram-card-desc { text-align: center; }
