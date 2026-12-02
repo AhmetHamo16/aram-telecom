@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import {
   LayoutGrid, Smartphone, Tablet, Watch, BatteryCharging,
   Cable, Headphones, Shield, Plug, Gamepad2, RefreshCcw,
-  PackageSearch, Search, ChevronRight, Zap, ArrowDown, SlidersHorizontal, X, Banknote, MessageCircle,
+  PackageSearch, Search, ChevronRight, Zap, ArrowDown, SlidersHorizontal, X, Banknote, MessageCircle, ArrowLeft,
 } from 'lucide-react';
 import ProductCard from '../../components/product/ProductCard';
 import ProductComparison from '../../components/product/ProductComparison';
@@ -336,8 +336,8 @@ export default function Storefront({ storefront = false }) {
         <div className="aram-home-shelves">
           {arrivals.length > 0 && (
             <section className="aram-home-shelf">
-              <header><h2>{['', 'وصل حديثاً', 'New arrivals', 'Yeni gelenler'][column]}</h2><Link to="/shop">{copy[2]}</Link></header>
-              <div className="aram-shelf-grid aram-arrivals">{arrivals.map((item,i) => <RevealCard key={item._id} delay={i * 35}><ProductCard product={item} showOptions /></RevealCard>)}</div>
+              <header><div><span className="aram-shelf-kicker">ARAM TELECOM</span><h2>{['', 'وصل حديثاً', 'New arrivals', 'Yeni gelenler'][column]}</h2></div><Link to="/shop">{['', 'عرض الكل', 'View all', 'Tümünü gör'][column]} <ArrowLeft size={16} className="aram-dir-icon" /></Link></header>
+              <div className="aram-shelf-grid aram-arrivals">{arrivals.map((item,i) => <RevealCard key={item._id} delay={i * 35}><ProductCard product={item} /></RevealCard>)}</div>
             </section>
           )}
           {[...sections].sort(([a], [b]) => Number(b === 'cases') - Number(a === 'cases')).map(([key, ...names]) => {
@@ -345,7 +345,7 @@ export default function Storefront({ storefront = false }) {
             if (!items?.length) return null;
             return (
               <section key={key} className="aram-home-shelf">
-                <header><h2>{names[column - 1]}</h2><Link to={'/shop?category=' + key}>{['', 'عرض الكل', 'View all', 'Tümünü gör'][column]}</Link></header>
+                <header><div><span className="aram-shelf-kicker">ARAM TELECOM</span><h2>{names[column - 1]}</h2></div><Link to={'/shop?category=' + key}>{['', 'عرض الكل', 'View all', 'Tümünü gör'][column]} <ArrowLeft size={16} className="aram-dir-icon" /></Link></header>
                 <div className="aram-shelf-grid">{items.map((item,i) => <RevealCard key={item._id} delay={Math.min(i * 35,200)}><ProductCard product={item} /></RevealCard>)}</div>
               </section>
             );
@@ -552,7 +552,7 @@ export default function Storefront({ storefront = false }) {
                   disabled={compared.length === 2 && !compared.some(item => item._id === p._id)}
                   onChange={() => setCompared(prev => prev.some(item => item._id === p._id) ? prev.filter(item => item._id !== p._id) : [...prev, p].slice(0,2))} />
                   {{ar:'مقارنة',en:'Compare',tr:'Karşılaştır'}[language]}</label>
-                <ProductCard product={p} showOptions />
+                <ProductCard product={p} />
               </RevealCard>
             ))}
           </div>
