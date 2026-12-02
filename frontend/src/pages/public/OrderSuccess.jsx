@@ -10,11 +10,11 @@ const STATUS_FLOW = [
   'pending_payment',
   'pending',
   'confirmed',
-  'processing',
-  'out_for_delivery',
   'shipped',
   'delivered',
 ];
+// Older orders may carry these intermediate statuses; show them on the matching step.
+const FLOW_ALIAS = { processing: 'confirmed', out_for_delivery: 'shipped' };
 
 const STATUS_THEMES = {
   pending_payment: {
@@ -104,7 +104,7 @@ const OrderSuccess = () => {
       description:
         'رحلة طلبكم مع ARAM بدأت الآن. من هذه الصفحة يمكنكم متابعة الحالة الحالية، تفاصيل الطلب، وأي تحديث جديد لحظة بلحظة.',
       eyebrow: 'ARAM ORDER',
-      heroNote: 'تجربة متابعة أفخم، أوضح، وأكثر رقيًا.',
+      heroNote: 'تابع طلبك بسهولة في كل خطوة.',
       viewOrders: 'متابعة الطلب',
       continueShopping: 'متابعة التسوق',
       loadingStatus: 'جاري تحميل حالة الطلب...',
@@ -248,14 +248,15 @@ const OrderSuccess = () => {
   }[language] || `Hello ARAM, I need support with my order${id ? `: ${id}` : ''}`;
 
   const timelineSteps = (() => {
-    const currentIndex = STATUS_FLOW.indexOf(currentStatus);
+    const flowStatus = FLOW_ALIAS[currentStatus] || currentStatus;
+    const currentIndex = STATUS_FLOW.indexOf(flowStatus);
     const finalIndex = currentIndex === -1 ? 1 : currentIndex;
 
-    return STATUS_FLOW.filter((status) => status !== 'pending_payment' || currentStatus === 'pending_payment')
+    return STATUS_FLOW.filter((status) => status !== 'pending_payment' || flowStatus === 'pending_payment')
       .map((status, index) => {
         const stepIndex = STATUS_FLOW.indexOf(status);
         const reached = currentStatus === 'cancelled' ? false : stepIndex <= finalIndex;
-        const active = status === currentStatus;
+        const active = status === flowStatus;
         return {
           key: status,
           label: statusLabels[status] || status,

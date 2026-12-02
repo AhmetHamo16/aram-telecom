@@ -378,7 +378,7 @@ const ProductDetail = () => {
   // SEO & Dynamic Meta Tags
   useEffect(() => {
     if (product) {
-      const prodName = product.name?.en || 'ARAM';
+      const prodName = product.name?.[language] || product.name?.en || 'ARAM';
       document.title = `${prodName} | ARAM`;
       
       const metaDesc = document.querySelector('meta[name="description"]');
@@ -437,7 +437,7 @@ const ProductDetail = () => {
       const ld = document.querySelector('#product-jsonld');
       if (ld) ld.remove();
     };
-  }, [product, resolveAssetUrl]);
+  }, [product, resolveAssetUrl, language]);
 
   if (loading) return <Loader />;
   if (!product) return <div className="text-center py-20 text-xl font-serif">{ui.notFound}</div>;
@@ -952,7 +952,7 @@ const ProductDetail = () => {
         </div>
       </div>
       
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#cadcf0] bg-white/96 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_rgba(25,58,99,0.12)] backdrop-blur-md md:hidden">
+      <div className="aram-buy-bar fixed inset-x-0 bottom-0 z-40 border-t border-[#cadcf0] bg-white/96 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_rgba(25,58,99,0.12)] backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-2">
           <div className="min-w-0 flex-1">
             <div className="truncate text-[10px] uppercase tracking-[0.16em] text-[#235397]">{name}</div>
