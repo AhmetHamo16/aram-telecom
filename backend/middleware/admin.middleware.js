@@ -6,7 +6,7 @@ const trackAdminActivity = (req, res) => {
   res.on('finish', async () => {
     if (res.statusCode >= 200 && res.statusCode < 400) {
       try {
-        let details = JSON.stringify(req.body || {});
+        let details = JSON.stringify(req.body || {}, (key, value) => (/password|token|secret/i.test(key) ? '[hidden]' : value));
         if (details.length > 200) details = details.substring(0, 200) + '...';
         await AdminActivityLog.create({
           admin: req.user._id,

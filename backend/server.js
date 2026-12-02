@@ -31,8 +31,8 @@ app.use(cors({
     },
     credentials: true,
 }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
 const path = require('path');
@@ -89,7 +89,7 @@ app.get('/sitemap.xml', async (req, res) => {
   try {
      const mongoose = require('mongoose');
      const Product = mongoose.model('Product');
-     const products = await Product.find({}).select('slug _id updatedAt');
+     const products = await Product.find({ isActive: true }).select('slug _id updatedAt');
      const siteUrl = (process.env.SITE_URL || process.env.CLIENT_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
      let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -136,12 +136,15 @@ app.use('/api/settings', settingRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/security', securityRoutes);
 app.use('/api/reviews', reviewRoutes);
-app.use('/api/analytics', analyticsRoutes);
+app.use('/api/analytics', apiLimiter.publicWriteLimiter, analyticsRoutes);
 
 // Error Handler Middleware
 app.use((err, req, res, next) => {
     if (err.code === 'CORS_ORIGIN_DENIED') {
         return res.status(403).json({ code: err.code, message: err.message });
+    }
+    if (err.name === 'MulterError' || /Only image files/.test(err.message || '')) {
+        return res.status(400).json({ code: 'INVALID_UPLOAD', message: err.message });
     }
     const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
     res.status(statusCode).json({

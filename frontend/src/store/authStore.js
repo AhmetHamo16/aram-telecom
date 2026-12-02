@@ -1,6 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { authService } from '../services/authService';
+import { apiErrorMessage } from '../utils/apiErrors';
+import useLangStore from './useLangStore';
 
 const useAuthStore = create(
   persist(
@@ -17,7 +19,7 @@ const useAuthStore = create(
           set({ user: data.data, isAuthenticated: true, isLoading: false });
           return true;
         } catch (error) {
-          set({ error: error.response?.data?.message || 'Login failed', isLoading: false });
+          set({ error: apiErrorMessage(error, useLangStore.getState().language, 'Login failed'), isLoading: false });
           return false;
         }
       },

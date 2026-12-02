@@ -38,8 +38,19 @@ userSchema.pre('save', async function() {
 
 // Match user password
 userSchema.methods.matchPassword = async function(enteredPassword) {
+  if (typeof enteredPassword !== 'string' || !this.password) return false;
   return await bcrypt.compare(enteredPassword, this.password);
 };
+
+// Password hashes and reset tokens never leave the API.
+const hideSecrets = (_doc, ret) => {
+  delete ret.password;
+  delete ret.resetPasswordToken;
+  delete ret.resetPasswordExpire;
+  return ret;
+};
+userSchema.set('toJSON', { transform: hideSecrets });
+userSchema.set('toObject', { transform: hideSecrets });
 
 userSchema.methods.createPasswordResetToken = function() {
   const resetToken = crypto.randomBytes(32).toString('hex');

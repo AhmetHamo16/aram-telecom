@@ -25,8 +25,10 @@ const {
 const { protect, optionalAuth } = require('../middleware/auth.middleware');
 const { admin, adminOrCashier } = require('../middleware/admin.middleware');
 
+const { publicWriteLimiter } = require('../middleware/rateLimit.middleware');
+
 router.route('/')
-  .post(optionalAuth, createOrder)
+  .post(publicWriteLimiter, optionalAuth, createOrder)
   .get(protect, admin, getOrders);
 
 router.route('/myorders')

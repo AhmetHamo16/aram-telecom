@@ -17,6 +17,12 @@ const parseCategoryPayload = (body = {}) => {
     delete parsed[key];
   });
 
+  // Never accept Mongo operators or internal fields from the request body.
+  Object.keys(parsed).forEach((key) => {
+    if (key.startsWith('$') || ['_id', '__v', 'createdAt', 'updatedAt'].includes(key)) delete parsed[key];
+  });
+  delete parsed.image;
+
   return parsed;
 };
 
