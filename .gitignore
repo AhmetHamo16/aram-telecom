@@ -16,3 +16,4 @@ tmp-*.js
 seed_output.txt
 
 .vercel
+.codex-logs/
