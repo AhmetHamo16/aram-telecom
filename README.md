@@ -3,6 +3,22 @@
 Online store, admin panel and in-store cashier (POS) for a phone shop: new and used phones, PlayStation and mobile accessories.
 Arabic, English and Turkish, with full right-to-left support.
 
+![Storefront](docs/screenshots/store-home.png)
+
+## Screenshots
+
+| Admin dashboard | Product management |
+|---|---|
+| ![Admin dashboard](docs/screenshots/admin-dashboard.png) | ![Products with options, stock and barcodes](docs/screenshots/admin-products.png) |
+
+| Cashier (POS) with barcode scanner | Product page |
+|---|---|
+| ![Cashier POS](docs/screenshots/pos.png) | ![Product page](docs/screenshots/product.png) |
+
+<p align="center"><img src="docs/screenshots/store-mobile-ar.png" alt="Arabic mobile storefront (right-to-left)" width="300" /></p>
+
+<p align="center"><sub>Screenshots use sample demo data.</sub></p>
+
 ## Features
 
 **Store**
