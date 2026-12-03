@@ -1,5 +1,17 @@
-// Fallback only: the live number comes from Admin → Content → WhatsApp.
-export const STORE_WHATSAPP_NUMBER = String(import.meta.env.VITE_WHATSAPP_NUMBER || '905057777723').replace(/\D/g, '');
+// Store contact details. Fallbacks only: the live values come from Admin → Content.
+export const STORE_WHATSAPP_NUMBER = String(import.meta.env.VITE_WHATSAPP_NUMBER || '905055600066').replace(/\D/g, '');
+export const STORE_EMAIL = 'aramtelekom@gmail.com';
+export const STORE_PHONE = '05055600066';
+
+// "05055600066" -> "0505 560 00 66" (Turkish mobile format); other values are shown as typed.
+export const formatPhone = (value) => {
+  const digits = String(value || '').replace(/\D/g, '');
+  const local = digits.startsWith('90') && digits.length === 12 ? `0${digits.slice(2)}` : digits;
+  return local.length === 11 && local.startsWith('0')
+    ? `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7, 9)} ${local.slice(9)}`
+    : String(value || '');
+};
+export const toTelUrl = (value) => `tel:+${normalizeWhatsAppNumber(value)}`;
 export const STORE_INSTAGRAM_URL = 'https://www.instagram.com/aram_telecom';
 export const STORE_TIKTOK_URL = 'https://www.tiktok.com/@aram_telecom';
 

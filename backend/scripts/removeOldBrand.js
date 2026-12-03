@@ -1,4 +1,5 @@
-// Removes the old "Melora" brand from the database (settings, page content, categories, products).
+// Removes the old "Melora" brand from the database (settings, page content, categories, products)
+// and fills in the ARAM store contact details (email, phone, WhatsApp) where they are missing.
 //
 //   npm run cleanup:brand            -> report only, changes nothing
 //   npm run cleanup:brand -- --apply -> apply the changes
@@ -18,7 +19,9 @@ const Order = require('../models/Order');
 const APPLY = process.argv.includes('--apply');
 const OLD = /melora|ميلورا|ميلوره/i;
 const STORE_NAME = 'ARAM Telecom';
-const STORE_EMAIL = 'info@aram-telecom.com';
+const STORE_EMAIL = 'aramtelekom@gmail.com';
+const STORE_CONTACT = { email: STORE_EMAIL, phone: '05055600066', whatsapp: '905055600066' };
+const PLACEHOLDER_EMAIL = 'info@aram-telecom.com';
 
 // Replace the brand word only; the rest of the text stays as the admin wrote it.
 const rebrand = (text) => text
@@ -52,7 +55,7 @@ async function run() {
   for (const settings of await Setting.find()) {
     const updates = {};
     if (OLD.test(settings.storeName || '')) updates.storeName = STORE_NAME;
-    if (OLD.test(settings.storeEmail || '')) updates.storeEmail = STORE_EMAIL;
+    if (OLD.test(settings.storeEmail || '') || settings.storeEmail === PLACEHOLDER_EMAIL) updates.storeEmail = STORE_EMAIL;
     if (Object.keys(updates).length) {
       console.log('settings:', JSON.stringify(updates));
       if (APPLY) await Setting.updateOne({ _id: settings._id }, { $set: updates });
@@ -67,6 +70,20 @@ async function run() {
     if (changes.length) {
       changes.forEach((line) => console.log('content', line));
       if (APPLY) await Content.updateOne({ _id }, { $set: next });
+    }
+  }
+
+  // Store contact details (only fields that are empty or still point to the old brand)
+  for (const content of await Content.find().lean()) {
+    const info = content.contactInfo || {};
+    const set = {};
+    for (const [key, value] of Object.entries(STORE_CONTACT)) {
+      const current = String(info[key] || '');
+      if (!current || OLD.test(current) || current === PLACEHOLDER_EMAIL || current.replace(/\D/g, '').endsWith('5057777723')) set[`contactInfo.${key}`] = value;
+    }
+    if (Object.keys(set).length) {
+      console.log('contact:', JSON.stringify(set));
+      if (APPLY) await Content.updateOne({ _id: content._id }, { $set: set });
     }
   }
 

@@ -19,6 +19,10 @@ Required:
 Email (order status and password reset):
 - Resend: `RESEND_API_KEY` and `RESEND_FROM` (an address on a domain verified in Resend), or
 - SMTP: `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_SECURE`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`
+- Until the domain is ready, Gmail SMTP works: `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=465`, `EMAIL_USER=aramtelekom@gmail.com`, `EMAIL_PASS` = a Google *app password* (Google account → Security → 2-Step Verification → App passwords).
+- `STORE_EMAIL=aramtelekom@gmail.com`: customer replies to store emails go to this inbox.
+
+Store contact: email `aramtelekom@gmail.com`, phone / WhatsApp `0505 560 00 66`. `npm run cleanup:brand -- --apply` fills them in where they are empty; they can be changed later in Admin → Content.
 
 Images: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`.
 
@@ -36,7 +40,7 @@ npm run setup:catalog          # creates the store categories (phones, used phon
 npm run cleanup:brand          # report of old "Melora" texts; add -- --apply to replace them
 npm run cleanup:bags           # report of old bag products/categories; add -- --apply to delete them
 $env:STAFF_PASSWORD = "a-strong-password"
-npm run create:staff -- --role admin --email your.name@gmail.com --name "Owner"
+npm run create:staff -- --role admin --email aramtelekom@gmail.com --name "ARAM"
 npm run create:staff -- --role cashier --email cashier@your-domain.com --name "Cashier"
 ```
 `setup:catalog` only adds missing categories and `create:staff` never deletes users, so both are safe to re-run.
