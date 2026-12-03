@@ -6,6 +6,7 @@ import { categoryService } from '../../../services/categoryService';
 import useTranslation from '../../../hooks/useTranslation';
 import useCurrencyStore from '../../../store/useCurrencyStore';
 import toast from 'react-hot-toast';
+import { printBarcodeLabels, productLabels } from '../../../utils/barcode';
 import ConfirmationModal from '../../../components/shared/ConfirmationModal';
 import { getProductFallbackImage, resolveProductImage } from '../../../utils/assets';
 
@@ -67,89 +68,16 @@ const ProductList = () => {
     }
   };
 
-  const code39Patterns = {
-    '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn',
-    '4': 'nnnwwnnnw', '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw',
-    '8': 'wnnwnnwnn', '9': 'nnwwnnwnn', 'A': 'wnnnnwnnw', 'B': 'nnwnnwnnw',
-    'C': 'wnwnnwnnn', 'D': 'nnnnwwnnw', 'E': 'wnnnwwnnn', 'F': 'nnwnwwnnn',
-    'G': 'nnnnnwwnw', 'H': 'wnnnnwwnn', 'I': 'nnwnnwwnn', 'J': 'nnnnwwwnn',
-    'K': 'wnnnnnnww', 'L': 'nnwnnnnww', 'M': 'wnwnnnnwn', 'N': 'nnnnwnnww',
-    'O': 'wnnnwnnwn', 'P': 'nnwnwnnwn', 'Q': 'nnnnnnwww', 'R': 'wnnnnnwwn',
-    'S': 'nnwnnnwwn', 'T': 'nnnnwnwwn', 'U': 'wwnnnnnnw', 'V': 'nwwnnnnnw',
-    'W': 'wwwnnnnnn', 'X': 'nwnnwnnnw', 'Y': 'wwnnwnnnn', 'Z': 'nwwnwnnnn',
-    '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '$': 'nwnwnwnnn',
-    '/': 'nwnwnnnwn', '+': 'nwnnnwnwn', '%': 'nnnwnwnwn', '*': 'nwnnwnwnn'
-  };
-
-  const buildCode39Svg = (rawValue) => {
-    const encoded = `*${String(rawValue || '').toUpperCase()}*`;
-    let x = 12;
-    const elements = [];
-
-    encoded.split('').forEach((char) => {
-      const pattern = code39Patterns[char] || code39Patterns['-'];
-      pattern.split('').forEach((token, index) => {
-        const isBar = index % 2 === 0;
-        const width = token === 'w' ? 6 : 2;
-        if (isBar) {
-          elements.push(`<rect x="${x}" y="12" width="${width}" height="96" fill="#0f1f38" rx="0.5" />`);
-        }
-        x += width;
-      });
-      x += 2;
-    });
-
-    const width = x + 12;
-    return `
-      <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="152" viewBox="0 0 ${width} 152">
-        <rect width="100%" height="100%" fill="#fbfdff" />
-        ${elements.join('')}
-        <text x="${width / 2}" y="138" text-anchor="middle" font-family="monospace" font-size="14" letter-spacing="2" fill="#0f1f38">${encoded}</text>
-      </svg>
-    `;
-  };
-
   const printBarcodeLabel = (product) => {
-    const barcode = String(product?.specs?.barcode || '').trim();
-    if (!barcode) {
-      toast.error(ui.barcodeMissing);
-      return;
-    }
-
     const name = getLocalizedValue(product?.name) || ui.unknown;
-    const svgMarkup = buildCode39Svg(barcode);
-    const labelWindow = window.open('', '_blank', 'width=420,height=620');
-    if (!labelWindow) return;
-
-    labelWindow.document.write(`
-      <html>
-        <head>
-          <title>${ui.barcodeLabel}</title>
-          <style>
-            body { margin: 0; padding: 28px; font-family: Arial, sans-serif; background: #f1f5fa; color: #0f1f38; }
-            .label { background: #fbfdff; border: 1px solid #e6d7c5; border-radius: 24px; padding: 24px; box-shadow: 0 16px 40px rgba(15,31,56, 0.08); }
-            .eyebrow { font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase; color: #235397; margin-bottom: 14px; }
-            h1 { font-size: 24px; margin: 0 0 10px; line-height: 1.4; }
-            .meta { margin-top: 14px; font-size: 13px; color: #6d5a48; }
-            .meta strong { color: #0f1f38; }
-            .barcode-box { margin-top: 22px; border: 1px dashed #d7c5b0; border-radius: 18px; padding: 18px; background: #fff; text-align: center; }
-            .barcode-box svg { max-width: 100%; height: auto; }
-          </style>
-        </head>
-        <body>
-          <div class="label">
-            <div class="eyebrow">ARAM POS LABEL</div>
-            <h1>${name}</h1>
-            <div class="meta"><strong>SKU:</strong> ${product?.sku || '-'}</div>
-            <div class="meta"><strong>${ui.barcodeValue}:</strong> ${barcode}</div>
-            <div class="barcode-box">${svgMarkup}</div>
-          </div>
-        </body>
-      </html>
-    `);
-    labelWindow.document.close();
-    labelWindow.focus();
-    labelWindow.print();
+    const basePrice = product.salePrice || product.price;
+    const labels = productLabels(product, {
+      name,
+      price: basePrice ? formatPrice(basePrice) : '',
+      optionPrice: (variant) => formatPrice(variant.salePrice || basePrice || 0),
+    });
+    if (!labels.length) { toast.error(ui.barcodeMissing); return; }
+    if (!printBarcodeLabels(labels, ui.barcodeLabel)) toast.error(ui.actionFailed);
   };
 
   useEffect(() => {
@@ -470,7 +398,7 @@ const ProductList = () => {
                               </div>
                             </td>
                             <td className="px-6 py-4 text-sm text-right space-x-2">
-                              <button onClick={() => printBarcodeLabel(product)} className="border border-[#6f5234] bg-[#f2dfc1] px-3 py-1.5 text-xs font-bold tracking-wide text-[#3a2718] shadow-sm transition-colors hover:bg-[#e7cca2] rounded-sm align-middle">
+                              <button onClick={() => printBarcodeLabel(product)} className="border border-[#0f2a4d] bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-[#0f2a4d] shadow-sm transition-colors hover:bg-[#eef4fb] rounded-sm align-middle">
                                 {ui.printBarcode}
                               </button>
                               <button onClick={() => handleDuplicateClick(product._id)} className="bg-emerald-600 text-white px-3 py-1.5 rounded-sm hover:bg-emerald-700 text-xs font-bold uppercase tracking-wide shadow-sm transition-colors border-none align-middle">{ui.duplicate}</button>

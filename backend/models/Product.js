@@ -10,6 +10,8 @@ const variantSchema = new mongoose.Schema({
   color: { type: String, required: true, trim: true },
   size: { type: String, trim: true, default: 'Standard' },
   sku: { type: String, required: true, trim: true },
+  // Scanner code for this exact colour / capacity (optional, unique across the catalog).
+  barcode: { type: String, trim: true },
   stock: { type: Number, required: true, default: 0, min: 0 },
   image: { type: String },
   salePrice: { type: Number, min: 0 }
@@ -166,6 +168,7 @@ productSchema.index({ 'variants._id': 1 });
 productSchema.index({ isFeatured: 1 });
 productSchema.index({ createdAt: -1 });
 productSchema.index({ 'specs.barcode': 1 });
+productSchema.index({ 'variants.barcode': 1 });
 productSchema.index({ 'specs.compatiblePhones': 1 });
 productSchema.index({ price: 1 });
 productSchema.index({

@@ -10,6 +10,8 @@ import ShopSpecFields from '../../../components/product/ShopSpecFields';
 import Loader from '../../../components/shared/Loader';
 import useTranslation from '../../../hooks/useTranslation';
 import toast from 'react-hot-toast';
+import { generateBarcode as newBarcode, isValidBarcode, normalizeBarcode } from '../../../utils/barcode';
+import { apiErrorMessage } from '../../../utils/apiErrors';
 import { getProductFallbackImage, resolveAssetUrl } from '../../../utils/assets';
 
 const EditProduct = () => {
@@ -375,10 +377,7 @@ const EditProduct = () => {
   };
 
 
-  const generateBarcode = () => {
-    const generated = `ARM${Date.now().toString().slice(-9)}${Math.floor(Math.random() * 90 + 10)}`;
-    setFormData(prev => ({ ...prev, barcode: generated }));
-  };
+  const generateBarcode = () => setFormData((prev) => ({ ...prev, barcode: newBarcode() }));
 
   const handleFileChange = (e) => {
     const selectedFiles = Array.from(e.target.files || []);
@@ -429,6 +428,7 @@ const EditProduct = () => {
   };
 
   const getFriendlyError = (error) => {
+    if (error?.response?.data?.code) return apiErrorMessage(error, language, copy.failedEdit);
     const message = error?.response?.data?.message || '';
     if (message.includes('duplicate key error') && message.includes('sku')) return copy.duplicateSku;
     if (message.includes('description.en')) return copy.requiredDescription;
@@ -440,6 +440,12 @@ const EditProduct = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const formCodes = [formData.barcode, ...variants.map((v) => v.barcode)].map(normalizeBarcode).filter(Boolean);
+    if (formCodes.some((code) => !isValidBarcode(code)) || new Set(formCodes).size !== formCodes.length) {
+      const code = formCodes.some((item) => !isValidBarcode(item)) ? 'INVALID_BARCODE' : 'BARCODE_TAKEN';
+      toast.error(apiErrorMessage({ response: { data: { code } } }, language, code));
+      return;
+    }
     const firstOf = (...values) => values.map((v) => String(v || '').trim()).find(Boolean) || '';
     const nameEn = firstOf(formData.nameEn, formData.nameAr, formData.nameTr);
     const descEn = firstOf(formData.descEn, formData.descAr, formData.descTr);
@@ -482,7 +488,7 @@ const EditProduct = () => {
         brand: formData.brand.trim(),
         storage:formData.storage, ram:formData.ram, condition:formData.condition || undefined, installmentAvailable:formData.installment ? formData.installment === 'yes' : undefined,
         compatiblePhones,
-        barcode: formData.barcode,
+        barcode: normalizeBarcode(formData.barcode),
         ...deviceSpecsPayload(formData),
       }));
 
@@ -727,24 +733,31 @@ const EditProduct = () => {
                <div className="space-y-4">
                  {variants.map((variant, i) => (
                    <div key={i} className="flex flex-wrap md:flex-nowrap gap-4 items-end bg-gray-50 p-4 border border-gray-200 rounded relative">
-                      <div className="w-full md:w-1/5">
+                      <div className="w-full md:w-1/6">
                         <label className="block text-xs font-medium text-gray-700 mb-1">{copy.color}</label>
                         <input required type="text" value={variant.color} onChange={(e) => updateVariant(i, 'color', e.target.value)} className="w-full border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
                       </div>
-                      <div className="w-full md:w-1/5">
+                      <div className="w-full md:w-1/6">
                         <label className="block text-xs font-medium text-gray-700 mb-1">{({ ar: 'السعة أو المقاس', en: 'Storage or size', tr: 'Kapasite veya beden' })[language]}</label>
                         <input required type="text" value={variant.size} onChange={(e) => updateVariant(i, 'size', e.target.value)} className="w-full border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
                       </div>
-                      <div className="w-full md:w-1/5">
+                      <div className="w-full md:w-1/6">
                         <label className="block text-xs font-medium text-gray-700 mb-1">{copy.sku}</label>
                         <input required type="text" value={variant.sku} onChange={(e) => updateVariant(i, 'sku', e.target.value)} className="w-full border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
                       </div>
-                      <div className="w-full md:w-1/5">
+                      <div className="w-full md:w-1/6">
+                        <label className="block text-xs font-medium text-gray-700 mb-1">{({ ar: 'باركود الخيار', en: 'Option barcode', tr: 'Seçenek barkodu' })[language]}</label>
+                        <div className="flex gap-1">
+                          <input type="text" dir="ltr" value={variant.barcode || ''} onChange={(e) => updateVariant(i, 'barcode', normalizeBarcode(e.target.value))} className="w-full min-w-0 border border-gray-300 p-2 font-mono text-sm focus:outline-none focus:border-black" />
+                          <button type="button" onClick={() => updateVariant(i, 'barcode', newBarcode())} title={copy.generateBarcode} aria-label={copy.generateBarcode} className="shrink-0 border border-gray-300 px-2 text-xs font-bold hover:bg-gray-100">+</button>
+                        </div>
+                      </div>
+                      <div className="w-full md:w-1/6">
                         <label className="block text-xs font-medium text-gray-700 mb-1">{copy.stockQty}</label>
                         <input required type="number" min="0" value={variant.stock || 0} onChange={(e) => updateVariant(i, 'stock', e.target.value)} className="w-full border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
                       </div>
-                      <div className="w-full md:w-1/5">
-                        <label className="block text-xs font-medium text-gray-700 mb-1">{`Sale Price Override (${currencySymbol})`}</label>
+                      <div className="w-full md:w-1/6">
+                        <label className="block text-xs font-medium text-gray-700 mb-1">{`${({ ar: 'سعر خاص', en: 'Own price', tr: 'Özel fiyat' })[language]} (${currencySymbol})`}</label>
                         <input type="number" value={variant.salePrice || ''} onChange={(e) => updateVariant(i, 'salePrice', e.target.value)} className="w-full border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
                       </div>
                       <button type="button" onClick={() => removeVariant(i)} className="text-red-500 hover:text-red-700 font-medium text-sm px-2">
