@@ -570,6 +570,9 @@ const ProductDetail = () => {
             className="flex-1 bg-[radial-gradient(circle_at_top,#f8fbff_0%,#eef5fc_55%,#cadcf0_100%)] aspect-[4/5] relative overflow-hidden group cursor-zoom-in rounded-[34px] border border-[#cadcf0] shadow-[0_25px_55px_rgba(25,58,99,0.09)]"
             onClick={() => setIsLightboxOpen(true)}
           >
+            {!product.images?.length && (
+              <img src={productFallbackImage} alt={name} className="absolute inset-0 h-full w-full object-contain p-6 md:p-8" />
+            )}
             {product.images?.map((img, idx) => {
               const src = resolveAssetUrl(img);
               return (

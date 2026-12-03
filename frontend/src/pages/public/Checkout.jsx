@@ -332,57 +332,57 @@ const Checkout = () => {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium mb-1">{t.emailAddress || 'Email Address'}</label>
-                    <input type="email" {...register("email", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
+                    <label htmlFor="checkout-email" className="block text-sm font-medium mb-1">{t.emailAddress || 'Email Address'}</label>
+                    <input id="checkout-email" autoComplete="email" type="email" {...register("email", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
                     {errors.email && <span className="text-red-500 text-xs mt-1">{ui.required}</span>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-1">{t.firstName || 'First Name'}</label>
-                    <input {...register("firstName", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
+                    <label htmlFor="checkout-firstName" className="block text-sm font-medium mb-1">{t.firstName || 'First Name'}</label>
+                    <input id="checkout-firstName" autoComplete="given-name" {...register("firstName", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
                     {errors.firstName && <span className="text-red-500 text-xs mt-1">{ui.required}</span>}
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-sm font-medium mb-1">{t.lastName || 'Last Name'}</label>
-                    <input {...register("lastName", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
+                    <label htmlFor="checkout-lastName" className="block text-sm font-medium mb-1">{t.lastName || 'Last Name'}</label>
+                    <input id="checkout-lastName" autoComplete="family-name" {...register("lastName", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
                     {errors.lastName && <span className="text-red-500 text-xs mt-1">{ui.required}</span>}
                   </div>
                   <div>
-                    <label className="block text-sm font-medium mb-1">{t.phoneNumber || 'Phone Number'}</label>
-                    <input type="tel" {...register("phone", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
+                    <label htmlFor="checkout-phone" className="block text-sm font-medium mb-1">{t.phoneNumber || 'Phone Number'}</label>
+                    <input id="checkout-phone" autoComplete="tel" type="tel" {...register("phone", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
                     {errors.phone && <span className="text-red-500 text-xs mt-1">{ui.required}</span>}
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">{t.countryLabel || 'Country'}</label>
-                  <select {...register("country", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black bg-white">
+                  <label htmlFor="checkout-country" className="block text-sm font-medium mb-1">{t.countryLabel || 'Country'}</label>
+                  <select id="checkout-country" autoComplete="country-name" {...register("country", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black bg-white">
                     <option value="Turkey">{{ ar: 'تركيا', en: 'Turkey', tr: 'Türkiye' }[language] || 'Turkey'}</option>
                   </select>
                   {errors.country && <span className="text-red-500 text-xs mt-1">{ui.required}</span>}
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium mb-1">{t.address1 || 'Address Line 1'}</label>
-                  <input {...register("address", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
+                  <label htmlFor="checkout-address" className="block text-sm font-medium mb-1">{t.address1 || 'Address Line 1'}</label>
+                  <input id="checkout-address" autoComplete="address-line1" {...register("address", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
                 </div>
                 
                 <div>
-                  <label className="block text-sm font-medium mb-1 text-gray-500">{t.address2 || 'Address Line 2 (Optional)'}</label>
-                  <input {...register("addressLine2")} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" placeholder="" />
+                  <label htmlFor="checkout-addressLine2" className="block text-sm font-medium mb-1 text-gray-500">{t.address2 || 'Address Line 2 (Optional)'}</label>
+                  <input id="checkout-addressLine2" autoComplete="address-line2" {...register("addressLine2")} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" placeholder="" />
                 </div>
 
                 <div className={`grid grid-cols-1 gap-6 ${isTurkey ? 'md:grid-cols-1' : 'md:grid-cols-3'}`}>
                   <div className={isTurkey ? '' : 'md:col-span-2'}>
-                    <label className="block text-sm font-medium mb-1">{t.city || 'City'}</label>
-                    <input {...register("city", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
+                    <label htmlFor="checkout-city" className="block text-sm font-medium mb-1">{t.city || 'City'}</label>
+                    <input id="checkout-city" autoComplete="address-level2" {...register("city", { required: true })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
                   </div>
                   {!isTurkey && (
                     <div className="col-span-1">
-                      <label className="block text-sm font-medium mb-1">{t.postalCode || 'Postal Code'}</label>
-                      <input {...register("zipCode", { required: !isTurkey })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
+                      <label htmlFor="checkout-zipCode" className="block text-sm font-medium mb-1">{t.postalCode || 'Postal Code'}</label>
+                      <input id="checkout-zipCode" autoComplete="postal-code" {...register("zipCode", { required: !isTurkey })} className="w-full border border-gray-300 p-3 focus:outline-none focus:border-black" />
                       {errors.zipCode && <span className="text-red-500 text-xs mt-1">{ui.required}</span>}
                     </div>
                   )}
