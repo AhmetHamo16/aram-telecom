@@ -9,6 +9,8 @@ import useAuthStore from '../../store/authStore';
 import { resolveAssetUrl } from '../../utils/assets';
 import { apiErrorMessage } from '../../utils/apiErrors';
 import { escapeHtml } from '../../utils/escapeHtml';
+import { isValidBarcode, normalizeBarcode } from '../../utils/barcode';
+import api from '../../services/api';
 
 const uiMap = {
   en: {
@@ -549,8 +551,8 @@ const CashierPOS = () => {
     return { label: ui.ready, className: 'bg-emerald-50 text-emerald-700 border border-emerald-100' };
   };
 
-  const addToCart = useCallback((product) => {
-    const variant = product.variants?.find(v=>v._id===chosenVariants[product._id]) || product.variants?.find(v=>v.stock>0);
+  const addToCart = useCallback((product, scannedVariantId) => {
+    const variant = product.variants?.find(v=>v._id===(scannedVariantId || chosenVariants[product._id])) || product.variants?.find(v=>v.stock>0);
     const lineId=variant?product._id+':'+variant._id:product._id;
     const availableStock=Number(variant?.stock ?? product.stock ?? 0);
     if (availableStock <= 0) {
@@ -570,44 +572,48 @@ const CashierPOS = () => {
     });
   }, [chosenVariants,getLocalizedValue, ui.fewLeft, ui.outOfStock]);
 
-  const handleSearchKeyDown = (event) => {
+  // Finds a scanned code in the loaded products first, then asks the server (covers the whole catalog).
+  const findByCode = useCallback(async (rawCode) => {
+    const code = normalizeBarcode(rawCode);
+    if (!code) return null;
+    const same = (value) => normalizeBarcode(value) === code;
+    for (const product of products) {
+      const variant = product.variants?.find((v) => same(v.barcode) || same(v.sku));
+      if (variant) return { product, variantId: variant._id };
+      if (same(product.specs?.barcode) || same(product.sku)) return { product, variantId: null };
+    }
+    if (!isValidBarcode(code)) return null;
+    try {
+      const { data } = await api.get(`/products/barcode/${encodeURIComponent(code)}`);
+      return data?.data?.product ? data.data : null;
+    } catch {
+      return null;
+    }
+  }, [products]);
+
+  const addScanned = useCallback(async (rawCode, { quiet = false } = {}) => {
+    const match = await findByCode(rawCode);
+    if (!match) {
+      if (!quiet) toast.error(ui.barcodeNotFound);
+      return false;
+    }
+    addToCart(match.product, match.variantId);
+    toast.success(ui.barcodeMatched);
+    return true;
+  }, [findByCode, addToCart, ui.barcodeNotFound, ui.barcodeMatched]);
+
+  const handleSearchKeyDown = async (event) => {
     if (event.key !== 'Enter') return;
     event.preventDefault();
-    const term = search.trim().toLowerCase();
-    if (!term) return;
-
-    const exactMatch = products.find((product) => {
-      const sku = String(product.sku || '').toLowerCase();
-      const barcode = String(product.specs?.barcode || '').toLowerCase();
-      return sku === term || barcode === term;
-    });
-
-    if (!exactMatch) return;
-    addToCart(exactMatch);
-    setSearch('');
-    toast.success(ui.barcodeMatched);
+    if (await addScanned(search, { quiet: true })) setSearch('');
   };
 
-  const handleScannerKeyDown = (event) => {
+  const handleScannerKeyDown = async (event) => {
     if (event.key !== 'Enter') return;
     event.preventDefault();
-    const term = scannerCode.trim().toLowerCase();
-    if (!term) return;
-
-    const exactMatch = products.find((product) => {
-      const barcode = String(product.specs?.barcode || '').toLowerCase();
-      return barcode === term;
-    });
-
-    if (!exactMatch) {
-      toast.error(ui.barcodeNotFound);
-      setScannerCode('');
-      return;
-    }
-
-    addToCart(exactMatch);
+    const code = scannerCode;
     setScannerCode('');
-    toast.success(ui.barcodeMatched);
+    await addScanned(code);
   };
 
   const updateQuantity = useCallback((productId, nextQuantity) => {
@@ -915,16 +921,16 @@ const CashierPOS = () => {
             <div className="w-full md:max-w-2xl">
               <div className="mb-3 rounded-[1.5rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-3">
                 <div className="flex gap-3">
-                  <input ref={scannerInputRef} value={scannerCode} onChange={(event) => setScannerCode(event.target.value)} onKeyDown={handleScannerKeyDown} placeholder={ui.scannerInput} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm font-medium text-[#0f1f38] outline-none placeholder:text-[#9f8b79] focus:border-[#235397]" />
+                  <input ref={scannerInputRef} value={scannerCode} onChange={(event) => setScannerCode(event.target.value)} onKeyDown={handleScannerKeyDown} placeholder={ui.scannerInput} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm font-medium text-[#0f1f38] outline-none placeholder:text-[#8a98ad] focus:border-[#235397]" />
                   <button type="button" onClick={() => scannerInputRef.current?.focus()} className="rounded-2xl bg-[#1d1730] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0f1f38]">{ui.focusScanner}</button>
                 </div>
                 <p className="mt-2 text-xs text-[#5b6f8c]">{ui.scanHint}</p>
                 <p className="mt-1 text-[11px] font-medium text-[#235397]">{ui.scannerShortcutHint}</p>
               </div>
               <div className="flex gap-3">
-                <input ref={searchInputRef} value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={handleSearchKeyDown} placeholder={ui.search} className="w-full rounded-2xl border border-[#e1d3c2] bg-[#f8fbff] px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#9f8b79]" />
+                <input ref={searchInputRef} value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={handleSearchKeyDown} placeholder={ui.search} className="w-full rounded-2xl border border-[#cfdcec] bg-[#f8fbff] px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#8a98ad]" />
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => searchInputRef.current?.focus()} className="rounded-2xl border border-[#d7c5b0] px-4 py-3 text-sm font-semibold text-[#0f1f38] hover:bg-[#f3f7fc]">{ui.focusSearch}</button>
+                  <button type="button" onClick={() => searchInputRef.current?.focus()} className="rounded-2xl border border-[#cfdcec] px-4 py-3 text-sm font-semibold text-[#0f1f38] hover:bg-[#f3f7fc]">{ui.focusSearch}</button>
                   <button type="button" onClick={() => setSearch('')} className="rounded-2xl border border-[#cfdcec] px-4 py-3 text-sm font-semibold text-[#52637d] hover:bg-[#f3f7fc]">{ui.searchAction}</button>
                 </div>
               </div>
@@ -1076,7 +1082,7 @@ const CashierPOS = () => {
                         <button onClick={() => updateQuantity(item._id, 0)} className="text-sm font-semibold text-[#b94c4c]">{ui.remove}</button>
                       </div>
                       <div className="mt-4 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-full border border-[#e6d7c5] bg-[#f8fbff]"><button onClick={() => updateQuantity(item._id, item.quantity - 1)} className="px-3 py-2 text-lg text-[#0f1f38]">-</button><span className="px-4 text-sm font-semibold text-[#0f1f38]">{item.quantity}</span><button onClick={() => updateQuantity(item._id, item.quantity + 1)} className="px-3 py-2 text-lg text-[#0f1f38]">+</button></div>
+                        <div className="inline-flex items-center rounded-full border border-[#cfdcec] bg-[#f8fbff]"><button onClick={() => updateQuantity(item._id, item.quantity - 1)} className="px-3 py-2 text-lg text-[#0f1f38]">-</button><span className="px-4 text-sm font-semibold text-[#0f1f38]">{item.quantity}</span><button onClick={() => updateQuantity(item._id, item.quantity + 1)} className="px-3 py-2 text-lg text-[#0f1f38]">+</button></div>
                         <p className="text-lg font-semibold text-[#0f1f38]">{formatPrice(item.price * item.quantity)}</p>
                       </div>
                     </div>

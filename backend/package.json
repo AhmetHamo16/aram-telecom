@@ -11,7 +11,8 @@
     "seed:dev": "node scripts/seed-dev.js",
     "setup:catalog": "node scripts/setupCatalog.js",
     "create:staff": "node scripts/createStaff.js",
-    "cleanup:brand": "node scripts/removeOldBrand.js"
+    "cleanup:brand": "node scripts/removeOldBrand.js",
+    "cleanup:bags": "node scripts/removeBagProducts.js"
   },
   "keywords": [],
   "author": "",

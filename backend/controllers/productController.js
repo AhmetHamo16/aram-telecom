@@ -187,7 +187,8 @@ exports.getProducts = async (req, res) => {
         { 'description.tr': searchRegex },
         { sku: searchRegex },
         { 'specs.barcode': searchRegex },
-        { 'variants.sku': searchRegex }
+        { 'variants.sku': searchRegex },
+        { 'variants.barcode': searchRegex }
       ];
     }
     
@@ -266,9 +267,62 @@ exports.getProductById = async (req, res) => {
 // @desc    Create product
 // @route   POST /api/products
 // @access  Private/Admin
+// Barcodes: letters, digits and dashes only (what Code 39 labels and box EAN/UPC codes use).
+const BARCODE_PATTERN = /^[A-Z0-9-]{4,32}$/;
+const normalizeBarcode = (value) => String(value ?? '').trim().replace(/\s+/g, '').toUpperCase();
+
+// Normalises every barcode in the payload and checks that each one is valid and not used
+// by another product (or twice in this one). Returns an error code, or null when all is fine.
+const prepareBarcodes = async (payload, productId) => {
+  const codes = [];
+  if (payload.specs && typeof payload.specs === 'object' && 'barcode' in payload.specs) {
+    payload.specs.barcode = normalizeBarcode(payload.specs.barcode);
+    if (payload.specs.barcode) codes.push(payload.specs.barcode);
+  }
+  if (Array.isArray(payload.variants)) {
+    payload.variants.forEach((variant) => {
+      const code = normalizeBarcode(variant.barcode);
+      if (code) { variant.barcode = code; codes.push(code); } else delete variant.barcode;
+    });
+  }
+  if (!codes.length) return null;
+  if (codes.some((code) => !BARCODE_PATTERN.test(code))) return 'INVALID_BARCODE';
+  if (new Set(codes).size !== codes.length) return 'BARCODE_TAKEN';
+  const filter = { $or: [{ 'specs.barcode': { $in: codes } }, { 'variants.barcode': { $in: codes } }] };
+  if (productId) filter._id = { $ne: productId };
+  return (await Product.exists(filter)) ? 'BARCODE_TAKEN' : null;
+};
+
+const BARCODE_MESSAGES = {
+  INVALID_BARCODE: 'Barcodes may only contain letters, digits and dashes (4-32 characters).',
+  BARCODE_TAKEN: 'This barcode is already used by another product or option.',
+};
+const sendBarcodeError = (res, code) => res.status(400).json({ success: false, code, message: BARCODE_MESSAGES[code] });
+
+// @desc    Find the product (and option) for a scanned barcode or SKU
+// @route   GET /api/products/barcode/:code
+// @access  Private/Admin or Cashier
+exports.getProductByBarcode = async (req, res) => {
+  try {
+    const code = normalizeBarcode(req.params.code);
+    if (!BARCODE_PATTERN.test(code)) return sendBarcodeError(res, 'INVALID_BARCODE');
+    const product = await Product.findOne({
+      isActive: true,
+      $or: [{ 'specs.barcode': code }, { 'variants.barcode': code }, { sku: code }, { 'variants.sku': code }],
+    });
+    if (!product) return res.status(404).json({ success: false, code: 'BARCODE_NOT_FOUND', message: 'No product matches this barcode.' });
+    const variant = product.variants.find((item) => item.barcode === code || String(item.sku).toUpperCase() === code);
+    res.json({ success: true, data: { product, variantId: variant?._id || null } });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 exports.createProduct = async (req, res) => {
   try {
     let productData = parseJSONFields(req.body);
+    const barcodeError = await prepareBarcodes(productData);
+    if (barcodeError) return sendBarcodeError(res, barcodeError);
 
     productData.sku = await ensureUniqueSku(productData.sku);
 
@@ -313,6 +367,8 @@ exports.createProduct = async (req, res) => {
 exports.updateProduct = async (req, res) => {
   try {
     let updateData = parseJSONFields(req.body);
+    const barcodeError = await prepareBarcodes(updateData, req.params.id);
+    if (barcodeError) return sendBarcodeError(res, barcodeError);
 
     if (updateData.sku) {
       updateData.sku = await ensureUniqueSku(updateData.sku, req.params.id);
@@ -413,9 +469,11 @@ exports.duplicateProduct = async (req, res) => {
     original.sku = `${original.sku}-COPY-${copySuffix}`;
     original.slug = `${original.slug}-copy-${copySuffix}`;
     
+    if (original.specs) delete original.specs.barcode;
     if (original.variants && original.variants.length > 0) {
       original.variants.forEach(v => {
         v.sku = `${v.sku}-COPY-${copySuffix}`;
+        delete v.barcode;
       });
     }
     

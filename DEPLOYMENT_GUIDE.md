@@ -34,11 +34,33 @@ cd backend
 npm install
 npm run setup:catalog          # creates the store categories (phones, used phones, PlayStation, ...)
 npm run cleanup:brand          # report of old "Melora" texts; add -- --apply to replace them
+npm run cleanup:bags           # report of old bag products/categories; add -- --apply to delete them
 $env:STAFF_PASSWORD = "a-strong-password"
-npm run create:staff -- --role admin --email admin@your-domain.com --name "Admin"
+npm run create:staff -- --role admin --email your.name@gmail.com --name "Owner"
 npm run create:staff -- --role cashier --email cashier@your-domain.com --name "Cashier"
 ```
 `setup:catalog` only adds missing categories and `create:staff` never deletes users, so both are safe to re-run.
+Any address works for staff, including a Gmail address; password-reset emails go to that inbox.
+Running `create:staff` again with the same email resets that account's password.
+
+## 3b. Custom domain (Railway)
+Use one domain for both services so the login cookie stays first-party:
+
+| Address | Railway service |
+|---|---|
+| `www.your-domain.com` (and the bare domain) | frontend |
+| `api.your-domain.com` | backend |
+
+1. In each Railway service: Settings → Networking → Custom Domain, add the address and create the DNS record Railway shows (CNAME) at your domain registrar.
+2. Backend variables: `CLIENT_URL=https://www.your-domain.com`, `CLIENT_URLS=https://your-domain.com`, `SITE_URL=https://www.your-domain.com`.
+3. Frontend variables: `VITE_API_URL=https://api.your-domain.com/api`, `VITE_SITE_URL=https://www.your-domain.com`, then redeploy the frontend (Vite reads them at build time).
+4. Resend: add the domain, create its DNS records, then set `RESEND_FROM=ARAM Telecom <no-reply@your-domain.com>`.
+
+## Barcodes
+- Each product, and each colour / capacity option, can have its own barcode (letters, digits, dashes; 4–32 characters). The admin form can generate one, or scan the code printed on the box.
+- A barcode can only belong to one product or option; the server rejects duplicates.
+- Products → *Print Barcode* prints a label for the product and every option that has a code.
+- Cashier: scan into the scanner field (Alt+B). The exact option is added to the sale; codes are looked up across the whole catalog.
 
 ## 4. Build and run
 ```powershell

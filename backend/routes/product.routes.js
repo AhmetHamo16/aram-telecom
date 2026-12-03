@@ -8,11 +8,14 @@ const {
   updateProduct, 
   deleteProduct,
   duplicateProduct,
-  bulkAction
+  bulkAction,
+  getProductByBarcode
 } = require('../controllers/productController');
 const { protect, optionalAuth } = require('../middleware/auth.middleware');
-const { admin } = require('../middleware/admin.middleware');
+const { admin, adminOrCashier } = require('../middleware/admin.middleware');
 const upload = require('../middleware/upload.middleware');
+
+router.get('/barcode/:code', protect, adminOrCashier, getProductByBarcode);
 
 router.route('/bulk')
   .post(protect, admin, bulkAction);
