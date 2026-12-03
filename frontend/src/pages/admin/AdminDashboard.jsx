@@ -559,11 +559,11 @@ const AdminDashboard = () => {
       <h3 className="text-lg font-serif text-brand mb-4 mt-10">{ui.posOverview}</h3>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-6 mb-8">
         {[
-          { label: language === 'ar' ? 'مبيعات POS اليوم' : language === 'tr' ? 'Bugün POS Satışları' : 'POS Sales Today', value: formatPrice(posSummary.today?.totalSales || 0), tone: 'text-[#0f1f38] bg-[#fff9f2] border-[#dbe3ee]' },
-          { label: language === 'ar' ? 'فواتير POS اليوم' : language === 'tr' ? 'Bugün POS Fişleri' : 'POS Invoices Today', value: posSummary.today?.invoices || 0, tone: 'text-[#0f1f38] bg-white border-[#dbe3ee]' },
-          { label: language === 'ar' ? 'قطع POS اليوم' : language === 'tr' ? 'Bugün POS Parçaları' : 'POS Pieces Today', value: posSummary.today?.pieces || 0, tone: 'text-[#0f1f38] bg-white border-[#dbe3ee]' },
-          { label: language === 'ar' ? 'ربح POS اليوم' : language === 'tr' ? 'Bugün POS Kârı' : 'POS Profit Today', value: formatPrice(posSummary.today?.estimatedProfit || 0), tone: 'text-emerald-800 bg-emerald-50 border-emerald-100' },
-          { label: language === 'ar' ? 'خصومات POS اليوم' : language === 'tr' ? 'Bugün POS İndirimleri' : 'POS Discounts Today', value: formatPrice(posSummary.today?.discountTotal || 0), tone: 'text-amber-800 bg-amber-50 border-amber-100' },
+          { label: language === 'ar' ? 'مبيعات POS اليوم' : language === 'tr' ? 'Bugünkü POS Satışları' : 'POS Sales Today', value: formatPrice(posSummary.today?.totalSales || 0), tone: 'text-[#0f1f38] bg-[#fff9f2] border-[#dbe3ee]' },
+          { label: language === 'ar' ? 'فواتير POS اليوم' : language === 'tr' ? 'Bugünkü POS Fişleri' : 'POS Invoices Today', value: posSummary.today?.invoices || 0, tone: 'text-[#0f1f38] bg-white border-[#dbe3ee]' },
+          { label: language === 'ar' ? 'قطع POS اليوم' : language === 'tr' ? 'Bugünkü POS Parçaları' : 'POS Pieces Today', value: posSummary.today?.pieces || 0, tone: 'text-[#0f1f38] bg-white border-[#dbe3ee]' },
+          { label: language === 'ar' ? 'ربح POS اليوم' : language === 'tr' ? 'Bugünkü POS Kârı' : 'POS Profit Today', value: formatPrice(posSummary.today?.estimatedProfit || 0), tone: 'text-emerald-800 bg-emerald-50 border-emerald-100' },
+          { label: language === 'ar' ? 'خصومات POS اليوم' : language === 'tr' ? 'Bugünkü POS İndirimleri' : 'POS Discounts Today', value: formatPrice(posSummary.today?.discountTotal || 0), tone: 'text-amber-800 bg-amber-50 border-amber-100' },
         ].map((item) => (
           <div key={item.label} className={`rounded-xl border p-6 shadow-sm ${item.tone}`}>
             <p className="text-sm font-medium mb-2">{item.label}</p>

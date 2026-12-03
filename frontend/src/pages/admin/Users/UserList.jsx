@@ -54,7 +54,7 @@ const uiMap = {
   tr: {
     confirmDeactivate: 'Bu kullanıcıyı devre dışı bırakmak istiyor musunuz?',
     confirmActivate: 'Bu kullanıcıyı etkinleştirmek istiyor musunuz?',
-    confirmRole: 'Kullanıcı rolünü şu olarak değiştir',
+    confirmRole: 'Kullanıcının yeni rolü:',
     confirmDelete: 'Bu kullanıcıyı kalıcı olarak silmek istediğinizden emin misiniz?',
     statusFailed: 'Kullanıcı durumu güncellenemedi',
     roleFailed: 'Kullanıcı rolü güncellenemedi',
