@@ -1,5 +1,6 @@
 // Removes the old "Melora" brand from the database (settings, page content, categories, products)
 // and fills in the ARAM store contact details (email, phone, WhatsApp) where they are missing.
+// It also disables old @melora.com accounts, whose default passwords are in the public git history.
 //
 //   npm run cleanup:brand            -> report only, changes nothing
 //   npm run cleanup:brand -- --apply -> apply the changes
@@ -15,6 +16,7 @@ const Content = require('../models/Content');
 const Category = require('../models/Category');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
+const User = require('../models/User');
 
 const APPLY = process.argv.includes('--apply');
 const OLD = /melora|ميلورا|ميلوره/i;
@@ -117,6 +119,14 @@ async function run() {
       console.log(`product ${product.sku}:`, changes.join(' | '));
       if (APPLY) await Product.updateOne({ _id: product._id }, { ...(Object.keys(set).length ? { $set: set } : {}), ...(Object.keys(unset).length ? { $unset: unset } : {}) });
     }
+  }
+
+  // Old Melora accounts: their default passwords are in the public git history, so they must not stay usable.
+  // They are disabled and signed out everywhere (not deleted, so their orders keep their owner).
+  const oldAccounts = await User.find({ email: /@melora\.com$/i, isActive: { $ne: false } }).select('email role').lean();
+  oldAccounts.forEach((u) => console.log(`account ${u.email} (${u.role}) -> disabled`));
+  if (APPLY && oldAccounts.length) {
+    await User.updateMany({ _id: { $in: oldAccounts.map((u) => u._id) } }, { $set: { isActive: false, lastLogoutAllDate: new Date() } });
   }
 
   const oldOrders = await Order.countDocuments({ invoiceNumber: /^MLR-/ });
