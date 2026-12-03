@@ -30,12 +30,12 @@ const Wishlist = () => {
     },
     tr: {
       title: 'Favorilerim',
-      empty: 'Favori listeniz bos.',
-      discover: 'Urunleri Kesfet',
+      empty: 'Favori listeniz boş.',
+      discover: 'Ürünleri Keşfet',
       add: 'Sepete Ekle',
-      removed: 'Favorilerden kaldirildi',
+      removed: 'Favorilerden kaldırıldı',
       addedToCart: 'Sepete eklendi',
-      removeLabel: 'Favorilerden kaldir',
+      removeLabel: 'Favorilerden kaldır',
     },
   }[language] || {
     title: 'My Wishlist',

@@ -52,26 +52,26 @@ const uiMap = {
     noUserOrders: 'هذا المستخدم لم ينشئ أي طلبات بعد.'
   },
   tr: {
-    confirmDeactivate: 'Bu kullaniciyi devre disi birakmak istiyor musunuz?',
-    confirmActivate: 'Bu kullaniciyi etkinlestirmek istiyor musunuz?',
-    confirmRole: 'Kullanici rolunu sunu olarak degistir',
-    confirmDelete: 'Bu kullaniciyi kalici olarak silmek istediginizden emin misiniz?',
-    statusFailed: 'Kullanici durumu guncellenemedi',
-    roleFailed: 'Kullanici rolu guncellenemedi',
-    deleteFailed: 'Kullanici silinemedi',
-    updateFailed: 'Kullanici bilgileri guncellenemedi',
-    ordersFailed: 'Kullanici siparisleri getirilemedi',
-    allRoles: 'Tum Roller',
+    confirmDeactivate: 'Bu kullanıcıyı devre dışı bırakmak istiyor musunuz?',
+    confirmActivate: 'Bu kullanıcıyı etkinleştirmek istiyor musunuz?',
+    confirmRole: 'Kullanıcı rolünü şu olarak değiştir',
+    confirmDelete: 'Bu kullanıcıyı kalıcı olarak silmek istediğinizden emin misiniz?',
+    statusFailed: 'Kullanıcı durumu güncellenemedi',
+    roleFailed: 'Kullanıcı rolü güncellenemedi',
+    deleteFailed: 'Kullanıcı silinemedi',
+    updateFailed: 'Kullanıcı bilgileri güncellenemedi',
+    ordersFailed: 'Kullanıcı siparişleri getirilemedi',
+    allRoles: 'Tüm Roller',
     noPhone: 'Telefon yok',
-    customer: 'Musteri',
+    customer: 'Müşteri',
     block: 'Engelle',
-    unblock: 'Engeli Kaldir',
-    noUsers: 'Kullanici bulunamadi.',
+    unblock: 'Engeli Kaldır',
+    noUsers: 'Kullanıcı bulunamadı.',
     phone: 'Telefon',
-    orderHistory: 'Siparis Gecmisi',
-    orderId: 'Siparis No',
+    orderHistory: 'Sipariş Geçmişi',
+    orderId: 'Sipariş No',
     date: 'Tarih',
-    noUserOrders: 'Bu kullanici henuz siparis vermedi.'
+    noUserOrders: 'Bu kullanıcı henüz sipariş vermedi.'
   }
 };
 

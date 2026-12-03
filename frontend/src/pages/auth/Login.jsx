@@ -48,29 +48,29 @@ export default function Login() {
       },
       tr: {
         brand: 'ARAM',
-        heroTitle: 'Tekrar Hos Geldiniz',
-        heroDescription: 'Siparislerinizi yonetmek, panelinize ulasmak ve ARAM deneyimine kolayca devam etmek icin giris yapin.',
+        heroTitle: 'Tekrar Hoş Geldiniz',
+        heroDescription: 'Siparişlerinizi yönetmek, panelinize ulaşmak ve ARAM deneyimine kolayca devam etmek için giriş yapın.',
         heroTags: ['Güvenli giriş', 'Mağaza desteği', 'Hızlı hesap erişimi'],
-        mobileTitle: 'Tekrar Hos Geldiniz',
-        mobileDescription: 'ARAM hesabiniza erismek icin giris yapin.',
-        cardEyebrow: 'Hesap Erisimi',
-        formTitle: 'Giris Yap',
-        formDescription: 'Yonetici, kasiyer veya musteri alanina devam etmek icin e-posta ve sifrenizi kullanin.',
+        mobileTitle: 'Tekrar Hoş Geldiniz',
+        mobileDescription: 'ARAM hesabınıza erişmek için giriş yapın.',
+        cardEyebrow: 'Hesap Erişimi',
+        formTitle: 'Giriş Yap',
+        formDescription: 'Yönetici, kasiyer veya müşteri alanına devam etmek için e-posta ve şifrenizi kullanın.',
         emailLabel: 'E-posta adresi',
-        passwordLabel: 'Sifre',
-        show: 'Goster',
+        passwordLabel: 'Şifre',
+        show: 'Göster',
         hide: 'Gizle',
-        forgotPassword: 'Sifrenizi mi unuttunuz?',
-        submit: 'Giris Yap',
-        submitting: 'Giris yapiliyor...',
-        footerPrompt: 'Hesabiniz yok mu?',
-        footerAction: 'Simdi hesap olusturun',
-        success: 'Basariyla giris yapildi!',
+        forgotPassword: 'Şifrenizi mi unuttunuz?',
+        submit: 'Giriş Yap',
+        submitting: 'Giriş yapılıyor...',
+        footerPrompt: 'Hesabınız yok mu?',
+        footerAction: 'Şimdi hesap oluşturun',
+        success: 'Başarıyla giriş yapıldı!',
         validation: {
           emailRequired: 'E-posta gerekli',
-          emailInvalid: 'Gecersiz e-posta adresi',
-          passwordRequired: 'Sifre gerekli',
-          passwordMin: 'Sifre en az 6 karakter olmali',
+          emailInvalid: 'Geçersiz e-posta adresi',
+          passwordRequired: 'Şifre gerekli',
+          passwordMin: 'Şifre en az 6 karakter olmalı',
         },
       },
       en: {
@@ -258,7 +258,7 @@ export default function Login() {
             {language === 'ar'
               ? 'تسجيل الدخول هنا مخصص فقط للأدمن والكاشير.'
               : language === 'tr'
-                ? 'Bu giris ekrani yalnizca admin ve kasiyer icindir.'
+                ? 'Bu giriş ekranı yalnızca admin ve kasiyer içindir.'
                 : 'This sign-in screen is for admin and cashier accounts only.'}
           </div>
         </div>

@@ -25,14 +25,14 @@ const copyMap = {
     signOut: 'تسجيل الخروج',
   },
   tr: {
-    orders: 'Siparis Paneli',
+    orders: 'Sipariş Paneli',
     profile: 'Profil Bilgileri',
     wishlist: 'Favorilerim',
     addresses: 'Adresler',
-    account: 'Hesabim',
-    welcome: 'Tekrar hos geldiniz',
-    user: 'Kullanici',
-    signOut: 'Cikis Yap',
+    account: 'Hesabım',
+    welcome: 'Tekrar hoş geldiniz',
+    user: 'Kullanıcı',
+    signOut: 'Çıkış Yap',
   },
 };
 

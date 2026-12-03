@@ -64,18 +64,18 @@ const Checkout = () => {
       returnToShop: 'العودة إلى المتجر',
     },
     tr: {
-      savedAddresses: 'Kayitli Adresler',
-      paymentMethod: 'Odeme Yontemi',
-      editShipping: 'Teslimati Duzenle',
-      cashOnDelivery: 'Kapida Odeme',
-      codDescription: 'Siparisini simdi tamamla, kapiya geldiginde nakit olarak ode.',
-      placeCodOrder: 'Kapida Odeme Siparisini Tamamla',
-      processing: 'Isleniyor...',
+      savedAddresses: 'Kayıtlı Adresler',
+      paymentMethod: 'Ödeme Yöntemi',
+      editShipping: 'Teslimatı Düzenle',
+      cashOnDelivery: 'Kapıda Ödeme',
+      codDescription: 'Siparişini şimdi tamamla, kapıya geldiğinde nakit olarak öde.',
+      placeCodOrder: 'Kapıda Ödeme Siparişini Tamamla',
+      processing: 'İşleniyor...',
       apply: 'Uygula',
-      shippingDiscount: 'Kargo Indirimi',
-      discount: 'Indirim',
-      cartEmpty: 'Sepetiniz bos',
-      returnToShop: 'Magazaya Don',
+      shippingDiscount: 'Kargo İndirimi',
+      discount: 'İndirim',
+      cartEmpty: 'Sepetiniz boş',
+      returnToShop: 'Mağazaya Dön',
     },
   }[language];
   if (language === 'ar') {
@@ -98,11 +98,11 @@ const Checkout = () => {
     });
   } else if (language === 'tr') {
     Object.assign(ui, {
-      cashOnDelivery: 'Kapida Odeme',
-      codDescription: 'Siparisini simdi tamamla, kapiya geldiginde nakit olarak ode.',
-      placeCodOrder: 'Kapida Odeme Siparisini Tamamla',
+      cashOnDelivery: 'Kapıda Ödeme',
+      codDescription: 'Siparişini şimdi tamamla, kapıya geldiğinde nakit olarak öde.',
+      placeCodOrder: 'Kapıda Ödeme Siparişini Tamamla',
       confirmation: 'Onay',
-      securePayment: 'Siparisinizi teslim alirken nakit odeyin',
+      securePayment: 'Siparişinizi teslim alırken nakit ödeyin',
       required: 'Gerekli',
     });
   } else {
@@ -129,11 +129,11 @@ const Checkout = () => {
       createOrderFailed: 'تعذر إنشاء الطلب، حاول مرة أخرى',
     },
     tr: {
-      couponApplied: 'Kupon basariyla uygulandi!',
-      couponInvalid: 'Gecersiz kupon kodu.',
-      codOrderCreated: 'Kapida odeme siparisi basariyla olusturuldu!',
-      createOrderFailed: 'Siparis olusturulamadi, lutfen tekrar deneyin.',
-      paymentMethodUnavailable: 'Bu odeme yontemi su anda kullanilamiyor.',
+      couponApplied: 'Kupon başarıyla uygulandi!',
+      couponInvalid: 'Geçersiz kupon kodu.',
+      codOrderCreated: 'Kapıda ödeme siparişi başarıyla oluşturuldu!',
+      createOrderFailed: 'Sipariş oluşturulamadı, lütfen tekrar deneyin.',
+      paymentMethodUnavailable: 'Bu ödeme yöntemi şu anda kullanılamıyor.',
     },
   }[language] || {
     couponApplied: 'Coupon applied successfully!',
@@ -162,8 +162,8 @@ const Checkout = () => {
       remaining: 'أضف {remaining} أكثر للحصول على شحن مجاني.',
     },
     tr: {
-      unlocked: '{threshold} ve uzeri siparislerde kargo ucretsizdir.',
-      remaining: 'Ucretsiz kargo icin sepetine {remaining} daha ekle.',
+      unlocked: '{threshold} ve üzeri siparişlerde kargo ücretsizdir.',
+      remaining: 'Ücretsiz kargo için sepetine {remaining} daha ekle.',
     },
   }[language] || {
     unlocked: 'Free shipping applies to orders of {threshold} and above.',

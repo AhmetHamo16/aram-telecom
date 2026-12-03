@@ -23,11 +23,11 @@ const uiMap = {
     timestamp: 'الوقت', admin: 'الأدمن', action: 'الإجراء', resource: 'المورد', unknown: 'غير معروف', noActivity: 'لا يوجد سجل نشاط بعد.'
   },
   tr: {
-    changePassword: 'Sifreyi Degistir', currentPassword: 'Mevcut Sifre', newPassword: 'Yeni Sifre', confirmNewPassword: 'Yeni Sifreyi Onayla',
-    updating: 'Guncelleniyor...', updatePassword: 'Sifreyi Guncelle', sessionControl: 'Oturum Kontrolu', sessionHelp: 'Tum cihazlardaki aktif oturumlari zorla sonlandirir. Siz dahil herkes cikis yapar.',
-    logoutAll: 'Tum Oturumlardan Cikis Yap', noMatch: 'Yeni sifreler eslesmiyor', shortPass: 'Sifre en az 10 karakter olmali', passUpdated: 'Sifre basariyla guncellendi', passFailed: 'Sifre guncellenemedi',
-    confirmLogoutAll: 'Tum aktif oturumlari sonlandirmak istediginize emin misiniz? Hemen cikis yapacaksiniz.', sessionsTerminated: 'Tum oturumlar sonlandirildi.', sessionsFailed: 'Oturumlar sonlandirilamadi',
-    timestamp: 'Zaman', admin: 'Admin', action: 'Islem', resource: 'Kaynak', unknown: 'Bilinmiyor', noActivity: 'Henuz aktivite kaydi yok.'
+    changePassword: 'Şifreyi Değiştir', currentPassword: 'Mevcut Şifre', newPassword: 'Yeni Şifre', confirmNewPassword: 'Yeni Şifreyi Onayla',
+    updating: 'Güncelleniyor...', updatePassword: 'Şifreyi Güncelle', sessionControl: 'Oturum Kontrolü', sessionHelp: 'Tüm cihazlardaki aktif oturumları zorla sonlandırır. Siz dahil herkes çıkış yapar.',
+    logoutAll: 'Tüm Oturumlardan Çıkış Yap', noMatch: 'Yeni şifreler eşleşmiyor', shortPass: 'Şifre en az 10 karakter olmalı', passUpdated: 'Şifre başarıyla güncellendi', passFailed: 'Şifre güncellenemedi',
+    confirmLogoutAll: 'Tüm aktif oturumları sonlandırmak istediğinize emin misiniz? Hemen çıkış yapacaksınız.', sessionsTerminated: 'Tüm oturumlar sonlandırıldı.', sessionsFailed: 'Oturumlar sonlandırılamadı',
+    timestamp: 'Zaman', admin: 'Admin', action: 'İşlem', resource: 'Kaynak', unknown: 'Bilinmiyor', noActivity: 'Henüz aktivite kaydı yok.'
   }
 };
 
