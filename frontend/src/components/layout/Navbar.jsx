@@ -75,14 +75,14 @@ const Navbar = () => {
       close: 'إغلاق',
     },
     tr: {
-      about: 'Hakkimizda',
-      menu: 'Menu',
+      about: 'Hakkımızda',
+      menu: 'Menü',
       language: 'Dil',
       wishlist: 'Favoriler',
       cart: 'Sepet',
-      searchPlaceholder: 'Urun ara...',
-      searchResults: 'Urunler',
-      viewAllResults: 'Tum sonuclari gor',
+      searchPlaceholder: 'Ürün ara...',
+      searchResults: 'Ürünler',
+      viewAllResults: 'Tüm sonuçları gör',
       account: 'Hesap',
       close: 'Kapat',
     },
@@ -434,10 +434,10 @@ const Navbar = () => {
                   className="rounded-2xl bg-[#112748] px-4 py-3 text-center text-sm font-semibold text-[#eef5fc] shadow-[0_12px_24px_rgba(25,58,99,0.18)]"
                 >
                   {user?.role === 'admin'
-                    ? (language === 'ar' ? 'لوحة الإدارة' : language === 'tr' ? 'Yonetim Paneli' : 'Admin Panel')
+                    ? (language === 'ar' ? 'لوحة الإدارة' : language === 'tr' ? 'Yönetim Paneli' : 'Admin Panel')
                     : user?.role === 'cashier'
                       ? (language === 'ar' ? 'الكاشير' : language === 'tr' ? 'Kasiyer' : 'Cashier')
-                      : (language === 'ar' ? 'حسابي' : language === 'tr' ? 'Hesabim' : 'My Account')}
+                      : (language === 'ar' ? 'حسابي' : language === 'tr' ? 'Hesabım' : 'My Account')}
                 </Link>
                 <button
                   type="button"

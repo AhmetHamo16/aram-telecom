@@ -69,30 +69,30 @@ const OrderDetails = () => {
       shippingDestination: 'عنوان الشحن',
     },
     tr: {
-      loadError: 'Siparis detaylari yuklenemedi',
-      statusError: 'Durum guncellenemedi',
-      trackingError: 'Takip numarasi kaydedilemedi',
-      paidError: 'Odeme guncellenemedi',
-      guestCustomer: 'Misafir Musteri',
+      loadError: 'Sipariş detayları yüklenemedi',
+      statusError: 'Durum güncellenemedi',
+      trackingError: 'Takip numarası kaydedilemedi',
+      paidError: 'Ödeme güncellenemedi',
+      guestCustomer: 'Misafir Müşteri',
       noEmail: 'E-posta yok',
-      printAddress: 'Adres Yazdir',
-      printInvoice: 'Fatura Yazdir',
-      placedOn: 'Olusturma tarihi',
-      verifyCodPaid: 'COD Odemesini Onayla',
-      confirmPayment: 'Odemeyi Onayla',
-      rejectPayment: 'Odemeyi Reddet',
-      markShipped: 'Kargolandi Olarak Isaretle',
-      markDelivered: 'Teslim Edildi Olarak Isaretle',
-      cancelOrder: 'Siparisi Iptal Et',
+      printAddress: 'Adres Yazdır',
+      printInvoice: 'Fatura Yazdır',
+      placedOn: 'Oluşturma tarihi',
+      verifyCodPaid: 'COD Ödemesini Onayla',
+      confirmPayment: 'Ödemeyi Onayla',
+      rejectPayment: 'Ödemeyi Reddet',
+      markShipped: 'Kargolandı Olarak İşaretle',
+      markDelivered: 'Teslim Edildi Olarak İşaretle',
+      cancelOrder: 'Siparişi İptal Et',
       subtotal: 'Ara Toplam',
       grandTotal: 'Genel Toplam',
       statusTracking: 'Durum ve Takip',
-      fulfillmentState: 'Siparis Durumu',
-      paymentState: 'Odeme Durumu',
-      enlargeHint: 'Buyutmek icin gorseli tiklayin',
+      fulfillmentState: 'Sipariş Durumu',
+      paymentState: 'Ödeme Durumu',
+      enlargeHint: 'Büyütmek için görseli tıklayın',
       trackingToken: 'Takip Kodu',
-      unassignedSequence: 'Henuz atanmadi',
-      customerProfile: 'Musteri Profili',
+      unassignedSequence: 'Henüz atanmadı',
+      customerProfile: 'Müşteri Profili',
       shippingDestination: 'Teslimat Adresi',
     },
   }[language];
@@ -178,7 +178,7 @@ const OrderDetails = () => {
         language === 'ar'
           ? 'أدخل رقم التتبع لهذا الشحن. يمكنك تركه فارغًا إذا أردت.'
           : language === 'tr'
-            ? 'Bu kargo icin takip numarasini girin. Isterseniz bos birakabilirsiniz.'
+            ? 'Bu kargo için takip numarasını girin. İsterseniz boş bırakabilirsiniz.'
             : 'Enter tracking number for this shipment (optional):',
         ''
       );
@@ -188,7 +188,7 @@ const OrderDetails = () => {
     const confirmMessage = language === 'ar'
       ? `هل تريد تحديث حالة الطلب إلى ${newStatus}؟`
       : language === 'tr'
-        ? `Siparis durumu ${newStatus} olarak guncellensin mi?`
+        ? `Sipariş durumu ${newStatus} olarak güncellensin mi?`
         : `Update this order's status to ${newStatus}?`;
 
     if (window.confirm(confirmMessage)) {
@@ -207,7 +207,7 @@ const OrderDetails = () => {
        language === 'ar'
          ? 'تحديث رقم التتبع:'
          : language === 'tr'
-           ? 'Takip numarasini guncelle:'
+           ? 'Takip numarasını güncelle:'
            : 'Update tracking number:',
        order.trackingNumber || ''
      );
@@ -225,7 +225,7 @@ const OrderDetails = () => {
     const confirmMessage = language === 'ar'
       ? 'هل تريد تأكيد هذا الطلب كمدفوع رسميًا؟'
       : language === 'tr'
-        ? 'Bu siparisi resmi olarak odendi diye isaretlemek istiyor musunuz?'
+        ? 'Bu siparişi resmi olarak ödendi diye işaretlemek istiyor musunuz?'
         : (t?.orders?.verifyCodConfirm || 'Mark this Cash On Delivery (COD) order as officially Paid?');
 
     if (window.confirm(confirmMessage)) {
@@ -243,7 +243,7 @@ const OrderDetails = () => {
     const confirmMessage = language === 'ar'
       ? 'هل أنت متأكدة من إلغاء هذا الطلب؟'
       : language === 'tr'
-        ? 'Bu siparisi iptal etmek istediginizden emin misiniz?'
+        ? 'Bu siparişi iptal etmek istediğinizden emin misiniz?'
         : 'Are you certain you want to forcefully cancel this order? This action is heavily audited.';
 
     if (window.confirm(confirmMessage)) {
@@ -272,7 +272,7 @@ const OrderDetails = () => {
 
     const printWindow = window.open('', '_blank', 'width=720,height=900');
     if (!printWindow) {
-      toast.error(language === 'ar' ? 'تعذر فتح نافذة الطباعة' : language === 'tr' ? 'Yazdirma penceresi acilamadi' : 'Unable to open print window');
+      toast.error(language === 'ar' ? 'تعذر فتح نافذة الطباعة' : language === 'tr' ? 'Yazdırma penceresi açılamadı' : 'Unable to open print window');
       return;
     }
 

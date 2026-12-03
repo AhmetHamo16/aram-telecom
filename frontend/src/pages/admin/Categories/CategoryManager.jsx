@@ -19,9 +19,9 @@ const uiMap = {
     noCategories: 'لا توجد فئات.', unsavedSorting: 'لديك تغييرات ترتيب غير محفوظة.', saveNewOrder: 'حفظ الترتيب الجديد'
   },
   tr: {
-    saveOrderFailed: 'Siralama kaydedilemedi', toggleFailed: 'Gorunurluk guncellenemedi', updated: 'Kategori basariyla guncellendi', added: 'Kategori basariyla eklendi',
-    saveFailed: 'Kategori kaydedilemedi', deleteFailed: 'Kategori silinemedi', deleteConfirm: 'Bu kategoriyi silmek istediginize emin misiniz?',
-    noCategories: 'Kategori bulunamadi.', unsavedSorting: 'Kaydedilmemis siralama degisiklikleriniz var.', saveNewOrder: 'Yeni Siralamayi Kaydet'
+    saveOrderFailed: 'Sıralama kaydedilemedi', toggleFailed: 'Görünürlük güncellenemedi', updated: 'Kategori başarıyla güncellendi', added: 'Kategori başarıyla eklendi',
+    saveFailed: 'Kategori kaydedilemedi', deleteFailed: 'Kategori silinemedi', deleteConfirm: 'Bu kategoriyi silmek istediğinize emin misiniz?',
+    noCategories: 'Kategori bulunamadı.', unsavedSorting: 'Kaydedilmemiş sıralama değişiklikleriniz var.', saveNewOrder: 'Yeni Sıralamayı Kaydet'
   }
 };
 
@@ -51,7 +51,7 @@ const CategoryManager = () => {
       return language === 'ar'
         ? 'هذه الفئة موجودة بالفعل أو أن اسمها الإنجليزي مكرر.'
         : language === 'tr'
-          ? 'Bu kategori zaten var veya Ingilizce adi tekrar ediyor.'
+          ? 'Bu kategori zaten var veya İngilizce adı tekrar ediyor.'
           : 'This category already exists or its English name creates a duplicate slug.';
     }
     return apiMessage;

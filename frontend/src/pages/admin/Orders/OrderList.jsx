@@ -72,33 +72,33 @@ const OrderList = () => {
       failedOrderDetails: 'فشل تحميل تفاصيل الطلب',
     },
     tr: {
-      exportCsv: 'CSV Disa Aktar',
+      exportCsv: 'CSV Dışa Aktar',
       apply: 'Uygula',
-      pendingPayment: 'Odeme Bekleniyor',
-      guestCustomer: 'Misafir Musteri',
+      pendingPayment: 'Ödeme Bekleniyor',
+      guestCustomer: 'Misafir Müşteri',
       noEmail: 'E-posta yok',
       verify: 'Onayla',
       reject: 'Reddet',
-      noOrders: 'Bu sorguya uyan siparis bulunamadi.',
+      noOrders: 'Bu sorguya uyan sipariş bulunamadı.',
       previous: 'Geri',
-      next: 'Ileri',
-      orderTimeline: 'Siparis Akisi',
-      customerShipping: 'Musteri ve Teslimat',
-      paymentInfo: 'Odeme Bilgisi',
-      orderItems: 'Siparis Urunleri',
-      printAddress: 'Adres Yazdir',
-      printInvoice: 'Fatura Yazdir',
-      fullPageView: 'Tam Sayfa Ac',
+      next: 'İleri',
+      orderTimeline: 'Sipariş Akışı',
+      customerShipping: 'Müşteri ve Teslimat',
+      paymentInfo: 'Ödeme Bilgisi',
+      orderItems: 'Sipariş Ürünleri',
+      printAddress: 'Adres Yazdır',
+      printInvoice: 'Fatura Yazdır',
+      fullPageView: 'Tam Sayfa Aç',
       name: 'Ad',
       email: 'E-posta',
       phone: 'Telefon',
       address: 'Adres',
       noPhone: 'Telefon yok',
-      failedExport: 'CSV disa aktarilamadi',
-      failedStatus: 'Durum guncellenemedi',
-      selectStatus: 'Bir durum secin',
-      selectOrder: 'En az bir siparis secin',
-      failedOrderDetails: 'Siparis detaylari yuklenemedi',
+      failedExport: 'CSV dışa aktarılamadı',
+      failedStatus: 'Durum güncellenemedi',
+      selectStatus: 'Bir durum seçin',
+      selectOrder: 'En az bir sipariş seçin',
+      failedOrderDetails: 'Sipariş detayları yüklenemedi',
     },
   }[language];
   const fixedUi = {
@@ -176,15 +176,15 @@ const OrderList = () => {
       cancelled: 'ملغي',
     },
     tr: {
-      All: 'Tum Siparisler',
-      pending_payment: 'Odeme Bekleniyor',
-      pending: 'Yeni Siparis',
-      confirmed: 'Siparis Onaylandi',
-      processing: 'Siparis hazirlaniyor',
-      out_for_delivery: 'Siparis yolda',
-      shipped: 'Siparis yolda',
+      All: 'Tüm Siparişler',
+      pending_payment: 'Ödeme Bekleniyor',
+      pending: 'Yeni Sipariş',
+      confirmed: 'Sipariş Onaylandı',
+      processing: 'Sipariş hazırlanıyor',
+      out_for_delivery: 'Sipariş yolda',
+      shipped: 'Sipariş yolda',
       delivered: 'Teslim edildi',
-      cancelled: 'Iptal edildi',
+      cancelled: 'İptal edildi',
     },
   };
   const getStatusLabel = (status) => (status === 'All' ? (statusLabels[language]?.All || 'All') : orderStatusLabel(status, language));
@@ -279,12 +279,12 @@ const OrderList = () => {
     const title = language === 'ar'
       ? 'تحديث حالة الطلب'
       : language === 'tr'
-        ? 'Siparis Durumunu Guncelle'
+        ? 'Sipariş Durumunu Güncelle'
         : 'Update Order Status';
     const message = language === 'ar'
       ? `هل تريد تغيير حالة الطلب إلى ${newStatus}؟`
       : language === 'tr'
-        ? `Siparis durumu ${newStatus} olarak guncellensin mi?`
+        ? `Sipariş durumu ${newStatus} olarak güncellensin mi?`
         : `Change order status to ${getStatusLabel(newStatus)}?`;
     const safeTitle = language === 'ar' ? 'تحديث حالة الطلب' : language === 'tr' ? 'Sipariş Durumunu Güncelle' : title;
     const safeMessage = language === 'ar' ? `هل تريد تغيير حالة الطلب إلى ${newStatus}؟` : language === 'tr' ? `Sipariş durumu ${newStatus} olarak güncellensin mi?` : message;
@@ -356,7 +356,7 @@ const OrderList = () => {
        message: language === 'ar'
          ? `هل تريد تحديث ${selectedIds.length} طلبات إلى ${bulkStatus}؟`
          : language === 'tr'
-           ? `${selectedIds.length} siparis ${bulkStatus} durumuna guncellensin mi?`
+           ? `${selectedIds.length} sipariş ${bulkStatus} durumuna güncellensin mi?`
            : `Update ${selectedIds.length} orders to ${getStatusLabel(bulkStatus)}?`
     });
   };
@@ -372,7 +372,7 @@ const OrderList = () => {
         language === 'ar'
           ? `تم تحديث ${selectedIds.length} طلبات إلى ${bulkStatus}`
           : language === 'tr'
-            ? `${selectedIds.length} siparis ${bulkStatus} durumuna guncellendi`
+            ? `${selectedIds.length} sipariş ${bulkStatus} durumuna güncellendi`
             : `${selectedIds.length} orders updated to ${getStatusLabel(bulkStatus)}`
       );
       setBulkStatus('');
@@ -383,7 +383,7 @@ const OrderList = () => {
         language === 'ar'
           ? 'فشل تحديث بعض الطلبات أو كلها.'
           : language === 'tr'
-            ? 'Toplu guncelleme kismen veya tamamen basarisiz oldu.'
+            ? 'Toplu güncelleme kısmen veya tamamen başarısız oldu.'
             : 'Bulk update failed partially or completely.'
       );
       fetchOrders();
@@ -514,7 +514,7 @@ const OrderList = () => {
               className="border border-gray-300 p-2 text-sm focus:outline-none focus:border-black bg-white disabled:opacity-50"
               disabled={selectedIds.length === 0}
             >
-              <option value="">-- {language === 'ar' ? 'تحديث جماعي للحالة' : language === 'tr' ? 'Toplu Durum Guncelle' : 'Bulk Status Update'} --</option>
+              <option value="">-- {language === 'ar' ? 'تحديث جماعي للحالة' : language === 'tr' ? 'Toplu Durum Güncelle' : 'Bulk Status Update'} --</option>
               <option value="pending">{getStatusLabel('pending')}</option>
               <option value="confirmed">{getStatusLabel('confirmed')}</option>
               <option value="processing">{getStatusLabel('processing')}</option>
@@ -623,7 +623,7 @@ const OrderList = () => {
                          
                          <div className="flex flex-col items-center gap-2 mt-2 w-full justify-end">
                            <button onClick={(e) => openModal(order._id, e)} className="bg-brand text-white w-full px-3 py-1.5 rounded-sm hover:bg-gold text-xs font-bold uppercase tracking-wider shadow-sm transition-colors text-center">
-                             {language === 'ar' ? 'عرض سريع' : language === 'tr' ? 'Hizli Gorunum' : 'Quick View'}
+                             {language === 'ar' ? 'عرض سريع' : language === 'tr' ? 'Hızlı Görünüm' : 'Quick View'}
                            </button>
                            <button onClick={(e) => { e.stopPropagation(); window.open(`/admin/orders/${order._id}?print=true`, '_blank'); }} className="bg-gray-800 text-white w-full px-3 py-1.5 rounded-sm hover:bg-black text-xs font-bold uppercase tracking-wider shadow-sm transition-colors text-center">
                              {uiText.printInvoice}

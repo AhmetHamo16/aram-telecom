@@ -4,7 +4,7 @@ import useLangStore from '../../store/useLangStore';
 const badgeCopy = {
   en: 'Cash on delivery available',
   ar: 'الدفع عند الباب متوفر',
-  tr: 'Kapida odeme mevcuttur',
+  tr: 'Kapıda ödeme mevcuttur',
 };
 
 const CashOnDeliveryBadge = ({ className = '', compact = false }) => {
