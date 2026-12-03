@@ -11,7 +11,7 @@ const settingSchema = new mongoose.Schema({
   },
   storeEmail: {
     type: String,
-    default: 'info@aram-telecom.com',
+    default: 'aramtelekom@gmail.com',
     required: true
   },
   currency: {

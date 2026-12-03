@@ -25,9 +25,10 @@ const isPlaceholderValue = (value = '') => {
   return !normalized || ['placeholder', 'replace_with_email_password', 'changeme'].includes(normalized);
 };
 
-const sendWithResendApi = ({ apiKey, fromAddress, fromName, to, subject, html, text }) => new Promise((resolve, reject) => {
+const sendWithResendApi = ({ apiKey, fromAddress, fromName, replyTo, to, subject, html, text }) => new Promise((resolve, reject) => {
   const body = JSON.stringify({
     from: `${fromName} <${fromAddress}>`,
+    ...(replyTo ? { reply_to: replyTo } : {}),
     to: [to],
     subject,
     html,
@@ -91,9 +92,10 @@ const sendEmail = async ({ to, subject, type, data }) => {
     process.env.EMAIL_FROM || process.env.STORE_EMAIL || emailUser
   ).trim();
   const fromAddress = resendApiKey
-    ? String(process.env.RESEND_FROM || process.env.EMAIL_FROM || 'noreply@phonepromoda.com').trim()
+    ? String(process.env.RESEND_FROM || process.env.EMAIL_FROM || '').trim()
     : requestedFromAddress;
   const fromName = String(process.env.STORE_NAME || `${BRAND_NAME} Telecom`).trim();
+  const replyTo = String(process.env.STORE_EMAIL || 'aramtelekom@gmail.com').trim();
   const hasResendApiConfig = Boolean(resendApiKey && fromAddress);
   const hasSmtpConfig = Boolean(
     emailHost &&
@@ -242,6 +244,7 @@ const sendEmail = async ({ to, subject, type, data }) => {
 
   const mailOptions = {
     from: `"${fromName}" <${fromAddress}>`,
+    replyTo,
     to,
     subject,
     html: htmlContent,
@@ -294,6 +297,7 @@ const sendEmail = async ({ to, subject, type, data }) => {
         });
 
         const apiResult = await sendWithResendApi({
+          replyTo,
           apiKey: resendApiKey,
           fromAddress,
           fromName,

@@ -25,9 +25,9 @@ const contentSchema = new mongoose.Schema({
     shippingPolicy: { ...localizedString },
     warrantyPolicy: { ...localizedString },
     returnsPolicy: { ...localizedString },
-    phone: { type: String, default: '' },
-    email: { type: String, default: '' },
-    whatsapp: { type: String, default: '' },
+    phone: { type: String, default: '05055600066' },
+    email: { type: String, default: 'aramtelekom@gmail.com' },
+    whatsapp: { type: String, default: '905055600066' },
     instagram: { type: String, default: '' },
     tiktok: { type: String, default: '' },
     address: { ...localizedString }

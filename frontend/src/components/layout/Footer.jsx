@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import useLangStore from '../../store/useLangStore';
 import { contentService } from '../../services/contentService';
-import { toWhatsAppUrl, STORE_WHATSAPP_NUMBER, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL } from '../../utils/whatsapp';
+import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_WHATSAPP_NUMBER, STORE_EMAIL, STORE_PHONE, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL } from '../../utils/whatsapp';
 
 const Footer = () => {
   const { language } = useLangStore();
@@ -30,6 +30,8 @@ const Footer = () => {
   const wa = toWhatsAppUrl(content?.contactInfo?.whatsapp || STORE_WHATSAPP_NUMBER);
   const ig = content?.contactInfo?.instagram || STORE_INSTAGRAM_URL;
   const tt = content?.contactInfo?.tiktok || STORE_TIKTOK_URL;
+  const email = content?.contactInfo?.email || STORE_EMAIL;
+  const phone = content?.contactInfo?.phone || STORE_PHONE;
   const year = new Date().getFullYear();
   const address = content?.contactInfo?.address;
   const addressText = typeof address === 'string' ? address : address?.[language] || address?.en;
@@ -109,12 +111,18 @@ const Footer = () => {
                 </span>
                 WhatsApp
               </a>
-              {content?.contactInfo?.email && (
-                <a href={`mailto:${content.contactInfo.email}`} style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#9ca3af', textDecoration: 'none', fontSize: 13 }}>
+              <a href={toTelUrl(phone)} dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#9ca3af', textDecoration: 'none', fontSize: 13 }}>
+                <span style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,.06)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <svg width="16" height="16" fill="none" stroke="#9ca3af" viewBox="0 0 24 24" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.95.68l1.5 4.49a1 1 0 01-.5 1.21l-2.26 1.13a11.04 11.04 0 005.52 5.52l1.13-2.26a1 1 0 011.21-.5l4.49 1.5a1 1 0 01.68.95V19a2 2 0 01-2 2h-1C9.72 21 3 14.28 3 6V5z" /></svg>
+                </span>
+                {formatPhone(phone)}
+              </a>
+              {email && (
+                <a href={`mailto:${email}`} style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#9ca3af', textDecoration: 'none', fontSize: 13 }}>
                   <span style={{ width: 34, height: 34, borderRadius: '50%', background: 'rgba(255,255,255,.06)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <svg width="16" height="16" fill="none" stroke="#9ca3af" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                   </span>
-                  {content.contactInfo.email}
+                  {email}
                 </a>
               )}
               {addressText && (
