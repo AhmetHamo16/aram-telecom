@@ -6,7 +6,7 @@
 - [ ] `CLIENT_URL`, `SITE_URL` and `VITE_SITE_URL` point to the real store domain.
 - [ ] `RESEND_FROM` uses a domain verified in Resend (or SMTP settings are filled).
 - [ ] `npm run setup:catalog` has been run once.
-- [ ] `npm run cleanup:brand -- --apply` has removed the old Melora name (run without --apply first to review).
+- [ ] `npm run cleanup:brand -- --apply` has removed the old Melora name and disabled old `@melora.com` accounts (run without --apply first to review).
 - [ ] `npm run cleanup:bags` reviewed, then `npm run cleanup:bags -- --apply` has removed the old bag products and categories.
 - [ ] Custom domain connected (frontend on `www`, API on `api.`) and `VITE_API_URL` points to it.
 - [ ] Admin and cashier accounts created with `npm run create:staff` (strong passwords).
