@@ -8,7 +8,7 @@ export const defaultApiBase =
     ? 'http://127.0.0.1:5000/api'
     : isLocalHost
       ? 'http://127.0.0.1:5000/api'
-      : 'https://luxbag-store-production.up.railway.app/api';
+      : `${window.location.origin}/api`; // production: the API serves the storefront on the same domain
 
 export const apiBaseUrl = import.meta.env.VITE_API_URL || defaultApiBase;
 export const backendOrigin = apiBaseUrl.replace(/\/api$/, '');

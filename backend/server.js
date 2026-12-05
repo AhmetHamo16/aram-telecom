@@ -21,7 +21,28 @@ app.use(compression());
 // Middleware
 app.use(helmet({
     crossOriginResourcePolicy: false,
+    // The storefront is served from this app too, so the policy allows its fonts and remote product images.
+    contentSecurityPolicy: {
+        useDefaults: true,
+        directives: {
+            'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+            'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
+            'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+            'connect-src': ["'self'", 'https:'],
+            'media-src': ["'self'", 'data:', 'blob:'],
+        },
+    },
 }));
+
+// Built storefront (frontend/dist), served by the API when present.
+const path = require('path');
+const fs = require('fs');
+const storefrontDir = path.join(__dirname, '..', 'frontend', 'dist');
+const storefrontIndex = path.join(storefrontDir, 'index.html');
+const hasStorefront = fs.existsSync(storefrontIndex);
+if (hasStorefront) {
+    app.use(express.static(storefrontDir, { index: false, maxAge: '1h' }));
+}
 app.use(cors({
     origin: (origin, callback) => {
         if (!origin || allowedOrigins.includes(origin)) {
@@ -35,7 +56,6 @@ app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 app.use(cookieParser());
 app.use(morgan(process.env.NODE_ENV === 'production' ? 'combined' : 'dev'));
-const path = require('path');
 const uploadsStaticMiddleware = [
     (req, res, next) => {
         res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
@@ -48,6 +68,7 @@ app.use('/api/uploads', ...uploadsStaticMiddleware);
 
 // Basic Route for testing
 app.get('/', (req, res) => {
+    if (hasStorefront) return res.sendFile(storefrontIndex);
     res.send('ARAM Telecom API is running...');
 });
 
@@ -137,6 +158,14 @@ app.use('/api/content', contentRoutes);
 app.use('/api/security', securityRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/analytics', apiLimiter.publicWriteLimiter, analyticsRoutes);
+
+// Storefront routes (/shop, /product/:id, /admin, ...) are handled by the React app.
+if (hasStorefront) {
+    app.use((req, res, next) => {
+        if (req.method !== 'GET' || /^\/(api|uploads)(\/|$)/.test(req.path)) return next();
+        res.sendFile(storefrontIndex);
+    });
+}
 
 // Error Handler Middleware
 app.use((err, req, res, next) => {

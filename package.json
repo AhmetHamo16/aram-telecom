@@ -7,7 +7,7 @@
     "server": "npm run dev --prefix backend",
     "client": "npm run dev --prefix frontend",
     "dev": "concurrently \"npm run server\" \"npm run client\"",
-    "build": "echo Railway backend build skipped",
+    "build": "npm install --prefix frontend --include=dev --legacy-peer-deps && npm run build --prefix frontend",
     "build:web": "npm run build --prefix frontend",
     "lint": "npm run lint --prefix frontend",
     "start:pm2": "pm2 start ecosystem.config.cjs"
