@@ -149,7 +149,7 @@ const Cart = () => {
                     
                     <img src={image} alt={name} loading="lazy" className="w-24 h-32 object-cover bg-white" />
                     <div>
-                      <h3 className="font-medium text-black text-lg mb-1 pr-8">
+                      <h3 className="font-medium text-black dark:text-white text-lg mb-1 pr-8">
                         <Link to={`/product/${id}`} className="hover:text-gold transition-colors">{name}</Link>
                       </h3>
                       {item.selectedColor && <p className="text-sm text-gray-500 mb-2">{copy.color}: {[item.selectedColor, item.size].filter(Boolean).join(' / ')}</p>}
@@ -157,7 +157,7 @@ const Cart = () => {
                   </div>
 
                   {/* Price (Desktop) */}
-                  <div className="col-span-1 hidden md:block text-center text-black">
+                  <div className="col-span-1 hidden md:block text-center text-black dark:text-white">
                     {formatPrice(item.price)}
                   </div>
 
@@ -165,14 +165,14 @@ const Cart = () => {
                   <div className="col-span-1 flex md:justify-center w-full md:w-auto justify-between items-center mt-4 md:mt-0">
                     <span className="md:hidden text-gray-500 font-medium">{formatPrice(item.price)}</span>
                     <div className="flex items-center border border-gray-300">
-                      <button onClick={() => updateQuantity(id, Math.max(1, item.quantity - 1), item._variantId || item.selectedColor)} className="px-3 py-1 hover:bg-gray-100">-</button>
-                      <span className="px-3 py-1 min-w-10 text-center">{item.quantity}</span>
-                      <button disabled={atLimit || availableStock === 0} onClick={() => updateQuantity(id, item.quantity + 1, item._variantId || item.selectedColor)} className="px-3 py-1 hover:bg-gray-100 disabled:opacity-40 disabled:cursor-not-allowed">+</button>
+                      <button onClick={() => updateQuantity(id, Math.max(1, item.quantity - 1), item._variantId || item.selectedColor)} className="px-3 py-1 hover:bg-gray-100 dark:text-white dark:hover:bg-white/10">-</button>
+                      <span className="px-3 py-1 min-w-10 text-center dark:text-white">{item.quantity}</span>
+                      <button disabled={atLimit || availableStock === 0} onClick={() => updateQuantity(id, item.quantity + 1, item._variantId || item.selectedColor)} className="px-3 py-1 hover:bg-gray-100 dark:text-white dark:hover:bg-white/10 disabled:opacity-40 disabled:cursor-not-allowed">+</button>
                     </div>
                   </div>
 
                   {/* Item Total */}
-                  <div className="col-span-1 w-full md:w-auto text-right font-medium text-black mt-2 md:mt-0 flex justify-between md:justify-end md:items-center md:gap-4 lg:gap-8">
+                  <div className="col-span-1 w-full md:w-auto text-right font-medium text-black dark:text-white mt-2 md:mt-0 flex justify-between md:justify-end md:items-center md:gap-4 lg:gap-8">
                     <div className="flex justify-between md:block w-full md:w-auto">
                       <span className="md:hidden text-gray-500">{copy.totalLabel}</span>
                       {formatPrice(item.price * item.quantity)}
@@ -200,7 +200,7 @@ const Cart = () => {
           {/* Order Summary */}
           <div className="w-full lg:w-1/3">
             <div className="border border-gray-100 bg-white p-8 shadow-sm lg:sticky lg:top-28">
-              <h2 className="text-2xl font-serif mb-6 border-b border-gray-200 pb-4">{copy.summary}</h2>
+              <h2 className="text-2xl font-serif mb-6 border-b border-gray-200 pb-4 text-gray-900">{copy.summary}</h2>
               
               <div className="space-y-4 mb-6">
                 <div className="flex justify-between text-gray-600">
