@@ -17,3 +17,6 @@ seed_output.txt
 
 .vercel
 .codex-logs/
+
+# Database backups (contain customer data)
+backups/
