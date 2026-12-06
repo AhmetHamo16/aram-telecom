@@ -305,7 +305,7 @@ const AdminLayout = () => {
 
   return (
     <div dir={isRtl ? 'rtl' : 'ltr'} className="flex h-screen bg-white flex-col md:flex-row font-sans">
-      <div className="md:hidden bg-[#1a1a2e] dark:bg-[#111111] text-beige p-4 flex justify-between items-center z-30 relative">
+      <div className="md:hidden bg-[#1a1a2e] dark:bg-[#111111] text-[#e6edf7] p-4 flex justify-between items-center z-30 relative">
         <Link to="/admin" className="text-xl font-serif text-[#1D6FE0] tracking-widest uppercase">
           {t?.sidebar?.adminPortal || 'ARAM Admin'}
         </Link>
@@ -341,11 +341,11 @@ const AdminLayout = () => {
         </div>
       </div>
 
-      <div className={`${isMobileMenuOpen ? 'fixed inset-y-0 left-0 w-64 pt-16' : 'hidden'} md:relative md:block md:w-64 bg-[#1a1a2e] dark:bg-[#111111] text-beige flex-shrink-0 transition-all z-20 shadow-xl flex flex-col justify-between`}>
+      <div className={`${isMobileMenuOpen ? 'fixed inset-y-0 left-0 w-64 pt-16' : 'hidden'} md:relative md:block md:w-64 bg-[#1a1a2e] dark:bg-[#111111] text-[#e6edf7] flex-shrink-0 transition-all z-20 shadow-xl flex flex-col justify-between`}>
         <div>
           <div className="p-6 hidden md:block border-b border-gray-800 mb-4">
             <Link to="/admin" className="text-2xl font-serif text-[#1D6FE0] tracking-widest uppercase block text-center">ARAM</Link>
-            <span className="block text-center text-[10px] text-beige/50 tracking-[0.3em] uppercase mt-2">{t?.sidebar?.adminPortal || 'Admin Portal'}</span>
+            <span className="block text-center text-[10px] text-[#e6edf7]/50 tracking-[0.3em] uppercase mt-2">{t?.sidebar?.adminPortal || 'Admin Portal'}</span>
           </div>
 
           <nav className="px-4 space-y-1 overflow-y-auto max-h-[calc(100vh-250px)]">
@@ -358,7 +358,7 @@ const AdminLayout = () => {
                   className={`block px-4 py-3 rounded text-sm font-medium transition-all duration-300 transform hover:translate-x-1 ${
                     isActive
                       ? 'bg-[#1D6FE0] text-white shadow-md border-l-4 border-gold'
-                      : 'text-beige/70 hover:bg-[#1D6FE0]/20 hover:text-[#1D6FE0] border-l-4 border-transparent'
+                      : 'text-[#e6edf7]/70 hover:bg-[#1D6FE0]/20 hover:text-[#1D6FE0] border-l-4 border-transparent'
                   }`}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
@@ -370,7 +370,7 @@ const AdminLayout = () => {
             <div className="pt-2">
               <button
                 onClick={() => setIsSettingsOpen(!isSettingsOpen)}
-                className="w-full flex justify-between items-center px-4 py-3 rounded text-sm font-medium transition-all duration-300 transform hover:translate-x-1 text-beige/70 hover:bg-[#1D6FE0]/20 hover:text-[#1D6FE0] border-l-4 border-transparent"
+                className="w-full flex justify-between items-center px-4 py-3 rounded text-sm font-medium transition-all duration-300 transform hover:translate-x-1 text-[#e6edf7]/70 hover:bg-[#1D6FE0]/20 hover:text-[#1D6FE0] border-l-4 border-transparent"
               >
                 <span>{t?.sidebar?.settings || ui.settings}</span>
                 <span className="text-xs">{isSettingsOpen ? '-' : '+'}</span>
@@ -384,7 +384,7 @@ const AdminLayout = () => {
                       <Link
                         key={sub.name}
                         to={sub.href}
-                        className={`block px-4 py-2 text-xs font-medium rounded transition-all duration-300 hover:translate-x-1 ${isActive ? 'text-[#1D6FE0] font-bold' : 'text-beige/60 hover:text-[#1D6FE0]'}`}
+                        className={`block px-4 py-2 text-xs font-medium rounded transition-all duration-300 hover:translate-x-1 ${isActive ? 'text-[#1D6FE0] font-bold' : 'text-[#e6edf7]/60 hover:text-[#1D6FE0]'}`}
                         onClick={() => setIsMobileMenuOpen(false)}
                       >
                         {sub.name}
