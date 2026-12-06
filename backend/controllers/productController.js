@@ -165,9 +165,13 @@ const toPublicProduct = (product, user) => {
 // @desc    Get all products (with DB filtering)
 // @route   GET /api/products
 // @access  Public
+// Store-only products are listed for the POS (admin or cashier) and the admin product list only.
+const seesStoreOnly = (req) => ['admin', 'cashier'].includes(req.user?.role) && (req.query.pos === '1' || req.query.includeInactive === 'true' || req.query.all === 'true');
+
 exports.getProducts = async (req, res) => {
   try {
     const query = {};
+    if (!seesStoreOnly(req)) query.storeOnly = { $ne: true };
     const isAdminRequest = req.user?.role === 'admin';
     const includeInactive = req.query.includeInactive === 'true' || req.query.all === 'true';
 
@@ -235,7 +239,7 @@ exports.getProducts = async (req, res) => {
 // @access  Public
 exports.getProductBySlug = async (req, res) => {
   try {
-    const conditions = req.user?.role === 'admin' ? {} : { isActive: true };
+    const conditions = req.user?.role === 'admin' ? {} : { isActive: true, storeOnly: { $ne: true } };
     let product = await Product.findOne({ slug: req.params.slug, ...conditions }).populate('category', 'name slug');
     if (!product && mongoose.Types.ObjectId.isValid(req.params.slug)) {
       product = await Product.findOne({ _id: req.params.slug, ...conditions }).populate('category', 'name slug');
@@ -255,6 +259,7 @@ exports.getProductById = async (req, res) => {
     const query = { _id: req.params.id };
     if (req.user?.role !== 'admin') {
       query.isActive = true;
+      query.storeOnly = { $ne: true };
     }
     const product = await Product.findOne(query).populate('category', 'name slug');
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });

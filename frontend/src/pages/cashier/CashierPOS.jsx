@@ -431,7 +431,7 @@ const CashierPOS = () => {
   const loadProducts = useCallback(async () => {
     setLoading(true);
     try {
-      const response = await productService.getProducts({ limit: 200, status: 'Active' });
+      const response = await productService.getProducts({ limit: 500, status: 'Active', pos: '1' });
       setProducts(response.products || response.data || []);
     } catch (error) {
       toast.error(apiErrorMessage(error, language, 'Failed to load products.'));

@@ -270,7 +270,7 @@ const EditProduct = () => {
     category: '', 
     sku: '', slug: '',
     stock: 0,
-    isActive: true, isFeatured: false,
+    isActive: true, isFeatured: false, storeOnly: false,
     badges: [],
     
     // Specs
@@ -327,6 +327,7 @@ const EditProduct = () => {
           stock: p.stock || 0,
           isActive: p.isActive ?? true,
           isFeatured: p.isFeatured ?? false,
+          storeOnly: !!p.storeOnly,
           badges: p.badges || [],
 
           brand: p.brand || p.specs?.brand || '',
@@ -477,6 +478,7 @@ const EditProduct = () => {
       if (formData.category) data.append('category', formData.category);
       data.append('isActive', formData.isActive);
       data.append('isFeatured', formData.isFeatured);
+      data.append('storeOnly', formData.storeOnly);
       
       data.append('seo', JSON.stringify({ 
         metaTitle: formData.metaTitle, 
@@ -657,6 +659,10 @@ const EditProduct = () => {
                <label className="flex items-center space-x-2">
                  <input type="checkbox" name="isFeatured" checked={formData.isFeatured} onChange={handleChange} className="accent-black w-4 h-4" />
                  <span className="text-sm font-medium text-gray-700">{copy.featureHomepage}</span>
+               </label>
+               <label className="flex items-center space-x-2">
+                 <input type="checkbox" name="storeOnly" checked={formData.storeOnly} onChange={handleChange} className="accent-[#b4480a] w-4 h-4" />
+                 <span className="text-sm font-medium text-[#b4480a]">{{ ar: 'للمحل فقط (يبيعه الكاشير، وما بيطلع بالمتجر أونلاين)', tr: 'Sadece mağaza (kasada satılır, online mağazada görünmez)', en: 'Store only (sold at the till, hidden from the online shop)' }[language] || 'Store only'}</span>
                </label>
             </div>
 

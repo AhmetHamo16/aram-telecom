@@ -2,6 +2,7 @@
 import { Link } from 'react-router-dom';
 import Loader from '../../../components/shared/Loader';
 import { productService } from '../../../services/productService';
+import { settingsService } from '../../../services/settingsService';
 import { categoryService } from '../../../services/categoryService';
 import useTranslation from '../../../hooks/useTranslation';
 import useCurrencyStore from '../../../store/useCurrencyStore';
@@ -44,6 +45,28 @@ const ProductList = () => {
   };
 
   const ui = uiMap[language] || uiMap.en;
+  const extra = {
+    en: { addStore: 'Add store-only product', storeOnly: 'Store only', online: 'Online too', storeOnlyFilter: 'Store-only items', dealTitle: 'Today’s deal on the home page', dealOn: 'Shown', dealOff: 'Hidden', dealAuto: 'Automatic (a different discounted product every day)', dealPick: 'Product', dealEnds: 'Ends at (optional)', dealSave: 'Save', dealSaved: 'Today’s deal updated', makeDeal: 'Make today’s deal', isDeal: 'Today’s deal', dealNoSale: 'Tip: give the product a sale price so the discount shows.' },
+    ar: { addStore: 'إضافة منتج للمحل فقط', storeOnly: 'للمحل فقط', online: 'بالمتجر أونلاين', storeOnlyFilter: 'منتجات المحل فقط', dealTitle: 'عرض اليوم بالصفحة الرئيسية', dealOn: 'ظاهر', dealOff: 'مخفي', dealAuto: 'تلقائي (منتج مخفّض مختلف كل يوم)', dealPick: 'المنتج', dealEnds: 'ينتهي في (اختياري)', dealSave: 'حفظ', dealSaved: 'تم تحديث عرض اليوم', makeDeal: 'اجعله عرض اليوم', isDeal: 'عرض اليوم', dealNoSale: 'ملاحظة: حط سعر تخفيض للمنتج حتى تبين نسبة الخصم.' },
+    tr: { addStore: 'Sadece mağaza ürünü ekle', storeOnly: 'Sadece mağaza', online: 'Online da', storeOnlyFilter: 'Sadece mağaza ürünleri', dealTitle: 'Ana sayfada Günün fırsatı', dealOn: 'Gösteriliyor', dealOff: 'Gizli', dealAuto: 'Otomatik (her gün farklı indirimli ürün)', dealPick: 'Ürün', dealEnds: 'Bitiş (isteğe bağlı)', dealSave: 'Kaydet', dealSaved: 'Günün fırsatı güncellendi', makeDeal: 'Günün fırsatı yap', isDeal: 'Günün fırsatı', dealNoSale: 'İpucu: indirimin görünmesi için ürüne indirimli fiyat girin.' },
+  }[language] || {};
+  const [deal, setDeal] = useState({ enabled: true, product: '', endsAt: '' });
+  const toLocalInput = (d) => { if (!d) return ''; const x = new Date(d); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  useEffect(() => {
+    settingsService.getSettings().then((res) => {
+      const d = res?.data?.dailyDeal || {};
+      setDeal({ enabled: d.enabled !== false, product: d.product || '', endsAt: toLocalInput(d.endsAt) });
+    }).catch(() => {});
+  }, []);
+  const saveDeal = async (next) => {
+    const value = { ...deal, ...next };
+    try {
+      await settingsService.updateSettings({ dailyDeal: { enabled: value.enabled, product: value.product || null, endsAt: value.endsAt ? new Date(value.endsAt).toISOString() : null } });
+      setDeal(value);
+      toast.success(extra.dealSaved);
+    } catch { toast.error(ui.actionFailed); }
+  };
+  const dealProduct = products.find((p) => p._id === deal.product);
 
   const getLocalizedValue = (value) => {
     if (!value) return '';
@@ -166,10 +189,39 @@ const ProductList = () => {
     <div>
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-2xl font-serif text-black">{t?.products?.title || 'Enterprise Product Registry'}</h1>
-        <Link to="/admin/products/add" className="bg-black text-white px-6 py-2 text-sm font-medium tracking-wide hover:bg-gold transition-colors shadow-sm">
-          {t?.products?.addProduct || 'Add New Product'}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/admin/products/add?storeOnly=1" className="border border-[#b4480a] text-[#b4480a] px-5 py-2 text-sm font-medium tracking-wide hover:bg-[#fff1e6] transition-colors">
+            {extra.addStore}
+          </Link>
+          <Link to="/admin/products/add" className="bg-black text-white px-6 py-2 text-sm font-medium tracking-wide hover:bg-gold transition-colors shadow-sm">
+            {t?.products?.addProduct || 'Add New Product'}
+          </Link>
+        </div>
       </div>
+
+      <section className="mb-6 rounded-lg border border-[#f3c9a4] bg-[#fff8f1] p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-bold text-[#7a2e05]">{extra.dealTitle}</h2>
+          <label className="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" checked={deal.enabled} onChange={() => saveDeal({ enabled: !deal.enabled })} className="sr-only peer" />
+            <div className="w-10 h-5 bg-gray-300 rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#e8590c] relative"></div>
+            <span className={`text-sm font-semibold ${deal.enabled ? 'text-[#c2410c]' : 'text-gray-500'}`}>{deal.enabled ? extra.dealOn : extra.dealOff}</span>
+          </label>
+        </div>
+        <div className="mt-3 grid gap-3 md:grid-cols-[1fr_220px_auto] items-end">
+          <label className="text-sm text-gray-700">{extra.dealPick}
+            <select value={deal.product} onChange={(e) => setDeal({ ...deal, product: e.target.value })} className="mt-1 w-full border border-gray-300 p-2 text-sm bg-white">
+              <option value="">{extra.dealAuto}</option>
+              {products.filter((p) => p.isActive && !p.storeOnly).map((p) => <option key={p._id} value={p._id}>{getLocalizedValue(p.name)}{p.salePrice > 0 && p.salePrice < p.price ? ' · -' + Math.round((1 - p.salePrice / p.price) * 100) + '%' : ''}</option>)}
+            </select>
+          </label>
+          <label className="text-sm text-gray-700">{extra.dealEnds}
+            <input type="datetime-local" value={deal.endsAt} onChange={(e) => setDeal({ ...deal, endsAt: e.target.value })} className="mt-1 w-full border border-gray-300 p-2 text-sm bg-white" />
+          </label>
+          <button type="button" onClick={() => saveDeal({})} className="bg-[#e8590c] text-white px-6 py-2 text-sm font-semibold hover:bg-[#c2410c]">{extra.dealSave}</button>
+        </div>
+        {dealProduct && !(dealProduct.salePrice > 0 && dealProduct.salePrice < dealProduct.price) ? <p className="mt-2 text-xs text-[#9a3412]">{extra.dealNoSale}</p> : null}
+      </section>
 
       <div className="bg-white shadow-sm border border-gray-100 rounded overflow-hidden">
         <div className="p-4 border-b border-gray-100 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -225,6 +277,7 @@ const ProductList = () => {
               <option value="active">{ui.activeOnly}</option>
               <option value="inactive">{ui.inactiveOnly}</option>
               <option value="featured">{ui.featuredOnly}</option>
+              <option value="storeOnly">{extra.storeOnlyFilter}</option>
             </select>
 
             <select value={filterStock} onChange={(e) => { setFilterStock(e.target.value); setCurrentPage(1); }} className="border border-gray-300 p-2 text-sm focus:outline-none focus:border-black bg-white">
@@ -249,6 +302,7 @@ const ProductList = () => {
             if (filterStatus === 'active') matchesStatus = p.isActive;
             if (filterStatus === 'inactive') matchesStatus = !p.isActive;
             if (filterStatus === 'featured') matchesStatus = p.isFeatured;
+            if (filterStatus === 'storeOnly') matchesStatus = !!p.storeOnly;
 
             let matchesStock = true;
             const quantities = p.variants?.length ? p.variants.map(v => v.stock) : [p.stock || 0];
@@ -395,6 +449,14 @@ const ProductList = () => {
                                   <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-gold relative"></div>
                                   <span className={`text-xs font-medium ${product.isFeatured ? 'text-gold' : 'text-gray-500'}`}>{product.isFeatured ? ui.featured : ui.standard}</span>
                                 </label>
+                                <label className="flex items-center gap-2 cursor-pointer">
+                                  <input type="checkbox" checked={!!product.storeOnly} onChange={() => toggleStatus(product._id, 'storeOnly', !!product.storeOnly)} className="sr-only peer" />
+                                  <div className="w-8 h-4 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-3 after:w-3 after:transition-all peer-checked:bg-[#b4480a] relative"></div>
+                                  <span className={`text-xs font-medium ${product.storeOnly ? 'text-[#b4480a]' : 'text-gray-500'}`}>{product.storeOnly ? extra.storeOnly : extra.online}</span>
+                                </label>
+                                {product.isActive && !product.storeOnly ? (deal.product === product._id
+                                  ? <span className="text-xs font-bold text-[#c2410c]">{extra.isDeal}</span>
+                                  : <button type="button" onClick={() => saveDeal({ product: product._id, enabled: true })} className="text-start text-xs font-semibold text-[#c2410c] underline-offset-2 hover:underline">{extra.makeDeal}</button>) : null}
                               </div>
                             </td>
                             <td className="px-6 py-4 text-sm text-right space-x-2">

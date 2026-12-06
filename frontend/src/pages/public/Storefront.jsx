@@ -10,6 +10,8 @@ import ProductComparison from '../../components/product/ProductComparison';
 import useLangStore from '../../store/useLangStore';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import { productService } from '../../services/productService';
+import { settingsService } from '../../services/settingsService';
+import { resolveProductImage } from '../../utils/assets';
 import { sections, spriteCells, sectionImages, catalogSection, phoneBrands, phoneBrand, showcaseBrands } from '../../utils/catalog';
 
 const PAGE_LOADED_AT = Date.now();
@@ -32,20 +34,60 @@ function useScrollReveal() {
 }
 
 /* ─── Countdown Timer ───────────────────────────────────────── */
-function DailyDeals({ products, language }) {
+const DEAL_TEXT = {
+  ar: { tag: 'عرض اليوم', ends: 'ينتهي العرض خلال', buy: 'اشترِ الآن', save: 'وفّر', units: ['ساعة', 'دقيقة', 'ثانية'] },
+  en: { tag: 'Today’s deal', ends: 'Deal ends in', buy: 'Buy now', save: 'Save', units: ['hrs', 'min', 'sec'] },
+  tr: { tag: 'Günün fırsatı', ends: 'Fırsatın bitmesine', buy: 'Hemen al', save: 'Kazancınız', units: ['saat', 'dk', 'sn'] },
+};
+
+// Admin picks the product (and an optional end time) from Products; otherwise a discounted product rotates daily.
+function DailyDeals({ products, deal, language }) {
   const [now, setNow] = useState(Date.now);
   const formatPrice = useCurrencyStore(s => s.formatPrice);
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
   }, []);
-  const dayClock = now + 10800000; // Istanbul midnight
-  const day = Math.floor(dayClock / 86400000);
-  const item = products[day % products.length];
-  const remaining = new Date(86400000 - dayClock % 86400000).toISOString().slice(11,19);
-  return <aside className="aram-daily"><div><strong>{{ar:'عرض اليوم',en:'Today’s deal',tr:'Günün fırsatı'}[language]}</strong>
-    <Link to={'/product/' + (item.slug || item._id)}>{item.name?.[language] || item.name?.en} · {formatPrice(item.salePrice)}</Link></div>
-    <div><small>{{ar:'يتجدّد اختيار اليوم خلال',en:'Daily selection refreshes in',tr:'Günün seçiminin yenilenmesine'}[language]}</small><b dir="ltr">{remaining}</b></div></aside>;
+  if (deal?.enabled === false) return null;
+  const t = DEAL_TEXT[language] || DEAL_TEXT.tr;
+  const dayClock = now + 10800000; // Istanbul time
+  const ends = deal?.endsAt ? Date.parse(deal.endsAt) : NaN;
+  const chosen = deal?.product && !(ends <= now) ? products.find(p => p._id === deal.product) : null;
+  const discounted = products.filter(p => catalogSection(p) && p.salePrice > 0 && p.salePrice < p.price);
+  const item = chosen || discounted[Math.floor(dayClock / 86400000) % (discounted.length || 1)];
+  if (!item) return null;
+  const left = Math.max(0, chosen && Number.isFinite(ends) ? ends - now : 86400000 - dayClock % 86400000);
+  const clock = [Math.floor(left / 3600000), Math.floor(left / 60000) % 60, Math.floor(left / 1000) % 60].map(n => String(n).padStart(2, '0'));
+  const hasSale = item.salePrice > 0 && item.salePrice < item.price;
+  const pct = hasSale ? Math.round(100 - (item.salePrice / item.price) * 100) : 0;
+  const href = '/product/' + (item.slug || item._id);
+  const name = item.name?.[language] || item.name?.en;
+  return (
+    <aside className="aram-daily" aria-label={t.tag}>
+      <Link to={href} className="aram-daily__item">
+        <span className="aram-daily__photo">
+          <img src={resolveProductImage(item)} alt="" width="96" height="96" loading="lazy" />
+          {pct ? <b className="aram-daily__pct" dir="ltr">{language === 'en' ? '-' + pct + '%' : '-%' + pct}</b> : null}
+        </span>
+        <span className="aram-daily__info">
+          <span className="aram-daily__tag">{t.tag}</span>
+          <strong>{name}</strong>
+          <span className="aram-daily__prices">
+            <b>{formatPrice(hasSale ? item.salePrice : item.price)}</b>
+            {hasSale ? <del>{formatPrice(item.price)}</del> : null}
+            {hasSale ? <em>{t.save} {formatPrice(item.price - item.salePrice)}</em> : null}
+          </span>
+        </span>
+      </Link>
+      <div className="aram-daily__side">
+        <div className="aram-daily__timer">
+          <small>{t.ends}</small>
+          <span dir="ltr">{clock.map((v, i) => <span key={i}><b>{v}</b><i>{t.units[i]}</i></span>)}</span>
+        </div>
+        <Link to={href} className="aram-daily__buy">{t.buy}</Link>
+      </div>
+    </aside>
+  );
 }
 
 /* ─── Price Range Slider ────────────────────────────────────── */
@@ -250,6 +292,12 @@ export default function Storefront({ storefront = false }) {
     tr: ['ARAM', 'Akıllı telefonlar ve aksesuarlar', 'Mağazayı keşfet', 'Ürün kataloğu', 'Cihaz veya aksesuar ara', 'Ürünleri sırala', 'Mağaza sırası', 'Fiyat: artan', 'Fiyat: azalan', 'Tekrar dene'],
   }[language] || [];
 
+  const [deal, setDeal] = useState(null);
+  useEffect(() => {
+    if (!storefront) return;
+    settingsService.getSettings().then(res => setDeal(res?.data?.dailyDeal || {})).catch(() => setDeal({}));
+  }, [storefront]);
+
   useEffect(() => {
     let active = true;
     productService.getProducts({ limit: 1000 }).then(result => {
@@ -286,7 +334,6 @@ export default function Storefront({ storefront = false }) {
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 5) : [];
 
   /* ── STOREFRONT (home) mode ── */
-  const daily = (rows || []).filter(p => catalogSection(p) && p.salePrice > 0 && p.salePrice < p.price);
   if (storefront) {
     return (
       <section className="aram-catalog text-[var(--text-primary)]">
@@ -315,7 +362,7 @@ export default function Storefront({ storefront = false }) {
             <li key={title[2]}>{React.createElement(icon, { size: 22, "aria-hidden": "true" })}<div><strong>{title[column]}</strong><span>{text[column]}</span></div></li>
           ))}
         </ul>
-        {daily.length > 0 && <DailyDeals products={daily} language={language} />}
+        {rows && deal && <DailyDeals products={rows} deal={deal} language={language} />}
         <header className="aram-brand-stage">
           <p>{copy[0]}</p>
           <h2 className="aram-stage-title">{['', 'اكتشف الماركات', 'Explore the brands', 'Markaları keşfet'][column]}</h2>

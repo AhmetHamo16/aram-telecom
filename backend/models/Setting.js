@@ -50,6 +50,12 @@ const settingSchema = new mongoose.Schema({
     default: 'custom',
     enum: ['custom', 'message', 'luxury', 'classic', 'soft']
   },
+  // Home page "Today's deal" strip. No product = rotate through discounted products daily.
+  dailyDeal: {
+    enabled: { type: Boolean, default: true },
+    product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product', default: null },
+    endsAt: { type: Date, default: null },
+  },
   maintenanceMode: {
     type: Boolean,
     default: false

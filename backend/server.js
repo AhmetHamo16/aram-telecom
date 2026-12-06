@@ -110,7 +110,7 @@ app.get('/sitemap.xml', async (req, res) => {
   try {
      const mongoose = require('mongoose');
      const Product = mongoose.model('Product');
-     const products = await Product.find({ isActive: true }).select('slug _id updatedAt');
+     const products = await Product.find({ isActive: true, storeOnly: { $ne: true } }).select('slug _id updatedAt');
      const siteUrl = (process.env.SITE_URL || process.env.CLIENT_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
      let xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

@@ -134,6 +134,8 @@ const productSchema = new mongoose.Schema({
   publishDate: { type: Date, default: Date.now },
   badges: [{ type: String, enum: ['Featured', 'New', 'Sale', 'Best Seller', 'Coming Soon'] }],
   isActive: { type: Boolean, default: true, index: true },
+  // Sold at the counter only: hidden from the online shop, still listed in the POS.
+  storeOnly: { type: Boolean, default: false, index: true },
   isFeatured: { type: Boolean, default: false },
 
   rating: { type: Number, default: 0 },

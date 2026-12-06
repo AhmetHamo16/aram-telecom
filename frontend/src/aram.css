@@ -104,9 +104,6 @@
 .aram-compare table { width:100%; table-layout:fixed; border-collapse:collapse; }
 .aram-compare :is(th,td) { text-align:start; overflow-wrap:anywhere; border-bottom:1px solid var(--border-color); padding:.5rem; }
 .aram-compare-pick { display:flex; align-items:center; gap:.5rem; padding:.5rem; cursor:pointer; }
-.aram-daily { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; justify-content:space-between; background:#113c70; color:white; padding:1rem max(1rem,calc((100% - 78rem)/2)); }
-.aram-daily div { display:grid; gap:.25rem; }
-.aram-daily b { font-variant-numeric:tabular-nums; }
 .aram-catalog button.aram-photo-choice[aria-pressed] { flex:0 0 5.6rem; display:grid; justify-items:center; align-content:start; gap:.4rem; border:0; background:transparent; color:var(--text-primary); font-size:.8rem; font-weight:650; }
 .aram-photo-choice span { width:4.2rem; height:4.2rem; border-radius:50%; background-image:url('/aram-category-grid.jpg'); background-size:300% 300%; }
 .aram-photo-choice[aria-pressed=true] span { outline:2px solid #2567ad; outline-offset:2px; }
@@ -492,4 +489,44 @@ footer.aram-footer {
   .aram-crystal-film { min-height: 34rem; background: radial-gradient(ellipse 90% 45% at 50% 28%, #5a1f2c 0%, #2a1424 50%, #0b1b33 100%); }
   .aram-hero-stage, [dir="rtl"] .aram-hero-stage { top: 1.25rem; height: 15.5rem; left: 0; right: 0; margin-inline: auto; }
   .aram-crystal-film .aram-hero-copy { min-height: 34rem; padding-top: 17.5rem; }
+}
+
+/* Home "Today's deal" strip */
+.aram-daily { position: relative; overflow: hidden; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1rem max(1rem, calc((100% - 78rem) / 2)); background: linear-gradient(100deg, #a61e12 0%, #dc4a0c 50%, #a61e12 100%); color: #fff; }
+.aram-daily::before { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .22) 50%, transparent 70%); transform: translateX(-100%); pointer-events: none; }
+.aram-daily > * { position: relative; }
+.aram-daily__item { display: flex; align-items: center; gap: 1rem; min-width: 0; color: #fff; text-decoration: none; }
+.aram-daily__photo { position: relative; flex-shrink: 0; width: 5.5rem; height: 5.5rem; border-radius: 1rem; background: #fff; display: grid; place-items: center; box-shadow: 0 .5rem 1.2rem rgb(80 20 0 / .3); }
+.aram-daily__photo img { width: 84%; height: 84%; object-fit: contain; }
+.aram-daily__pct { position: absolute; top: -.55rem; inset-inline-end: -.7rem; padding: .25rem .5rem; border-radius: 999px; background: #fff200; color: #9a1c0c; font-size: .9rem; font-weight: 900; box-shadow: 0 .3rem .7rem rgb(0 0 0 / .25); }
+.aram-daily__info { display: grid; gap: .2rem; min-width: 0; }
+.aram-daily__tag { justify-self: start; padding: .15rem .6rem; border-radius: 999px; background: rgb(0 0 0 / .22); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.aram-daily__info strong { font-size: 1.15rem; font-weight: 800; line-height: 1.3; }
+.aram-daily__item:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+.aram-daily__prices { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .7rem; }
+.aram-daily__prices b { font-size: 1.6rem; font-weight: 900; line-height: 1.1; }
+.aram-daily__prices del { color: rgb(255 255 255 / .8); font-size: .95rem; }
+.aram-daily__prices em { font-style: normal; font-size: .8rem; font-weight: 800; padding: .1rem .5rem; border-radius: .4rem; background: rgb(255 255 255 / .2); }
+.aram-daily__side { display: flex; align-items: center; gap: 1.25rem; }
+.aram-daily__timer { display: grid; gap: .3rem; }
+.aram-daily__timer small { font-size: .78rem; font-weight: 700; opacity: .9; }
+.aram-daily__timer > span { display: flex; gap: .35rem; }
+.aram-daily__timer > span > span { display: grid; justify-items: center; min-width: 3.1rem; padding: .3rem .2rem; border-radius: .55rem; background: rgb(60 10 0 / .35); }
+.aram-daily__timer b { font-size: 1.35rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.aram-daily__timer i { font-style: normal; font-size: .62rem; opacity: .85; }
+.aram-daily__buy { display: inline-flex; align-items: center; min-height: 46px; padding: 0 1.5rem; border-radius: 999px; background: #fff; color: #b42318; font-weight: 900; text-decoration: none; box-shadow: 0 .5rem 1rem rgb(80 20 0 / .25); transition: transform .2s; }
+.aram-daily__buy:hover { transform: translateY(-2px); }
+.aram-daily a:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .aram-daily::before { animation: aram-deal-shine 4.5s ease-in-out infinite; }
+  .aram-daily__pct { animation: aram-deal-pop 1.6s ease-in-out infinite; }
+}
+@keyframes aram-deal-shine { 0%, 40% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+@keyframes aram-deal-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+@media (max-width: 640px) {
+  .aram-daily { padding-block: 1.1rem; }
+  .aram-daily__photo { width: 4.5rem; height: 4.5rem; }
+  .aram-daily__info strong { font-size: 1rem; }
+  .aram-daily__prices b { font-size: 1.35rem; }
+  .aram-daily__side { width: 100%; justify-content: space-between; }
 }

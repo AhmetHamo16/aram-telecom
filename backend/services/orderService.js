@@ -96,7 +96,7 @@ async function create(channel, raw, actor, key) {
     let subtotal = 0;
     for (const line of grouped.values()) {
       const p = await Product.findById(line.product).session(session);
-      if (!p?.isPublished || !p.isActive) fail('PRODUCT_UNAVAILABLE',409);
+      if (!p?.isPublished || !p.isActive || (online && p.storeOnly)) fail('PRODUCT_UNAVAILABLE',409);
       const v = line.variant ? p.variants.id(line.variant) : null;
       if ((p.variants.length || line.variant) && !v) fail('VARIANT_UNAVAILABLE',409);
       const unit = cents(v?.salePrice ?? p.salePrice ?? p.price);
