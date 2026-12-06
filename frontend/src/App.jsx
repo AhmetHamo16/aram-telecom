@@ -53,6 +53,7 @@ const AdminSettings = lazy(() => import('./pages/admin/Settings/AdminSettings'))
 const AdminContent = lazy(() => import('./pages/admin/Content/StoreContentSettings'));
 const AdminSecurity = lazy(() => import('./pages/admin/Security/AdminSecurity'));
 const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'));
+const StoreSales = lazy(() => import('./pages/admin/StoreSales/StoreSales'));
 const CashierPOS = lazy(() => import('./pages/cashier/CashierPOS'));
 
 const PageLoader = () => (
@@ -184,6 +185,7 @@ function App() {
               <Route path="products/add" element={<Suspense fallback={<PageLoader />}><AddProduct /></Suspense>} />
               <Route path="products/edit/:id" element={<Suspense fallback={<PageLoader />}><EditProduct /></Suspense>} />
               <Route path="orders" element={<Suspense fallback={<PageLoader />}><OrderList /></Suspense>} />
+              <Route path="store-sales" element={<Suspense fallback={<PageLoader />}><StoreSales /></Suspense>} />
               <Route path="orders/:id" element={<Suspense fallback={<PageLoader />}><OrderDetails /></Suspense>} />
               <Route path="users" element={<Suspense fallback={<PageLoader />}><UserList /></Suspense>} />
               <Route path="categories" element={<Suspense fallback={<PageLoader />}><CategoryManager /></Suspense>} />

@@ -390,6 +390,8 @@ const CashierPOS = () => {
   const user = useAuthStore((state) => state.user);
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+  const [activeBrand, setActiveBrand] = useState('all');
   const [scannerCode, setScannerCode] = useState('');
   const [cart, setCart] = useState([]);
   const [customerName, setCustomerName] = useState('');
@@ -507,16 +509,41 @@ const CashierPOS = () => {
     return () => window.removeEventListener('keydown', handleShortcuts);
   }, []);
 
+  const categoryKey = (product) => String(product.category?._id || product.category || 'none');
+  const allLabel = { ar: 'الكل', tr: 'Tümü', en: 'All' }[language] || 'All';
+  const categoryTabs = useMemo(() => {
+    const map = new Map();
+    for (const product of products) {
+      const id = categoryKey(product);
+      const row = map.get(id) || { id, label: getLocalizedValue(product.category?.name) || '—', count: 0 };
+      row.count += 1;
+      map.set(id, row);
+    }
+    return [...map.values()].sort((a, b) => b.count - a.count);
+  }, [products, getLocalizedValue]);
+
+  const brandOf = (product) => String(product.specs?.brand || product.brand || '').trim();
+  const brandTabs = useMemo(() => {
+    const pool = activeCategory === 'all' ? products : products.filter((product) => categoryKey(product) === activeCategory);
+    const map = new Map();
+    for (const product of pool) {
+      const brand = brandOf(product);
+      if (brand) map.set(brand, (map.get(brand) || 0) + 1);
+    }
+    return [...map.entries()].sort((a, b) => b[1] - a[1]).map(([id, count]) => ({ id, label: id, count }));
+  }, [products, activeCategory]);
+
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
-    if (!term) return products;
-    return products.filter((product) => {
+    const inCategory = products.filter((product) => (activeCategory === 'all' || categoryKey(product) === activeCategory) && (activeBrand === 'all' || brandOf(product) === activeBrand));
+    if (!term) return inCategory;
+    return inCategory.filter((product) => {
       const localizedName = getLocalizedValue(product.name).toLowerCase();
       const sku = String(product.sku || '').toLowerCase();
       const barcode = String(product.specs?.barcode || '').toLowerCase();
       return localizedName.includes(term) || sku.includes(term) || barcode.includes(term);
     });
-  }, [products, search, getLocalizedValue]);
+  }, [products, search, activeCategory, activeBrand, getLocalizedValue]);
 
   const totals = useMemo(() => {
     const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
@@ -800,13 +827,12 @@ const CashierPOS = () => {
   };
 
   return (
-    <div className="px-4 py-6 md:px-6 xl:px-8">
-      <section className="rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#fbfdff,#eaf0f7)] p-6 shadow-[0_24px_80px_rgba(15,42,77,0.08)]">
-        <p className="text-xs uppercase tracking-[0.35em] text-[#235397]">{ui.eyebrow}</p>
-        <div className="mt-4 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-          <div className="max-w-3xl">
-            <h1 className="font-serif text-4xl text-[#0f1f38] md:text-5xl">{ui.title}</h1>
-            <p className="mt-4 max-w-2xl text-base leading-8 text-[#52637d]">{ui.subtitle}</p>
+    <div className="px-4 py-5 md:px-6 xl:px-8">
+      <section className="rounded-[1.5rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#fbfdff,#eaf0f7)] px-5 py-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.35em] text-[#235397]">{ui.eyebrow}</p>
+            <h1 className="mt-1 font-serif text-2xl text-[#0f1f38] md:text-3xl">{ui.title}</h1>
             {import.meta.env.DEV && <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="button"
@@ -819,254 +845,96 @@ const CashierPOS = () => {
               <p className="text-xs text-[#5b6f8c]">{ui.resetDemoHint}</p>
             </div>}
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-[1.5rem] bg-white/90 px-5 py-4 shadow-sm border border-[#dbe3ee]"><p className="text-xs uppercase tracking-[0.25em] text-[#235397]">{ui.currentSale}</p><p className="mt-2 text-3xl font-semibold text-[#0f1f38]">{cart.length}</p></div>
-            <div className="rounded-[1.5rem] bg-white/90 px-5 py-4 shadow-sm border border-[#dbe3ee]"><p className="text-xs uppercase tracking-[0.25em] text-[#235397]">{ui.pieces}</p><p className="mt-2 text-3xl font-semibold text-[#0f1f38]">{totals.pieces}</p></div>
-            <div className="rounded-[1.5rem] bg-[#1d1730] px-5 py-4 shadow-[0_14px_30px_rgba(29,23,48,0.22)]">
-              <p className="text-xs uppercase tracking-[0.25em] text-[#f5d58e]">{ui.total}</p>
-              <p className="mt-2 text-3xl font-semibold text-[#f5f8fc]">{formatPrice(totals.total)}</p>
-            </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className={`rounded-full px-4 py-2 text-xs font-semibold ${currentShift ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-amber-50 text-amber-800 border border-amber-200'}`}>
+              {currentShift ? ui.shiftOpenState : ui.shiftIdleState}
+            </span>
+            <div className="rounded-2xl border border-[#dbe3ee] bg-white px-4 py-2 text-center"><p className="text-[10px] uppercase tracking-[0.2em] text-[#235397]">{ui.salesToday}</p><p className="text-lg font-semibold text-[#0f1f38]">{formatPrice(summary.today?.totalSales || 0)}</p></div>
+            <div className="rounded-2xl border border-[#dbe3ee] bg-white px-4 py-2 text-center"><p className="text-[10px] uppercase tracking-[0.2em] text-[#235397]">{ui.invoicesToday}</p><p className="text-lg font-semibold text-[#0f1f38]">{summary.today?.invoices || 0}</p></div>
           </div>
         </div>
       </section>
 
-        <section className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {[{ label: ui.salesToday, value: formatPrice(summary.today?.totalSales || 0) }, { label: ui.invoicesToday, value: summary.today?.invoices || 0 }, { label: ui.salesMonth, value: formatPrice(summary.month?.totalSales || 0) }, { label: ui.estimatedProfit, value: formatPrice(summary.today?.estimatedProfit || 0) }].map((card) => (
-            <div key={card.label} className="rounded-[1.5rem] border border-[#dbe3ee] bg-white p-5 shadow-sm"><p className="text-xs uppercase tracking-[0.25em] text-[#235397]">{card.label}</p><p className="mt-3 text-3xl font-semibold text-[#0f1f38]">{card.value}</p></div>
-          ))}
-        </section>
-
-        <section className="mt-6 rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.monthlyTarget}</p>
-              <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.targetProgress}</h3>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#4f6280]">
-                {monthlySalesTarget > 0
-                  ? `${ui.achieved}: ${formatPrice(monthSales)} / ${formatPrice(monthlySalesTarget)}`
-                  : ui.setTargetFirst}
-              </p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.monthlyTarget}</p>
-                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{monthlySalesTarget > 0 ? formatPrice(monthlySalesTarget) : '—'}</p>
-              </div>
-              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.achieved}</p>
-                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(monthSales)}</p>
-              </div>
-              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{monthlySalesTarget > 0 && exceededTarget > 0 ? ui.overTarget : ui.remaining}</p>
-                <p className={`mt-2 text-xl font-semibold ${monthlySalesTarget > 0 && exceededTarget > 0 ? 'text-emerald-700' : 'text-[#0f1f38]'}`}>
-                  {monthlySalesTarget > 0 ? formatPrice(exceededTarget > 0 ? exceededTarget : remainingTarget) : '—'}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-medium text-[#4f6280]">{ui.targetProgress}</span>
-              <span className="font-semibold text-[#0f1f38]">{monthlySalesTarget > 0 ? `${targetProgress.toFixed(1)}%` : '—'}</span>
-            </div>
-            <div className="h-4 overflow-hidden rounded-full bg-white/90">
-              <div
-                className={`h-full rounded-full transition-all ${monthlySalesTarget > 0 && targetProgress >= 100 ? 'bg-emerald-500' : 'bg-[#1d1730]'}`}
-                style={{ width: `${monthlySalesTarget > 0 ? progressWidth : 0}%` }}
-              />
-            </div>
-          </div>
-        </section>
-
-        <section className="mt-6 rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#fbfdff,#efe4d7)] p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.weeklyTarget}</p>
-              <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.weeklyTarget}</h3>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#4f6280]">
-                {weeklySalesTarget > 0
-                  ? `${ui.achieved}: ${formatPrice(weeklySales)} / ${formatPrice(weeklySalesTarget)}`
-                  : ui.setTargetFirst}
-              </p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.weeklyTarget}</p>
-                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{weeklySalesTarget > 0 ? formatPrice(weeklySalesTarget) : '—'}</p>
-              </div>
-              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.achieved}</p>
-                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(weeklySales)}</p>
-              </div>
-              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{weeklySalesTarget > 0 && weeklyExceeded > 0 ? ui.overTarget : ui.remaining}</p>
-                <p className={`mt-2 text-xl font-semibold ${weeklySalesTarget > 0 && weeklyExceeded > 0 ? 'text-emerald-700' : 'text-[#0f1f38]'}`}>
-                  {weeklySalesTarget > 0 ? formatPrice(weeklyExceeded > 0 ? weeklyExceeded : weeklyRemaining) : '—'}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="mt-5">
-            <div className="mb-2 flex items-center justify-between text-sm">
-              <span className="font-medium text-[#4f6280]">{ui.targetProgress}</span>
-              <span className="font-semibold text-[#0f1f38]">{weeklySalesTarget > 0 ? `${weeklyProgress.toFixed(1)}%` : '—'}</span>
-            </div>
-            <div className="h-4 overflow-hidden rounded-full bg-white/90">
-              <div className={`h-full rounded-full transition-all ${weeklySalesTarget > 0 && weeklyProgress >= 100 ? 'bg-emerald-500' : 'bg-[#1D6FE0]'}`} style={{ width: `${weeklySalesTarget > 0 ? weeklyProgressWidth : 0}%` }} />
-            </div>
-          </div>
-        </section>
-
-        <div className="mt-6 grid gap-6 xl:grid-cols-[1.3fr_0.9fr]">
-        <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.productLibrary}</p><h2 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.productLibrary}</h2></div>
-            <div className="w-full md:max-w-2xl">
-              <div className="mb-3 rounded-[1.5rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-3">
-                <div className="flex gap-3">
-                  <input ref={scannerInputRef} value={scannerCode} onChange={(event) => setScannerCode(event.target.value)} onKeyDown={handleScannerKeyDown} placeholder={ui.scannerInput} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm font-medium text-[#0f1f38] outline-none placeholder:text-[#8a98ad] focus:border-[#235397]" />
-                  <button type="button" onClick={() => scannerInputRef.current?.focus()} className="rounded-2xl bg-[#1d1730] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0f1f38]">{ui.focusScanner}</button>
+      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(360px,1fr)]">
+        <section className="flex min-h-0 flex-col rounded-[1.75rem] border border-[#dbe3ee] bg-white p-4 shadow-[0_20px_60px_rgba(15,42,77,0.08)] xl:h-[calc(100vh-11rem)]">
+          <div className="grid gap-3 lg:grid-cols-2">
+                <div className="rounded-[1.25rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-3">
+                  <div className="flex gap-3">
+                    <input ref={scannerInputRef} value={scannerCode} onChange={(event) => setScannerCode(event.target.value)} onKeyDown={handleScannerKeyDown} placeholder={ui.scannerInput} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm font-medium text-[#0f1f38] outline-none placeholder:text-[#8a98ad] focus:border-[#235397]" />
+                    <button type="button" onClick={() => scannerInputRef.current?.focus()} className="rounded-2xl bg-[#1d1730] px-4 py-3 text-sm font-semibold text-white hover:bg-[#0f1f38]">{ui.focusScanner}</button>
+                  </div>
+                  <p className="mt-2 text-xs text-[#5b6f8c]">{ui.scanHint}</p>
+                  <p className="mt-1 text-[11px] font-medium text-[#235397]">{ui.scannerShortcutHint}</p>
                 </div>
-                <p className="mt-2 text-xs text-[#5b6f8c]">{ui.scanHint}</p>
-                <p className="mt-1 text-[11px] font-medium text-[#235397]">{ui.scannerShortcutHint}</p>
-              </div>
-              <div className="flex gap-3">
-                <input ref={searchInputRef} value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={handleSearchKeyDown} placeholder={ui.search} className="w-full rounded-2xl border border-[#cfdcec] bg-[#f8fbff] px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#8a98ad]" />
                 <div className="flex gap-3">
-                  <button type="button" onClick={() => searchInputRef.current?.focus()} className="rounded-2xl border border-[#cfdcec] px-4 py-3 text-sm font-semibold text-[#0f1f38] hover:bg-[#f3f7fc]">{ui.focusSearch}</button>
-                  <button type="button" onClick={() => setSearch('')} className="rounded-2xl border border-[#cfdcec] px-4 py-3 text-sm font-semibold text-[#52637d] hover:bg-[#f3f7fc]">{ui.searchAction}</button>
+                  <input ref={searchInputRef} value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={handleSearchKeyDown} placeholder={ui.search} className="w-full rounded-2xl border border-[#cfdcec] bg-[#f8fbff] px-4 py-3 text-sm text-[#0f1f38] outline-none placeholder:text-[#8a98ad]" />
+                  <div className="flex gap-3">
+                    <button type="button" onClick={() => setSearch('')} className="rounded-2xl border border-[#cfdcec] px-4 py-3 text-sm font-semibold text-[#52637d] hover:bg-[#f3f7fc]">{ui.searchAction}</button>
+                  </div>
                 </div>
-              </div>
-            </div>
           </div>
 
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+            {[{ id: 'all', label: allLabel, count: products.length }, ...categoryTabs].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => { setActiveCategory(tab.id); setActiveBrand('all'); }}
+                className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition ${activeCategory === tab.id ? 'border-[#1D6FE0] bg-[#1D6FE0] text-white shadow-sm' : 'border-[#cfdcec] bg-[#f8fbff] text-[#0f1f38] hover:border-[#1D6FE0]'}`}
+              >
+                {tab.label} <span className={`ms-1 text-xs ${activeCategory === tab.id ? 'text-blue-100' : 'text-[#7d90ab]'}`}>{tab.count}</span>
+              </button>
+            ))}
+          </div>
+
+          {brandTabs.length > 1 ? (
+            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+              {[{ id: 'all', label: allLabel }, ...brandTabs].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveBrand(tab.id)}
+                  className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${activeBrand === tab.id ? 'bg-[#0f1f38] text-white' : 'bg-[#eef3f9] text-[#33496a] hover:bg-[#dfe8f3]'}`}
+                >
+                  {tab.label}{tab.count ? <span className="ms-1 opacity-60">{tab.count}</span> : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          <div className="mt-3 min-h-0 flex-1 overflow-y-auto pe-1">
           {loading ? (
             <div className="py-16 text-center text-[#52637d]">...</div>
           ) : filteredProducts.length === 0 ? (
             <div className="py-16 text-center text-[#52637d]">{ui.noProducts}</div>
           ) : (
-            <div className="mt-6 grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-4">
               {filteredProducts.map((product) => {
                 const chosen = product.variants?.find((v) => v._id === chosenVariants[product._id]);
                 const stock = chosen ? Number(chosen.stock || 0) : product.variants?.length ? product.variants.reduce((sum, v) => sum + Number(v.stock || 0), 0) : Number(product.stock || 0);
                 const tone = getStockTone(stock);
                 return (
-                  <article key={product._id} className="overflow-hidden rounded-[1.75rem] border border-[#dbe3ee] bg-[#fbfdff] shadow-sm">
-                    <div className="aspect-[4/3] overflow-hidden bg-[#eaf0f7]"><img src={resolveImageUrl(product.images?.[0])} alt={getLocalizedValue(product.name)} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.src = '/placeholder.svg'; }} /></div>
-                    <div className="p-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <h3 className="text-lg font-semibold text-[#0f1f38]">{getLocalizedValue(product.name)}</h3>
-                          <p className="mt-1 text-xs uppercase tracking-[0.2em] text-[#5b6f8c]">{product.sku || '-'}</p>
-                          {product.specs?.barcode ? <p className="mt-2 text-xs text-[#5b6f8c]">{ui.barcode}: {product.specs.barcode}</p> : null}
-                        </div>
-                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${tone.className}`}>{tone.label}</span>
-                      </div>
-                      <div className="mt-4 flex items-center justify-between">
-                        <div><p className="text-sm text-[#5b6f8c]">{ui.stock}: {stock}</p><p className="mt-1 text-2xl font-semibold text-[#0f1f38]">{formatPrice(product.price || 0)}</p></div>
-                        {product.variants?.length>0 && <select aria-label={ui.addToSale} value={chosenVariants[product._id] || product.variants.find(v=>v.stock>0)?._id || ''} onChange={e=>setChosenVariants({...chosenVariants,[product._id]:e.target.value})}>{product.variants.map(v=><option key={v._id} value={v._id} disabled={!v.stock}>{v.color} · {v.size}</option>)}</select>}
-                        <button onClick={() => addToCart(product)} className="rounded-2xl bg-[#0f1f38] px-4 py-3 text-sm font-semibold leading-5 text-[#f5f8fc] shadow-[0_10px_24px_rgba(43,27,18,0.18)] transition hover:bg-[#5a3b24] hover:text-white">{ui.addToSale}</button>
-                      </div>
+                  <article key={product._id} className="flex flex-col overflow-hidden rounded-[1.25rem] border border-[#dbe3ee] bg-[#fbfdff] shadow-sm transition hover:border-[#1D6FE0] hover:shadow-md">
+                    <button type="button" onClick={() => addToCart(product)} disabled={stock <= 0} className="relative block aspect-[4/3] overflow-hidden bg-[#eaf0f7] disabled:opacity-50" aria-label={ui.addToSale}>
+                      <img src={resolveImageUrl(product.images?.[0])} alt={getLocalizedValue(product.name)} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.src = '/placeholder.svg'; }} />
+                      <span className={`absolute top-2 start-2 rounded-full px-2 py-0.5 text-[10px] font-semibold ${tone.className}`}>{stock}</span>
+                    </button>
+                    <div className="flex flex-1 flex-col p-3">
+                      <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-[#0f1f38]">{getLocalizedValue(product.name)}</h3>
+                      <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.15em] text-[#7d90ab]">{product.sku || '-'}</p>
+                      <p className="mt-2 text-lg font-semibold text-[#0f1f38]">{formatPrice(product.salePrice || product.price || 0)}</p>
+                      {product.variants?.length > 0 && <select aria-label={ui.addToSale} value={chosenVariants[product._id] || product.variants.find(v=>v.stock>0)?._id || ''} onChange={e=>setChosenVariants({...chosenVariants,[product._id]:e.target.value})} className="mt-2 w-full rounded-lg border border-[#cfdcec] bg-white px-2 py-1.5 text-xs text-[#0f1f38]">{product.variants.map(v=><option key={v._id} value={v._id} disabled={!v.stock}>{v.color} · {v.size} ({v.stock || 0})</option>)}</select>}
+                      <button onClick={() => addToCart(product)} disabled={stock <= 0} className="mt-auto w-full rounded-xl bg-[#0f1f38] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1D6FE0] disabled:cursor-not-allowed disabled:bg-[#9fb0c8]" style={{ marginTop: '0.6rem' }}>{ui.addToSale}</button>
                     </div>
                   </article>
                 );
               })}
             </div>
           )}
+          </div>
         </section>
 
-        <div className="space-y-6">
-          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.shiftControl}</p>
-                <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.activeShift}</h3>
-                {user?.name ? <p className="mt-2 text-sm text-[#5b6f8c]">{ui.cashier}: {user.name}</p> : null}
-              </div>
-              <span className={`rounded-full px-4 py-2 text-xs font-semibold ${currentShift ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-stone-100 text-stone-600 border border-stone-200'}`}>
-                {currentShift ? ui.shiftOpenState : ui.shiftIdleState}
-              </span>
-            </div>
-
-            {currentShift ? (
-              <div className="mt-5 space-y-4">
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#f3f7fc] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.shiftStartedAt}</p>
-                    <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{new Date(currentShift.openedAt).toLocaleString()}</p>
-                  </div>
-                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#f3f7fc] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.openingFloat}</p>
-                    <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{formatPrice(currentShift.openingFloat || 0)}</p>
-                  </div>
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-[1.25rem] border border-emerald-200 bg-emerald-50 px-4 py-4 shadow-sm">
-                    <p className="text-xs uppercase tracking-[0.2em] text-emerald-700">{ui.expectedCash}</p>
-                    <p className="mt-2 text-xl font-semibold text-emerald-900">{formatPrice(currentShift.expectedCash || 0)}</p>
-                  </div>
-                  <div className="rounded-[1.25rem] border border-sky-200 bg-sky-50 px-4 py-4 shadow-sm">
-                    <p className="text-xs uppercase tracking-[0.2em] text-sky-700">{ui.expectedCard}</p>
-                    <p className="mt-2 text-xl font-semibold text-sky-900">{formatPrice(currentShift.expectedCard || 0)}</p>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.actualCash}</label>
-                    <input type="number" min="0" step="0.01" value={actualCash} onChange={(event) => setActualCash(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
-                  </div>
-                  <div>
-                    <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.actualCard}</label>
-                    <input type="number" min="0" step="0.01" value={actualCard} onChange={(event) => setActualCard(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.shiftNotes}</label>
-                  <textarea value={shiftNotes} onChange={(event) => setShiftNotes(event.target.value)} rows={3} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
-                </div>
-
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.invoice}</p>
-                    <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{currentShift.invoicesCount || 0}</p>
-                  </div>
-                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.pieces}</p>
-                    <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{currentShift.piecesCount || 0}</p>
-                  </div>
-                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
-                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.variance}</p>
-                    <p className={`mt-2 text-xl font-semibold ${Number((Number(actualCash || 0) + Number(actualCard || 0)) - Number(currentShift.expectedTotal || 0)) >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
-                      {formatPrice((Number(actualCash || 0) + Number(actualCard || 0)) - Number(currentShift.expectedTotal || 0))}
-                    </p>
-                  </div>
-                </div>
-
-                <button onClick={closeShift} disabled={shiftLoading} className="w-full rounded-[1.5rem] bg-[#1d1730] px-5 py-4 text-sm font-semibold text-[#f5f8fc] transition hover:bg-[#0f1f38] disabled:cursor-not-allowed disabled:bg-[#766d86] disabled:text-[#f1f5fa] disabled:opacity-100">
-                  {ui.closeShift}
-                </button>
-              </div>
-            ) : (
-              <div className="mt-5 space-y-4">
-                <p className="text-sm leading-7 text-[#4f6280]">{ui.noShift}</p>
-                <div>
-                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.openingFloat}</label>
-                  <input type="number" min="0" step="0.01" value={openingFloat} onChange={(event) => setOpeningFloat(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
-                </div>
-                <div>
-                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.shiftNotes}</label>
-                  <textarea value={shiftNotes} onChange={(event) => setShiftNotes(event.target.value)} rows={3} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
-                </div>
-                <button onClick={openShift} disabled={shiftLoading} className="w-full rounded-[1.5rem] bg-[#5aa2ff] px-5 py-4 text-sm font-semibold text-[#1d1730] transition hover:bg-[#c2994c] disabled:cursor-not-allowed disabled:bg-[#e5c78c] disabled:text-[#4a3727] disabled:opacity-100">
-                  {ui.openShift}
-                </button>
-              </div>
-            )}
-          </section>
-
+        <div className="space-y-5 xl:sticky xl:top-4 xl:h-[calc(100vh-11rem)] xl:overflow-y-auto xl:pe-1">
           <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <div className="flex items-center justify-between gap-4">
               <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.currentSale}</p><h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.currentSale}</h3></div>
@@ -1211,6 +1079,107 @@ const CashierPOS = () => {
                 </button>
             ) : null}
           </section>
+        </div>
+      </div>
+
+      <div className="mt-8 space-y-6">
+        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {[{ label: ui.salesToday, value: formatPrice(summary.today?.totalSales || 0) }, { label: ui.invoicesToday, value: summary.today?.invoices || 0 }, { label: ui.salesMonth, value: formatPrice(summary.month?.totalSales || 0) }, { label: ui.estimatedProfit, value: formatPrice(summary.today?.estimatedProfit || 0) }].map((card) => (
+            <div key={card.label} className="rounded-[1.5rem] border border-[#dbe3ee] bg-white p-5 shadow-sm"><p className="text-xs uppercase tracking-[0.25em] text-[#235397]">{card.label}</p><p className="mt-3 text-3xl font-semibold text-[#0f1f38]">{card.value}</p></div>
+          ))}
+        </section>
+
+        <div className="grid gap-6 xl:grid-cols-2">
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.shiftControl}</p>
+                <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.activeShift}</h3>
+                {user?.name ? <p className="mt-2 text-sm text-[#5b6f8c]">{ui.cashier}: {user.name}</p> : null}
+              </div>
+              <span className={`rounded-full px-4 py-2 text-xs font-semibold ${currentShift ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' : 'bg-stone-100 text-stone-600 border border-stone-200'}`}>
+                {currentShift ? ui.shiftOpenState : ui.shiftIdleState}
+              </span>
+            </div>
+
+            {currentShift ? (
+              <div className="mt-5 space-y-4">
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#f3f7fc] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.shiftStartedAt}</p>
+                    <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{new Date(currentShift.openedAt).toLocaleString()}</p>
+                  </div>
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#f3f7fc] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.openingFloat}</p>
+                    <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{formatPrice(currentShift.openingFloat || 0)}</p>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-[1.25rem] border border-emerald-200 bg-emerald-50 px-4 py-4 shadow-sm">
+                    <p className="text-xs uppercase tracking-[0.2em] text-emerald-700">{ui.expectedCash}</p>
+                    <p className="mt-2 text-xl font-semibold text-emerald-900">{formatPrice(currentShift.expectedCash || 0)}</p>
+                  </div>
+                  <div className="rounded-[1.25rem] border border-sky-200 bg-sky-50 px-4 py-4 shadow-sm">
+                    <p className="text-xs uppercase tracking-[0.2em] text-sky-700">{ui.expectedCard}</p>
+                    <p className="mt-2 text-xl font-semibold text-sky-900">{formatPrice(currentShift.expectedCard || 0)}</p>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.actualCash}</label>
+                    <input type="number" min="0" step="0.01" value={actualCash} onChange={(event) => setActualCash(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
+                  </div>
+                  <div>
+                    <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.actualCard}</label>
+                    <input type="number" min="0" step="0.01" value={actualCard} onChange={(event) => setActualCard(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.shiftNotes}</label>
+                  <textarea value={shiftNotes} onChange={(event) => setShiftNotes(event.target.value)} rows={3} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.invoice}</p>
+                    <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{currentShift.invoicesCount || 0}</p>
+                  </div>
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.pieces}</p>
+                    <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{currentShift.piecesCount || 0}</p>
+                  </div>
+                  <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                    <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.variance}</p>
+                    <p className={`mt-2 text-xl font-semibold ${Number((Number(actualCash || 0) + Number(actualCard || 0)) - Number(currentShift.expectedTotal || 0)) >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>
+                      {formatPrice((Number(actualCash || 0) + Number(actualCard || 0)) - Number(currentShift.expectedTotal || 0))}
+                    </p>
+                  </div>
+                </div>
+
+                <button onClick={closeShift} disabled={shiftLoading} className="w-full rounded-[1.5rem] bg-[#1d1730] px-5 py-4 text-sm font-semibold text-[#f5f8fc] transition hover:bg-[#0f1f38] disabled:cursor-not-allowed disabled:bg-[#766d86] disabled:text-[#f1f5fa] disabled:opacity-100">
+                  {ui.closeShift}
+                </button>
+              </div>
+            ) : (
+              <div className="mt-5 space-y-4">
+                <p className="text-sm leading-7 text-[#4f6280]">{ui.noShift}</p>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.openingFloat}</label>
+                  <input type="number" min="0" step="0.01" value={openingFloat} onChange={(event) => setOpeningFloat(event.target.value)} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
+                </div>
+                <div>
+                  <label className="mb-2 block text-sm font-semibold text-[#0f1f38]">{ui.shiftNotes}</label>
+                  <textarea value={shiftNotes} onChange={(event) => setShiftNotes(event.target.value)} rows={3} className="w-full rounded-2xl border border-[#cfdcec] bg-white px-4 py-3 text-sm text-[#0f1f38] outline-none focus:border-[#235397]" />
+                </div>
+                <button onClick={openShift} disabled={shiftLoading} className="w-full rounded-[1.5rem] bg-[#5aa2ff] px-5 py-4 text-sm font-semibold text-[#1d1730] transition hover:bg-[#c2994c] disabled:cursor-not-allowed disabled:bg-[#e5c78c] disabled:text-[#4a3727] disabled:opacity-100">
+                  {ui.openShift}
+                </button>
+              </div>
+            )}
+          </section>
 
           <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.salesLogToday}</h3>
@@ -1253,27 +1222,6 @@ const CashierPOS = () => {
 
           <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <div className="flex items-center justify-between gap-3">
-              <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.monthlyPerformance}</p><h3 className="mt-2 font-serif text-2xl text-[#0f1f38]">{ui.monthlyPerformance}</h3></div>
-              <span className="rounded-full border border-[#dbe3ee] bg-[#f3f7fc] px-4 py-2 text-xs font-semibold text-[#52637d]">{formatPrice(monthSales)}</span>
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.monthInvoicesLabel}</p>
-                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{monthInvoices}</p>
-              </div>
-              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.averageInvoice}</p>
-                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(monthlyAverageTicket)}</p>
-              </div>
-              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
-                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.bestSalesDay}</p>
-                <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{summary.month?.bestDay ? summary.month.bestDay.date : ui.noBestDay}</p>
-              </div>
-            </div>
-          </section>
-
-          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
-            <div className="flex items-center justify-between gap-3">
               <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.lastSale}</p><h3 className="mt-2 font-serif text-2xl text-[#0f1f38]">{ui.lastSale}</h3></div>
               {lastOrder ? <button onClick={() => printReceipt(lastOrder)} className="rounded-full border border-[#cad8ea] px-4 py-2 text-sm font-semibold text-[#0f1f38] hover:bg-[#f3f7fc]">{ui.printReceipt}</button> : null}
             </div>
@@ -1294,13 +1242,117 @@ const CashierPOS = () => {
 
           <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.topProducts}</h3>
-            <div className="mt-4 space-y-3">{(summary.topProducts || []).length ? summary.topProducts.map((item, index) => (<div key={`${item.product || index}`} className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#e3eaf3] px-4 py-3"><div><p className="font-semibold text-[#0f1f38]">{item.name || '-'}</p><p className="mt-1 text-xs text-[#5b6f8c]">{ui.qty}: {item.quantity || 0}</p></div><span className="text-sm font-semibold text-[#0f1f38]">{formatPrice(item.revenue || 0)}</span></div>)) : <p className="text-sm text-[#66799a]">{ui.noTopProducts}</p>}</div>
+            <div className="mt-4 space-y-3">{(summary.topProducts || []).length ? summary.topProducts.map((item, index) => (<div key={`${item.product || index}`} className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#e3eaf3] px-4 py-3"><div><p className="font-semibold text-[#0f1f38]">{item.name || '-'}</p><p className="mt-1 text-xs text-[#5b6f8c]">{ui.qty}: {item.quantitySold || item.quantity || 0}</p></div><span className="text-sm font-semibold text-[#0f1f38]">{formatPrice(item.revenue || 0)}</span></div>)) : <p className="text-sm text-[#66799a]">{ui.noTopProducts}</p>}</div>
           </section>
 
           <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
             <div className="flex items-center justify-between gap-3"><h3 className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.lowStock}</h3>{summary.month?.bestDay ? <span className="text-xs text-[#5b6f8c]">{ui.bestDay}: {summary.month.bestDay.date}</span> : null}</div>
             <div className="mt-4 space-y-3">{(summary.lowProducts || []).length ? summary.lowProducts.map((product) => { const stock = Number(product.stock || 0); const tone = getStockTone(stock); return <div key={product._id} className="flex items-center justify-between gap-3 rounded-[1.25rem] border border-[#e3eaf3] px-4 py-3"><div><p className="font-semibold text-[#0f1f38]">{getLocalizedValue(product.name)}</p><p className="mt-1 text-xs text-[#5b6f8c]">{ui.stock}: {stock}</p></div><span className={`rounded-full px-3 py-1 text-xs font-semibold ${tone.className}`}>{tone.label}</span></div>; }) : <p className="text-sm text-[#66799a]">{ui.noLowStock}</p>}</div>
           </section>
+
+          <section className="rounded-[2rem] border border-[#dbe3ee] bg-white p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+            <div className="flex items-center justify-between gap-3">
+              <div><p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.monthlyPerformance}</p><h3 className="mt-2 font-serif text-2xl text-[#0f1f38]">{ui.monthlyPerformance}</h3></div>
+              <span className="rounded-full border border-[#dbe3ee] bg-[#f3f7fc] px-4 py-2 text-xs font-semibold text-[#52637d]">{formatPrice(monthSales)}</span>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.monthInvoicesLabel}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{monthInvoices}</p>
+              </div>
+              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.averageInvoice}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(monthlyAverageTicket)}</p>
+              </div>
+              <div className="rounded-[1.25rem] border border-[#e3eaf3] bg-[#fbfdff] px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.bestSalesDay}</p>
+                <p className="mt-2 text-sm font-semibold text-[#0f1f38]">{summary.month?.bestDay ? summary.month.bestDay.date : ui.noBestDay}</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div className="grid gap-6 xl:grid-cols-2">
+        <section className="rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#f8fbff,#eaf0f7)] p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.monthlyTarget}</p>
+              <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.targetProgress}</h3>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#4f6280]">
+                {monthlySalesTarget > 0
+                  ? `${ui.achieved}: ${formatPrice(monthSales)} / ${formatPrice(monthlySalesTarget)}`
+                  : ui.setTargetFirst}
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.monthlyTarget}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{monthlySalesTarget > 0 ? formatPrice(monthlySalesTarget) : '—'}</p>
+              </div>
+              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.achieved}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(monthSales)}</p>
+              </div>
+              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{monthlySalesTarget > 0 && exceededTarget > 0 ? ui.overTarget : ui.remaining}</p>
+                <p className={`mt-2 text-xl font-semibold ${monthlySalesTarget > 0 && exceededTarget > 0 ? 'text-emerald-700' : 'text-[#0f1f38]'}`}>
+                  {monthlySalesTarget > 0 ? formatPrice(exceededTarget > 0 ? exceededTarget : remainingTarget) : '—'}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="mt-5">
+            <div className="mb-2 flex items-center justify-between text-sm">
+              <span className="font-medium text-[#4f6280]">{ui.targetProgress}</span>
+              <span className="font-semibold text-[#0f1f38]">{monthlySalesTarget > 0 ? `${targetProgress.toFixed(1)}%` : '—'}</span>
+            </div>
+            <div className="h-4 overflow-hidden rounded-full bg-white/90">
+              <div
+                className={`h-full rounded-full transition-all ${monthlySalesTarget > 0 && targetProgress >= 100 ? 'bg-emerald-500' : 'bg-[#1d1730]'}`}
+                style={{ width: `${monthlySalesTarget > 0 ? progressWidth : 0}%` }}
+              />
+            </div>
+          </div>
+        </section>
+
+        <section className="rounded-[2rem] border border-[#dbe3ee] bg-[linear-gradient(135deg,#fbfdff,#efe4d7)] p-5 shadow-[0_20px_60px_rgba(15,42,77,0.08)]">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-[0.3em] text-[#235397]">{ui.weeklyTarget}</p>
+              <h3 className="mt-2 font-serif text-3xl text-[#0f1f38]">{ui.weeklyTarget}</h3>
+              <p className="mt-3 max-w-2xl text-sm leading-7 text-[#4f6280]">
+                {weeklySalesTarget > 0
+                  ? `${ui.achieved}: ${formatPrice(weeklySales)} / ${formatPrice(weeklySalesTarget)}`
+                  : ui.setTargetFirst}
+              </p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.weeklyTarget}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{weeklySalesTarget > 0 ? formatPrice(weeklySalesTarget) : '—'}</p>
+              </div>
+              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{ui.achieved}</p>
+                <p className="mt-2 text-xl font-semibold text-[#0f1f38]">{formatPrice(weeklySales)}</p>
+              </div>
+              <div className="rounded-[1.25rem] border border-white/70 bg-white/85 px-4 py-4">
+                <p className="text-xs uppercase tracking-[0.2em] text-[#235397]">{weeklySalesTarget > 0 && weeklyExceeded > 0 ? ui.overTarget : ui.remaining}</p>
+                <p className={`mt-2 text-xl font-semibold ${weeklySalesTarget > 0 && weeklyExceeded > 0 ? 'text-emerald-700' : 'text-[#0f1f38]'}`}>
+                  {weeklySalesTarget > 0 ? formatPrice(weeklyExceeded > 0 ? weeklyExceeded : weeklyRemaining) : '—'}
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="mt-5">
+            <div className="mb-2 flex items-center justify-between text-sm">
+              <span className="font-medium text-[#4f6280]">{ui.targetProgress}</span>
+              <span className="font-semibold text-[#0f1f38]">{weeklySalesTarget > 0 ? `${weeklyProgress.toFixed(1)}%` : '—'}</span>
+            </div>
+            <div className="h-4 overflow-hidden rounded-full bg-white/90">
+              <div className={`h-full rounded-full transition-all ${weeklySalesTarget > 0 && weeklyProgress >= 100 ? 'bg-emerald-500' : 'bg-[#1D6FE0]'}`} style={{ width: `${weeklySalesTarget > 0 ? weeklyProgressWidth : 0}%` }} />
+            </div>
+          </div>
+        </section>
         </div>
       </div>
     </div>
