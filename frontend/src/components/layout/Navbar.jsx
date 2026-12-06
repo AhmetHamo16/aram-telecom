@@ -198,7 +198,7 @@ const Navbar = () => {
             </select>
 
             {inShop && <form onSubmit={handleSearchSubmit} className="hidden lg:flex"><input type="search" aria-label={shopText.search} placeholder={copy.searchPlaceholder} className="rounded border border-[var(--border-color)] bg-[var(--bg-card)] px-3 py-2" value={searchQuery} onChange={e=>{setSearchQuery(e.target.value);setIsSearchOpen(true)}}/></form>}
-            <button type="button" aria-label={shopText.search} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-brand shadow-sm transition-colors hover:text-gold md:h-auto md:w-auto md:bg-transparent md:shadow-none block shrink-0 cursor-pointer" onClick={() => setIsSearchOpen(!isSearchOpen)}>
+            <button type="button" aria-label={shopText.search} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#cadcf0] bg-[#f8fbff] text-[#235397] shadow-sm dark:border-[#87acd5]/55 dark:bg-[#112748] dark:text-[#cadcf0] md:border-0 md:dark:bg-transparent md:text-brand md:dark:text-brand transition-colors hover:text-gold md:h-auto md:w-auto md:bg-transparent md:shadow-none block shrink-0 cursor-pointer" onClick={() => { setIsMobileMenuOpen(false); setIsSearchOpen(!isSearchOpen); }}>
                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
             </button>
             <Link to="/wishlist" className="relative text-brand hover:text-gold transition-colors hidden md:block shrink-0 cursor-pointer">
@@ -214,7 +214,7 @@ const Navbar = () => {
                 }}>{wishlistCount}</span>}
             </Link>
             <div className="relative">
-            <button type="button" onClick={()=>{if(inShop && window.matchMedia('(min-width:801px)').matches && cartPopover.current?.showPopover)cartPopover.current.togglePopover();else handleCartClick()}} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-brand shadow-sm transition-colors hover:text-gold focus:outline-none md:h-auto md:w-auto md:bg-transparent md:shadow-none block shrink-0 cursor-pointer" aria-label={copy.cart}>
+            <button type="button" onClick={()=>{if(inShop && window.matchMedia('(min-width:801px)').matches && cartPopover.current?.showPopover)cartPopover.current.togglePopover();else handleCartClick()}} className="relative flex h-10 w-10 items-center justify-center rounded-full border border-[#cadcf0] bg-[#f8fbff] text-[#235397] shadow-sm dark:border-[#87acd5]/55 dark:bg-[#112748] dark:text-[#cadcf0] md:border-0 md:dark:bg-transparent md:text-brand md:dark:text-brand transition-colors hover:text-gold focus:outline-none md:h-auto md:w-auto md:bg-transparent md:shadow-none block shrink-0 cursor-pointer" aria-label={copy.cart}>
                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                {cartItemCount > 0 && <span style={{
                   position:'absolute',top:-6,right:-8,
@@ -253,7 +253,7 @@ const Navbar = () => {
                 </button>
               </div>
             ) : (
-              <Link to="/login" className="flex h-10 w-10 items-center justify-center rounded-full bg-white/70 text-brand shadow-sm transition-colors duration-300 hover:text-gold md:h-auto md:w-auto md:bg-transparent md:shadow-none shrink-0 cursor-pointer" aria-label={copy.account}>
+              <Link to="/login" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#cadcf0] bg-[#f8fbff] text-[#235397] shadow-sm dark:border-[#87acd5]/55 dark:bg-[#112748] dark:text-[#cadcf0] md:border-0 md:dark:bg-transparent md:text-brand md:dark:text-brand transition-colors duration-300 hover:text-gold md:h-auto md:w-auto md:bg-transparent md:shadow-none shrink-0 cursor-pointer" aria-label={copy.account}>
                 <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
               </Link>
             )}
@@ -281,7 +281,7 @@ const Navbar = () => {
             {/* Mobile Hamburger Toggle */}
             <button 
               type="button"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              onClick={() => { setIsSearchOpen(false); setIsMobileMenuOpen(!isMobileMenuOpen); }}
               className="md:hidden flex h-11 w-11 items-center justify-center rounded-full bg-[#112748] text-[#eef5fc] shadow-[0_12px_24px_rgba(25,58,99,0.22)] transition-all hover:bg-[#235397] active:scale-95 shrink-0 cursor-pointer"
               aria-label={copy.menu}
             >
@@ -349,11 +349,11 @@ const Navbar = () => {
 
     {/* Mobile Slide-In Drawer */}
     <div 
-        className={`fixed inset-0 top-[4.25rem] bg-black/50 backdrop-blur-[2px] z-[100] transition-opacity duration-300 md:hidden ${isMobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+        className={`fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[135] transition-opacity duration-300 md:hidden ${isMobileMenuOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
         onClick={() => setIsMobileMenuOpen(false)}
     ></div>
 
-    <div className={`fixed top-[4.5rem] bottom-0 right-0 w-[92%] max-w-[360px] rounded-l-[2rem] border-l border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] dark:bg-[#0a0a0a] dark:border-gold/20 shadow-2xl z-[110] transform transition-transform duration-300 ease-in-out md:hidden ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+    <div className={`fixed top-0 bottom-0 right-0 w-[92%] max-w-[360px] rounded-l-[2rem] border-l border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] dark:bg-[#0a0a0a] dark:border-gold/20 shadow-2xl z-[140] transform transition-transform duration-300 ease-in-out md:hidden ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         <div className="flex justify-between items-center px-5 py-4 border-b border-gray-200 dark:border-gray-800">
           <span className="font-serif text-lg text-brand font-bold">{copy.menu}</span>
           <button type="button" onClick={() => setIsMobileMenuOpen(false)} className="text-brand hover:text-gold transition-colors">
@@ -361,7 +361,7 @@ const Navbar = () => {
           </button>
         </div>
         
-        <div className="h-[calc(100vh-4.5rem-73px)] overflow-y-auto overscroll-contain px-5 py-5 flex flex-col gap-6">
+        <div className="h-[calc(100dvh-73px)] overflow-y-auto overscroll-contain px-5 py-5 flex flex-col gap-6">
           <div className="rounded-3xl border border-[var(--border-primary)]/60 bg-white/70 dark:bg-white/5 px-4 py-4 shadow-sm">
             <div className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-brand/60">
               {copy.language}

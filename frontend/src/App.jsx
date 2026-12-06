@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from 'react';
 import './aram.css';
 import './aram-extra.css';
 import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import ScrollToTop from './components/layout/ScrollToTop';
 import { StoreContent } from './utils/storeInfo';
 import StorePolicies from './components/shared/StorePolicies';
 import Navbar from './components/layout/Navbar';
@@ -113,6 +114,7 @@ function App() {
 
   return (
     <StoreContent.Provider value={globalContent}><Router>
+      <ScrollToTop />
       <div className="flex flex-col min-h-screen font-sans bg-beige text-brand">
         <Toaster position="top-right" />
         {/* Main Application Routes (with Navbar/Footer) */}
