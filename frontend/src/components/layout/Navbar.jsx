@@ -236,15 +236,15 @@ const Navbar = () => {
               <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
                 {user?.role === 'admin' ? (
                   <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
-                    <Link to="/admin" className="hidden sm:inline text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300">
+                    <Link to="/admin" className="hidden sm:inline text-brand text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300">
                       {t.admin}
                     </Link>
-                    <Link to="/cashier" className="text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300 hidden sm:block">
+                    <Link to="/cashier" className="text-brand text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300 hidden sm:block">
                       {cashierLabel}
                     </Link>
                   </div>
                 ) : user?.role === 'cashier' ? (
-                  <Link to="/cashier" className="text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300">
+                  <Link to="/cashier" className="text-brand text-[10px] sm:text-sm font-medium hover:text-gold transition-colors duration-300">
                     {cashierLabel}
                   </Link>
                 ) : null}

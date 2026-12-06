@@ -74,41 +74,6 @@
     color: var(--text-primary);
   }
 
-  .dark .aram-footer {
-    background: #2a1c12 !important;
-    color: #f5f8fc !important;
-  }
-
-  .dark .aram-footer h1,
-  .dark .aram-footer h2,
-  .dark .aram-footer h3,
-  .dark .aram-footer h4,
-  .dark .aram-footer p,
-  .dark .aram-footer li,
-  .dark .aram-footer a,
-  .dark .aram-footer span {
-    color: #f4dfc3 !important;
-    opacity: 1 !important;
-  }
-
-  .dark .aram-footer h3 {
-    color: #f5f8fc !important;
-  }
-
-  .dark .aram-footer a:hover,
-  .dark .aram-footer button {
-    color: #f0bd63 !important;
-  }
-
-  .dark .aram-footer input {
-    border-color: #9a754d !important;
-    color: #f5f8fc !important;
-  }
-
-  .dark .aram-footer input::placeholder {
-    color: #c9aa85 !important;
-    opacity: 1 !important;
-  }
 
   .dark .aram-home-hero,
   .dark .aram-shop-page {

@@ -381,3 +381,87 @@
 @media (max-width: 600px) { .aram-shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .aram-home-shelf h2 { font-size: 1.3rem; } .aram-home-shelf header a { padding: .5rem .85rem; font-size: .8rem; } }
 .aram-shelf-grid .aram-reveal { height: 100%; }
 .aram-card-body h3, .aram-card-desc { text-align: center; }
+
+/* ---------- Dark mode: readable colours across the storefront ----------
+   Many store pages use fixed light-theme utilities (text-black, text-gray-*, bg-white…).
+   In dark mode these turn into dark text on dark cards, so map them to the theme colours. */
+.dark .aram-store .text-black,
+.dark .aram-store .text-gray-900,
+.dark .aram-store .text-gray-800,
+.dark .aram-store .text-brand { color: var(--text-primary); }
+.dark .aram-store .text-gray-700,
+.dark .aram-store .text-gray-600,
+.dark .aram-store .text-gray-500,
+.dark .aram-store .text-gray-400 { color: var(--text-secondary); }
+.dark .aram-store main .bg-white,
+.dark .aram-store main .bg-gray-50,
+.dark .aram-store main .bg-\[\#f8fbff\],
+.dark .aram-store main .bg-\[\#fbfdff\] { background-color: var(--bg-card); }
+.dark .aram-store main .bg-gray-100,
+.dark .aram-store main .bg-gray-200 { background-color: var(--bg-secondary); }
+.dark .aram-store main .border-gray-100,
+.dark .aram-store main .border-gray-200,
+.dark .aram-store main .border-gray-300,
+.dark .aram-store main .border-\[\#cadcf0\],
+.dark .aram-store main .border-\[\#dbe3ee\] { border-color: var(--border-color); }
+.dark .aram-store main .bg-black,
+.dark .aram-store main .bg-brand { background-color: #2f6fd0; color: #fff; }
+.dark .aram-store main .hover\:text-black:hover { color: var(--accent); }
+.dark .aram-card-price strong { color: #8cc2ff; }
+.dark .aram-shelf-kicker { color: #9cc9ff; }
+.dark .aram-store main input:not([type=checkbox]):not([type=radio]),
+.dark .aram-store main select,
+.dark .aram-store main textarea {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  border-color: var(--border-color);
+}
+.dark .aram-store main input::placeholder,
+.dark .aram-store main textarea::placeholder { color: #7f95b3; }
+.dark .aram-store main .text-\[\#112748\],
+.dark .aram-store main .text-\[\#0f2a4d\],
+.dark .aram-store main .text-\[\#0f1f38\],
+.dark .aram-store main .text-\[\#142f54\],
+.dark .aram-store main .text-\[\#1d3a66\] { color: var(--text-primary); }
+.dark .aram-store main .text-\[\#235397\],
+.dark .aram-store main .text-\[\#3869a0\],
+.dark .aram-store main .text-\[\#4f6280\],
+.dark .aram-store main .text-\[\#52637d\],
+.dark .aram-store main .text-\[\#5b6f8c\] { color: var(--text-secondary); }
+.dark .aram-store main [class*="bg-white/"],
+.dark .aram-store main .bg-\[\#eef5fc\],
+.dark .aram-store main .bg-\[\#e8eff8\] { background-color: var(--bg-card); }
+/* Overlays that sit on the light product-photo frame keep their light look. */
+.dark .aram-store main [class*="bg-[#f8fbff]/"] { color: #112748; }
+
+/* ---------- Footer ---------- */
+.aram-store > footer.aram-footer,
+footer.aram-footer {
+  background: #0f2a4d;
+  color: #c9d8ec;
+  border-top: 1px solid #1d3d66;
+  padding: 56px 0 28px;
+}
+.dark .aram-store > footer.aram-footer { background: #08101e; border-top-color: #1b2c47; }
+.aram-footer__inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.aram-footer__grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 40px; }
+.aram-footer__logo { display: inline-flex; flex-direction: column; color: #fff; font-weight: 900; font-size: 26px; line-height: 1; letter-spacing: -.5px; text-decoration: none; }
+.aram-footer__logo span { font-size: 10px; letter-spacing: .3em; color: #8cc2ff; margin-top: 4px; font-weight: 700; }
+.aram-footer__about { margin-top: 14px; max-width: 300px; font-size: 14px; line-height: 1.75; color: #9fb4cf; }
+.aram-footer h4 { margin: 0 0 14px; font-size: 13px; font-weight: 700; color: #fff; letter-spacing: .02em; }
+.aram-footer ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.aram-footer li, .aram-footer a { font-size: 14px; color: #9fb4cf; text-decoration: none; }
+.aram-footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.aram-footer__address { line-height: 1.6; max-width: 260px; }
+.aram-footer__bottom { margin-top: 44px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.08); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.aram-footer__bottom p { margin: 0; font-size: 12.5px; color: #7f95b3; }
+.aram-footer__social { display: flex; gap: 18px; }
+.aram-footer__social a { font-size: 12.5px; }
+@media (max-width: 900px) { .aram-footer__grid { grid-template-columns: 1fr 1fr; gap: 32px; } }
+@media (max-width: 520px) {
+  .aram-footer { padding: 40px 0 96px; }
+  .aram-footer__grid { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .aram-footer__grid > div:first-child { grid-column: 1 / -1; }
+  .aram-footer__grid > div:last-child { grid-column: 1 / -1; }
+}
+.aram-footer a.aram-footer__logo { font-size: 26px; color: #fff; text-decoration: none; }

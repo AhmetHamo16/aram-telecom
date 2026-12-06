@@ -21,6 +21,7 @@
 .brand-tabs button span { font-size: .75rem; color: var(--text-secondary); background: var(--bg-secondary); border-radius: 999px; padding: 1px 7px; }
 .brand-tabs button[aria-selected="true"], .brand-tabs button:hover { border-color: var(--accent); color: var(--accent); }
 .brand-tabs button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.dark .brand-tabs button[aria-selected="true"] { background: #2f6fd0; border-color: #2f6fd0; color: #fff; }
 .brand-tabs button[aria-selected="true"] span { background: rgba(255,255,255,.2); color: #fff; }
 
 .brand-group { margin-top: 22px; }

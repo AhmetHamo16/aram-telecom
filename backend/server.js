@@ -123,6 +123,11 @@ app.get('/sitemap.xml', async (req, res) => {
     <loc>${siteUrl}/shop</loc>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>${siteUrl}/privacy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
   </url>`;
      products.forEach(p => {
        const slug = p.slug || p._id;

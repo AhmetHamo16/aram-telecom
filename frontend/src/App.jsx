@@ -55,6 +55,7 @@ const AdminContent = lazy(() => import('./pages/admin/Content/StoreContentSettin
 const AdminSecurity = lazy(() => import('./pages/admin/Security/AdminSecurity'));
 const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'));
 const StoreSales = lazy(() => import('./pages/admin/StoreSales/StoreSales'));
+const Privacy = lazy(() => import('./pages/public/Privacy'));
 const CashierPOS = lazy(() => import('./pages/cashier/CashierPOS'));
 
 const PageLoader = () => (
@@ -137,6 +138,9 @@ function App() {
                       <Link className="mt-6 inline-block underline" to="/contact">{{ar:'تواصل معنا',en:'Contact us',tr:'İletişim'}[language]}</Link>
                     </section>} />
                     <Route path="/contact" element={<Contact />} />
+                    <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
+                    <Route path="/gizlilik" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
+                    <Route path="/kvkk" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
                     <Route path="/shop" element={<Shop />} />
                     <Route path="/brands" element={<BrandPage />} />
                     <Route path="/brand/:brand" element={<BrandPage />} />

@@ -1,6 +1,6 @@
 import React,{useCallback,useContext,useEffect,useMemo,useRef,useState} from 'react';
 import {Link,useSearchParams} from 'react-router-dom';
-import {Grid2X2,List,SlidersHorizontal,ShieldCheck,Truck,Undo2,Banknote,X} from 'lucide-react';
+import {Grid2X2,List,SlidersHorizontal,X} from 'lucide-react';
 import {productService} from '../../services/productService';
 import {sections,showcaseBrands,spriteCells,sectionImages} from '../../utils/catalog';
 
@@ -65,7 +65,6 @@ export default function Shop(){
     {!results.length?<div className="shop-state"><p>{t.empty}</p><p>{t.notFoundAsk}</p><a className="shop-ask" href={toWhatsAppUrl(content?.contactInfo?.whatsapp,[t.askMessage,(q.get('search')||'').trim()||title].join(' '))} target="_blank" rel="noreferrer">{t.askWhatsapp}</a><button onClick={clear}>{t.clear}</button></div>:<div className={'shop-grid'+(list?' shop-list':'')}>{results.slice(offset,offset+PAGE_SIZE).map(item=><ShopItem key={item.p._id} item={item} t={t} selected={compared.some(p=>p._id===item.p._id)} locked={compared.length===2} toggle={compare} whatsapp={content?.contactInfo?.whatsapp}/>)}</div>}
     {pages>1&&<nav className="shop-pages"><button disabled={page===1} onClick={()=>change('page',page-1)}>{t.previous}</button><b>{page} / {pages}</b><button disabled={page===pages} onClick={()=>change('page',page+1)}>{t.next}</button></nav>}</>}
     </section></div>
-    <div className="shop-trust">{[[ShieldCheck,t.warranty],[Truck,t.delivery],[Undo2,t.returns],[Banknote,t.cod]].map(([Icon,label])=><Link to="/about" key={label}>{React.createElement(Icon,{size:18})}{label}</Link>)}</div>
     <dialog ref={dialog} className="shop-sheet" aria-label={t.filters} onClose={()=>setDraft(null)}><header><h2>{t.filters}</h2><button aria-label={t.close} onClick={closeSheet}><X/></button></header>{draft && <ShopFilters items={items} q={draft} commit={setDraft} t={t} brands={brands}/>}<button className="shop-buy" onClick={()=>{setQ(draft);closeSheet()}}>{t.apply}</button></dialog>
   </div></section>;
 }
