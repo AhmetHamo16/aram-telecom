@@ -22,8 +22,8 @@ const STATUS_THEMES = {
     pill: 'bg-amber-100 text-amber-900',
   },
   pending: {
-    accent: 'from-[#ead8c1] via-[#d9bb94] to-[#b7844d]',
-    pill: 'bg-[#f1e5d6] text-[#5f3a1b]',
+    accent: 'from-[#112748] via-[#16509f] to-[#1D6FE0]',
+    pill: 'bg-white text-[#112748]',
   },
   confirmed: {
     accent: 'from-emerald-200 via-emerald-300 to-emerald-500',
@@ -277,7 +277,7 @@ const OrderSuccess = () => {
       </div>
 
       <div className="relative mx-auto max-w-7xl">
-        <section className="overflow-hidden rounded-[34px] border border-[#cadcf0] bg-[#f8fbff] shadow-[0_25px_80px_rgba(76,45,24,0.10)]">
+        <section className="overflow-hidden rounded-[34px] border border-[#cadcf0] bg-[#f8fbff] shadow-[0_25px_80px_rgba(17,39,72,0.10)]">
           <div className={`bg-gradient-to-br ${currentTheme.accent} px-6 py-10 text-white md:px-10`}>
             <div className="max-w-3xl">
               <p className="mb-4 text-xs uppercase tracking-[0.5em] text-white/80">{content.eyebrow}</p>
@@ -340,10 +340,10 @@ const OrderSuccess = () => {
                                 <div
                                   className={`flex h-10 w-10 items-center justify-center rounded-full border text-sm font-semibold ${
                                     step.active
-                                      ? 'border-[#3d2416] bg-[#3d2416] text-white'
+                                      ? 'border-[#1D6FE0] bg-[#1D6FE0] text-white'
                                       : step.reached
-                                        ? 'border-[#b88654] bg-[#f3e6d7] text-[#5d3b22]'
-                                        : 'border-[#e8d7c4] bg-[#fbf6f0] text-[#c5ae96]'
+                                        ? 'border-[#1D6FE0] bg-[#e3eefc] text-[#112748]'
+                                        : 'border-[#cadcf0] bg-[#f5f9fe] text-[#9fb4cf]'
                                   }`}
                                 >
                                   {step.reached ? '•' : step.index + 1}
