@@ -291,8 +291,11 @@ export default function Storefront({ storefront = false }) {
     return (
       <section className="aram-catalog text-[var(--text-primary)]">
         <div className="aram-crystal-film">
-          <img className="aram-hero-phone" src="/aram-iphone18-bordo.png" alt={['', 'آيفون 18 باللون البوردو', 'iPhone 18 in Burgundy', 'iPhone 18 Bordo'][column]} width="525" height="587" fetchPriority="high" />
-                    <div className="aram-hero-copy">
+          <div className="aram-hero-stage">
+            <img className="aram-hero-phone" src="/aram-iphone18-bordo.png" alt={['', 'آيفون 18 باللون البوردو', 'iPhone 18 in Burgundy', 'iPhone 18 Bordo'][column]} width="525" height="587" fetchPriority="high" />
+            <div className="aram-hero-screen" aria-hidden="true"><span className="aram-hero-screen__glow" /><strong>ARAM</strong><small>TELECOM</small></div>
+          </div>
+          <div className="aram-hero-copy">
             <p>ARAM TELECOM</p>
             <h1>{['', 'هواتف جديدة ومستعملة، بلايستيشن وإكسسوارات', 'New and used phones, PlayStation and accessories', 'Yeni ve ikinci el telefonlar, PlayStation ve aksesuarlar'][column]}</h1>
             <span>{['', 'اطلب أونلاين وادفع عند الاستلام، أو تواصل معنا مباشرة عبر واتساب.', 'Order online and pay on delivery, or talk to us directly on WhatsApp.', 'Online sipariş verin, kapıda ödeyin ya da WhatsApp üzerinden bize yazın.'][column]}</span>

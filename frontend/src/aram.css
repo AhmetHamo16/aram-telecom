@@ -466,12 +466,30 @@ footer.aram-footer {
 }
 .aram-footer a.aram-footer__logo { font-size: 26px; color: #fff; text-decoration: none; }
 
-/* Home hero: burgundy iPhone 18 on a dark backdrop */
+/* Home hero: burgundy iPhone 18 with an animated ARAM screen */
 .aram-crystal-film { background: radial-gradient(ellipse 55% 85% at 22% 55%, #5a1f2c 0%, #2a1424 45%, #0b1b33 100%); }
 [dir="ltr"] .aram-crystal-film { background: radial-gradient(ellipse 55% 85% at 78% 55%, #5a1f2c 0%, #2a1424 45%, #0b1b33 100%); }
-.aram-crystal-film img.aram-hero-phone { position: absolute; z-index: 1; inset-block: 6% 4%; inset-inline-end: max(1.5rem, calc((100% - 76rem) / 2 + 2rem)); width: auto; height: 90%; object-fit: contain; animation: none; filter: drop-shadow(0 1.4rem 1.6rem rgb(0 0 0 / .45)); }
+.aram-hero-stage { position: absolute; z-index: 1; top: 6%; height: 90%; aspect-ratio: 525 / 587; right: max(1.5rem, calc((100% - 76rem) / 2 + 2rem)); direction: ltr; filter: drop-shadow(0 1.4rem 1.6rem rgb(0 0 0 / .45)); }
+[dir="rtl"] .aram-hero-stage { right: auto; left: max(1.5rem, calc((100% - 76rem) / 2 + 2rem)); }
+.aram-crystal-film .aram-hero-stage img.aram-hero-phone { position: static; display: block; width: 100%; height: 100%; object-fit: contain; animation: none; }
+.aram-hero-screen { position: absolute; left: 55.2%; right: 11%; top: 5.4%; bottom: 2.2%; border-radius: 13% / 5.5%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqi; container-type: inline-size; background: radial-gradient(ellipse 120% 60% at 50% 50%, rgb(20 8 14 / .72), rgb(20 8 14 / .35) 70%, transparent); color: #fff; }
+.aram-hero-screen strong { position: relative; font: 900 25cqi/1 var(--font-sans-ui); letter-spacing: .04em; background: linear-gradient(100deg, #f3d6dc 0%, #fff 40%, #ff9fb3 50%, #fff 60%, #f3d6dc 100%); background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: 0 0 18px rgb(255 140 165 / .35); }
+.aram-hero-screen small { position: relative; font-weight: 800; font-size: 8cqi; letter-spacing: .4em; padding-inline-start: .4em; color: #f1c9d2; }
+.aram-hero-screen__glow { position: absolute; inset: -30%; background: conic-gradient(from 0deg, transparent 0 70%, rgb(255 150 175 / .28) 80%, transparent 90%); }
+@media (prefers-reduced-motion: no-preference) {
+  .aram-hero-stage { animation: aram-hero-float 6s ease-in-out infinite; }
+  .aram-hero-screen strong { animation: aram-screen-shine 4s linear infinite; }
+  .aram-hero-screen small { animation: aram-screen-pulse 4s ease-in-out infinite; }
+  .aram-hero-screen__glow { animation: aram-screen-spin 7s linear infinite; }
+  .aram-hero-screen { animation: aram-screen-on 1.4s ease-out both; }
+}
+@keyframes aram-hero-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-10px) rotate(-.6deg); } }
+@keyframes aram-screen-shine { from { background-position: 125% 0; } to { background-position: -125% 0; } }
+@keyframes aram-screen-pulse { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+@keyframes aram-screen-spin { to { transform: rotate(360deg); } }
+@keyframes aram-screen-on { from { opacity: 0; filter: brightness(2.2); } to { opacity: 1; filter: none; } }
 @media (max-width: 640px) {
   .aram-crystal-film { min-height: 34rem; background: radial-gradient(ellipse 90% 45% at 50% 28%, #5a1f2c 0%, #2a1424 50%, #0b1b33 100%); }
-  .aram-crystal-film img.aram-hero-phone { inset-block: 1.25rem auto; inset-inline: 0; margin-inline: auto; height: 15.5rem; }
+  .aram-hero-stage, [dir="rtl"] .aram-hero-stage { top: 1.25rem; height: 15.5rem; left: 0; right: 0; margin-inline: auto; }
   .aram-crystal-film .aram-hero-copy { min-height: 34rem; padding-top: 17.5rem; }
 }
