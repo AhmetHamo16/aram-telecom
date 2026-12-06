@@ -279,7 +279,7 @@ exports.getPosSummary = async (req, res) => {
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const baseFilter = { salesChannel: 'pos' };
+    const baseFilter = { salesChannel: 'pos', status: { $ne: 'cancelled' } };
     if (req.user?.role === 'cashier') {
       baseFilter.createdBy = req.user._id;
     }
@@ -302,7 +302,7 @@ exports.getPosSummary = async (req, res) => {
         { $sort: { quantitySold: -1 } },
         { $limit: 5 }
       ]),
-      Product.find().sort({ stock: 1 }).limit(5).lean()
+      Product.find({ isActive: true }).sort({ stock: 1 }).limit(5).lean()
     ]);
 
     const salesByDayMap = monthOrders.reduce((acc, order) => {
@@ -1006,5 +1006,116 @@ exports.getPublicOrderStatus = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    In-store (cashier) sales for a date range, for the owner
+// @route   GET /api/orders/pos/sales?from=YYYY-MM-DD&to=YYYY-MM-DD&cashier=<userId>
+// @access  Private/Admin
+// Days are Turkey days (UTC+3). Voided sales are counted separately and left out of the totals.
+const TR_OFFSET = '+03:00';
+const isDay = (value) => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''));
+const turkeyToday = () => new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+
+exports.getPosSales = async (req, res) => {
+  try {
+    const from = isDay(req.query.from) ? req.query.from : turkeyToday();
+    const to = isDay(req.query.to) ? req.query.to : from;
+    const start = new Date(`${from}T00:00:00.000${TR_OFFSET}`);
+    const end = new Date(`${to}T23:59:59.999${TR_OFFSET}`);
+    if (end < start) return res.status(400).json({ success: false, message: 'End date is before start date' });
+
+    const filter = { salesChannel: 'pos', createdAt: { $gte: start, $lte: end } };
+    if (req.query.cashier && mongoose.Types.ObjectId.isValid(req.query.cashier)) {
+      filter.createdBy = new mongoose.Types.ObjectId(req.query.cashier);
+    }
+
+    const orders = await Order.find(filter)
+      .populate('createdBy', 'name email')
+      .sort({ createdAt: -1 })
+      .limit(2000)
+      .lean();
+
+    const totals = { sales: 0, invoices: 0, pieces: 0, cash: 0, card: 0, discount: 0, profit: 0, voided: 0, voidedTotal: 0 };
+    const byProduct = new Map();
+    const byCashier = new Map();
+    const byDay = new Map();
+
+    const sales = orders.map((order) => {
+      const voided = order.status === 'cancelled';
+      const items = (order.items || []).map((item) => ({
+        name: item.name, sku: item.sku, color: item.color, size: item.size,
+        quantity: Number(item.quantity || 0), price: Number(item.price || 0),
+      }));
+      const total = Number(order.total || 0);
+      const method = String(order.payment?.method || 'cash').toLowerCase();
+
+      if (voided) {
+        totals.voided += 1;
+        totals.voidedTotal += total;
+      } else {
+        const pieces = items.reduce((sum, item) => sum + item.quantity, 0);
+        const cost = (order.items || []).reduce((sum, item) => sum + Number(item.costPrice || 0) * Number(item.quantity || 0), 0);
+        totals.sales += total;
+        totals.invoices += 1;
+        totals.pieces += pieces;
+        totals.discount += Number(order.discountAmount || 0);
+        totals.profit += total - cost;
+        if (method === 'card') totals.card += Number(order.payment?.cardAmount || total);
+        else if (method === 'mixed') { totals.cash += Number(order.payment?.cashAmount || 0); totals.card += Number(order.payment?.cardAmount || 0); }
+        else totals.cash += Number(order.payment?.cashAmount || total);
+
+        for (const item of order.items || []) {
+          const key = String(item.product || item.name);
+          const row = byProduct.get(key) || { name: item.name, sku: item.sku, quantity: 0, revenue: 0 };
+          row.quantity += Number(item.quantity || 0);
+          row.revenue += Number(item.quantity || 0) * Number(item.price || 0);
+          byProduct.set(key, row);
+        }
+
+        const cashierKey = String(order.createdBy?._id || 'unknown');
+        const cashierRow = byCashier.get(cashierKey) || { _id: order.createdBy?._id || null, name: order.createdBy?.name || '-', email: order.createdBy?.email || '', invoices: 0, total: 0 };
+        cashierRow.invoices += 1;
+        cashierRow.total += total;
+        byCashier.set(cashierKey, cashierRow);
+
+        const day = new Date(new Date(order.createdAt).getTime() + 3 * 3600 * 1000).toISOString().slice(0, 10);
+        const dayRow = byDay.get(day) || { date: day, invoices: 0, total: 0 };
+        dayRow.invoices += 1;
+        dayRow.total += total;
+        byDay.set(day, dayRow);
+      }
+
+      return {
+        _id: order._id,
+        invoiceNumber: order.invoiceNumber,
+        createdAt: order.createdAt,
+        cashier: order.createdBy ? { name: order.createdBy.name, email: order.createdBy.email } : null,
+        customerName: order.shippingAddress?.fullName || '',
+        paymentMethod: method,
+        discountAmount: Number(order.discountAmount || 0),
+        total,
+        voided,
+        items,
+      };
+    });
+
+    const cashiers = await User.find({ role: 'cashier' }).select('name email').sort({ name: 1 }).lean();
+
+    res.status(200).json({
+      success: true,
+      data: {
+        range: { from, to },
+        totals,
+        products: [...byProduct.values()].sort((a, b) => b.quantity - a.quantity),
+        byCashier: [...byCashier.values()].sort((a, b) => b.total - a.total),
+        byDay: [...byDay.values()].sort((a, b) => a.date.localeCompare(b.date)),
+        sales,
+        cashiers,
+      },
+    });
+  } catch (error) {
+    console.error('GET POS SALES FAILED', error);
+    res.status(500).json({ success: false, message: 'Failed to load store sales' });
   }
 };

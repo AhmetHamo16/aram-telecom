@@ -42,6 +42,7 @@ const AdminLayout = () => {
   const uiMap = {
     en: {
       dashboard: 'Dashboard',
+      storeSales: 'Store Sales',
       products: 'Products',
       categories: 'Categories',
       orders: 'Orders',
@@ -79,6 +80,7 @@ const AdminLayout = () => {
     },
     ar: {
       dashboard: 'لوحة القيادة',
+      storeSales: 'مبيعات المحل',
       products: 'المنتجات',
       categories: 'الفئات',
       orders: 'الطلبات',
@@ -116,6 +118,7 @@ const AdminLayout = () => {
     },
     tr: {
       dashboard: 'Kontrol Paneli',
+      storeSales: 'Mağaza Satışları',
       products: 'Ürünler',
       categories: 'Kategoriler',
       orders: 'Siparişler',
@@ -245,6 +248,7 @@ const AdminLayout = () => {
     { name: t?.sidebar?.products || ui.products, href: '/admin/products' },
     { name: t?.sidebar?.categories || ui.categories, href: '/admin/categories' },
     { name: t?.sidebar?.orders || ui.orders, href: '/admin/orders' },
+    { name: ui.storeSales, href: '/admin/store-sales' },
     { name: t?.sidebar?.users || ui.users, href: '/admin/users' },
     { name: t?.sidebar?.coupons || ui.coupons, href: '/admin/coupons' },
     { name: t?.sidebar?.content || ui.content, href: '/admin/content' }
@@ -268,6 +272,7 @@ const AdminLayout = () => {
       if (p === 'admin' && idx === 0) name = ui.dashboard;
       if (p === 'products') name = ui.products;
       if (p === 'orders') name = ui.orders;
+      if (p === 'store-sales') name = ui.storeSales;
       if (p === 'users') name = ui.users;
       if (p === 'categories') name = ui.categories;
       if (p === 'coupons') name = ui.coupons;

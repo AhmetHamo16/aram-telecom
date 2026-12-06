@@ -14,6 +14,7 @@ const {
   openPosShift,
   closePosShift,
   getPosShifts,
+  getPosSales,
   voidPosOrder,
   resetDemoData,
   markOrderPreparing,
@@ -54,6 +55,9 @@ router.route('/pos/shift/open')
 
 router.route('/pos/shift/close')
   .post(protect, adminOrCashier, closePosShift);
+
+router.route('/pos/sales')
+  .get(protect, admin, getPosSales);
 
 router.route('/pos/shifts')
   .get(protect, admin, getPosShifts);
