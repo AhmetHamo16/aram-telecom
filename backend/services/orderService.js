@@ -189,7 +189,8 @@ async function transition(id, mode, body, actor) {
     if(!result) fail('ORDER_CONFLICT',409);
     undo(()=>Order.updateOne({_id:id,status:next},{$set:{status:order.status,'payment.status':order.payment.status,trackingNumber:order.trackingNumber || ''}}));
     if(restore) for(const line of order.items){
-      if(!(await inventory(line,1).session(session)).modifiedCount) fail('INVENTORY_REQUIRES_REVIEW',409);
+      // A product (or colour/storage option) deleted since the order has no stock left to return to.
+      if(!(await inventory(line,1).session(session)).modifiedCount) continue;
       undo(()=>inventory(line,-1));
     }
     if(restore && order.shift) {

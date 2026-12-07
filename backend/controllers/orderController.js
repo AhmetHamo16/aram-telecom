@@ -302,8 +302,17 @@ exports.getPosSummary = async (req, res) => {
         { $sort: { quantitySold: -1 } },
         { $limit: 5 }
       ]),
-      Product.find({ isActive: true }).sort({ stock: 1 }).limit(5).lean()
+      Product.find({ isActive: true }).select('name sku stock variants.stock').lean()
     ]);
+    // Real stock: products with colour/storage options keep it on each option.
+    const realStock = (product) => (product.variants?.length
+      ? product.variants.reduce((sum, v) => sum + (Number(v.stock) || 0), 0)
+      : Number(product.stock) || 0);
+    const lowProductsList = lowProductsRaw
+      .map((product) => ({ _id: product._id, name: product.name, sku: product.sku, stock: realStock(product) }))
+      .filter((product) => product.stock <= 5)
+      .sort((a, b) => a.stock - b.stock)
+      .slice(0, 5);
 
     const salesByDayMap = monthOrders.reduce((acc, order) => {
       const day = new Date(order.createdAt).toISOString().slice(0, 10);
@@ -368,12 +377,7 @@ exports.getPosSummary = async (req, res) => {
           salesByDay: Object.values(salesByDayMap).sort((a, b) => a.date.localeCompare(b.date))
         },
         topProducts: topProductsRaw,
-        lowProducts: lowProductsRaw.map((product) => ({
-          _id: product._id,
-          name: product.name,
-          sku: product.sku,
-          stock: product.variants?.length ? (product.stockControl?.totalStock || 0) : (product.stock || 0)
-        })),
+        lowProducts: lowProductsList,
         recentSales: recentSalesFormatted,
         recentTodaySales: recentSalesFormatted.filter((sale) => new Date(sale.createdAt) >= todayStart)
       }

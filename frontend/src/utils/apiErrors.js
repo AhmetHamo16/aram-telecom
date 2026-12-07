@@ -1,5 +1,13 @@
 // Turns backend error codes (e.g. OUT_OF_STOCK, COUPON_EXPIRED) into readable messages.
 const MESSAGES = {
+  INVENTORY_REQUIRES_REVIEW: { ar: 'تعذّر إرجاع البضاعة إلى المخزون. راجع المنتج ثم حاول مجددًا.', en: 'The items could not be returned to stock. Check the product and try again.', tr: 'Ürünler stoğa geri eklenemedi. Ürünü kontrol edip tekrar deneyin.' },
+  ORDER_NOT_FOUND: { ar: 'هذا الطلب غير موجود.', en: 'This order was not found.', tr: 'Sipariş bulunamadı.' },
+  FORBIDDEN: { ar: 'لا تملك صلاحية لهذا الإجراء.', en: 'You do not have permission for this action.', tr: 'Bu işlem için yetkiniz yok.' },
+  DISCOUNT_REASON_REQUIRED: { ar: 'اكتب سبب الخصم قبل إتمام البيع.', en: 'Enter a reason for the discount before completing the sale.', tr: 'Satışı tamamlamadan önce indirim nedenini yazın.' },
+  DISCOUNT_LIMIT: { ar: 'الخصم أكبر من الحد المسموح للكاشير. يمكن للأدمن تغييره من الإعدادات.', en: 'The discount is above the cashier limit. The admin can change it in settings.', tr: 'İndirim kasiyer sınırını aşıyor. Yönetici ayarlardan değiştirebilir.' },
+  SPLIT_TOTAL_MISMATCH: { ar: 'مجموع النقد والبطاقة يجب أن يساوي إجمالي البيع.', en: 'Cash and card must add up to the sale total.', tr: 'Nakit ve kart toplamı satış tutarına eşit olmalı.' },
+  IDEMPOTENCY_CONFLICT: { ar: 'هذه العملية أُرسلت من قبل ببيانات مختلفة. حدّث الصفحة وحاول مجددًا.', en: 'This request was already sent with different details. Refresh and try again.', tr: 'Bu işlem farklı bilgilerle zaten gönderildi. Sayfayı yenileyip tekrar deneyin.' },
+  ROLLBACK_REQUIRES_REVIEW: { ar: 'حدث خطأ أثناء العملية. راجع المخزون والطلب قبل المتابعة.', en: 'Something went wrong mid-way. Check the stock and order before continuing.', tr: 'İşlem sırasında hata oluştu. Devam etmeden önce stok ve siparişi kontrol edin.' },
   OUT_OF_STOCK: {
     ar: 'أحد المنتجات في السلة لم يعد متوفرًا بالكمية المطلوبة.',
     en: 'One of the items in your cart is no longer available in that quantity.',

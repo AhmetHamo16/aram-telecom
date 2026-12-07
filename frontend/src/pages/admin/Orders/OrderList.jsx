@@ -8,6 +8,7 @@ import { orderStatusLabel, paymentStatusLabel, paymentMethodLabel, orderNumber }
 import ConfirmationModal from '../../../components/shared/ConfirmationModal';
 import useCurrencyStore from '../../../store/useCurrencyStore';
 import { resolveAssetUrl as resolveSharedAssetUrl } from '../../../utils/assets';
+import { apiErrorMessage } from '../../../utils/apiErrors';
 
 const OrderList = () => {
   const { t, language } = useTranslation('admin');
@@ -316,7 +317,7 @@ const OrderList = () => {
         }
       } catch (err) {
         console.error(err);
-        toast.error(uiText.failedStatus);
+        toast.error(apiErrorMessage(err, language, uiText.failedStatus));
       }
       return;
     }
@@ -330,7 +331,7 @@ const OrderList = () => {
       }
     } catch (err) {
       console.error(err);
-      toast.error(uiText.failedStatus);
+      toast.error(apiErrorMessage(err, language, uiText.failedStatus));
     }
   };
 

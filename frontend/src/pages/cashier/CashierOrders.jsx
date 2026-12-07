@@ -4,12 +4,13 @@ import useLangStore from '../../store/useLangStore';
 import { orderService } from '../../services/orderService';
 import { cashierService, tl } from '../../services/cashierService';
 import { printInvoice } from '../../utils/printInvoice';
+import { apiErrorMessage } from '../../utils/apiErrors';
 
 const TEXT = {
   ar: {
     title: 'طلبات المتجر', subtitle: 'الطلبات الواردة من الموقع. جهّزها وحدّث حالتها من هنا.', open: 'الطلبات المفتوحة', all: 'كل الطلبات', refresh: 'تحديث', empty: 'لا توجد طلبات حاليًا.',
     print: 'طباعة الفاتورة', confirm: 'تأكيد وتجهيز', ship: 'خرج للتوصيل', deliver: 'تم التسليم', cancel: 'إلغاء الطلب', cancelAsk: 'هل تريد إلغاء هذا الطلب؟ ستعود البضاعة إلى المخزون.',
-    items: 'قطعة', updated: 'تم تحديث حالة الطلب', popup: 'اسمح بالنوافذ المنبثقة لتطبع',
+    items: 'قطعة', updated: 'تم تحديث حالة الطلب', failed: 'تعذّر تحديث الطلب. حاول مرة أخرى.', popup: 'اسمح بالنوافذ المنبثقة لتطبع',
     status: { pending_payment: 'بانتظار الدفع', pending: 'جديد', confirmed: 'قيد التجهيز', processing: 'قيد التجهيز', out_for_delivery: 'في الطريق', shipped: 'خرج للتوصيل', delivered: 'تم التسليم', cancelled: 'ملغى', returned: 'مرتجع' },
     pay: { iban: 'تحويل بنكي', cod: 'دفع عند الاستلام', cash: 'كاش', card: 'بطاقة', mixed: 'كاش + بطاقة' },
     paid: 'مدفوع', unpaid: 'غير مدفوع',
@@ -17,7 +18,7 @@ const TEXT = {
   tr: {
     title: 'Online siparişler', subtitle: 'Siteden gelen siparişler. Buradan hazırlayıp durumunu güncelleyin.', open: 'Açık siparişler', all: 'Tüm siparişler', refresh: 'Yenile', empty: 'Şu an sipariş yok.',
     print: 'Fatura yazdır', confirm: 'Onayla ve hazırla', ship: 'Kargoya / kuryeye verildi', deliver: 'Teslim edildi', cancel: 'Siparişi iptal et', cancelAsk: 'Bu sipariş iptal edilsin mi? Ürünler stoğa geri döner.',
-    items: 'ürün', updated: 'Sipariş durumu güncellendi', popup: 'Yazdırmak için açılır pencerelere izin verin',
+    items: 'ürün', updated: 'Sipariş durumu güncellendi', failed: 'Sipariş güncellenemedi. Tekrar deneyin.', popup: 'Yazdırmak için açılır pencerelere izin verin',
     status: { pending_payment: 'Ödeme bekleniyor', pending: 'Yeni', confirmed: 'Hazırlanıyor', processing: 'Hazırlanıyor', out_for_delivery: 'Yolda', shipped: 'Gönderildi', delivered: 'Teslim edildi', cancelled: 'İptal', returned: 'İade' },
     pay: { iban: 'Havale / EFT', cod: 'Kapıda ödeme', cash: 'Nakit', card: 'Kart', mixed: 'Nakit + kart' },
     paid: 'Ödendi', unpaid: 'Ödenmedi',
@@ -25,7 +26,7 @@ const TEXT = {
   en: {
     title: 'Online orders', subtitle: 'Orders from the website. Prepare them and update their status here.', open: 'Open orders', all: 'All orders', refresh: 'Refresh', empty: 'No orders right now.',
     print: 'Print invoice', confirm: 'Confirm & prepare', ship: 'Out for delivery', deliver: 'Delivered', cancel: 'Cancel order', cancelAsk: 'Cancel this order? The items go back into stock.',
-    items: 'items', updated: 'Order status updated', popup: 'Allow pop-ups to print',
+    items: 'items', updated: 'Order status updated', failed: 'Could not update the order. Try again.', popup: 'Allow pop-ups to print',
     status: { pending_payment: 'Awaiting payment', pending: 'New', confirmed: 'Preparing', processing: 'Preparing', out_for_delivery: 'On the way', shipped: 'Out for delivery', delivered: 'Delivered', cancelled: 'Cancelled', returned: 'Returned' },
     pay: { iban: 'Bank transfer', cod: 'Cash on delivery', cash: 'Cash', card: 'Card', mixed: 'Cash + card' },
     paid: 'Paid', unpaid: 'Unpaid',
@@ -57,11 +58,11 @@ export default function CashierOrders() {
       const res = await cashierService.getOrders(scope);
       setOrders(res.data || []);
     } catch (error) {
-      toast.error(error?.response?.data?.message || error.message);
+      toast.error(apiErrorMessage(error, language, t.failed));
     } finally {
       setLoading(false);
     }
-  }, [scope]);
+  }, [scope, language, t.failed]);
 
   useEffect(() => {
     setLoading(true);
@@ -78,14 +79,14 @@ export default function CashierOrders() {
       toast.success(t.updated);
       await load();
     } catch (error) {
-      toast.error(error?.response?.data?.message || error?.response?.data?.code || error.message);
+      toast.error(apiErrorMessage(error, language, t.failed));
     } finally {
       setBusy('');
     }
   };
 
   const label = { confirmed: t.confirm, shipped: t.ship, delivered: t.deliver, cancelled: t.cancel };
-  const when = (d) => new Date(d).toLocaleString(language === 'ar' ? 'ar-SY' : language === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
+  const when = (d) => new Date(d).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Istanbul' });
 
   return (
     <div className="space-y-5">

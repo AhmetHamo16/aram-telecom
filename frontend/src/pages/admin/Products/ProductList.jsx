@@ -433,7 +433,7 @@ const ProductList = () => {
                                   <span className={`text-xs font-bold ${stockTone}`}>{language === 'ar' ? `${pcsText(totalStock)} إجمالًا` : `${totalStock} ${ui.pcsTotal}`}</span>
                                   <details><summary className="cursor-pointer">{ui.variants} ({product.variants.length})</summary>
                                     {product.variants.filter(v => matchesStockCount(v.stock, filterStock)).map(v => <div key={v._id || v.sku} className="border-t py-1 text-xs">
-                                      {v.color} · {v.size} · {formatPrice(v.salePrice ?? product.salePrice ?? product.price)} · <strong>{pcsText(v.stock)}</strong>
+                                      {v.color} · {v.size} · {formatPrice(v.salePrice || product.salePrice || product.price)} · <strong>{pcsText(v.stock)}</strong>
                                     </div>)}
                                   </details>
                                   <span className={`text-[11px] font-medium ${stockTone}`}>{stockNotice}</span>

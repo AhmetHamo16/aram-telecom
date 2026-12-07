@@ -62,6 +62,7 @@ const uiMap = {
     cardPart: 'Card Portion',
     mixedBalance: 'Balance Check',
     mixedMustMatch: 'Cash and card amounts must exactly match the sale total.',
+    failLoad: 'Failed to load products.', failSale: 'Could not complete the sale.', failOpenShift: 'Could not open the shift.', failCloseShift: 'Could not close the shift.', failVoid: 'Could not cancel the sale.', failReset: 'Could not reset demo data.',
     subtotal: 'Subtotal',
     pieces: 'Pieces',
     total: 'Total',
@@ -184,6 +185,7 @@ const uiMap = {
     cardPart: 'الجزء البطاقي',
     mixedBalance: 'مطابقة المبلغ',
     mixedMustMatch: 'يجب أن يساوي مجموع النقد والبطاقة إجمالي قيمة البيع تمامًا.',
+    failLoad: 'تعذّر تحميل المنتجات.', failSale: 'تعذّر إتمام البيع.', failOpenShift: 'تعذّر فتح الوردية.', failCloseShift: 'تعذّر إغلاق الوردية.', failVoid: 'تعذّر إلغاء البيع.', failReset: 'تعذّر تصفير بيانات التجربة.',
     subtotal: 'الإجمالي الفرعي',
     pieces: 'عدد القطع',
     total: 'الإجمالي',
@@ -306,6 +308,7 @@ const uiMap = {
     cardPart: 'Kart Kısmı',
     mixedBalance: 'Tutar Kontrolü',
     mixedMustMatch: 'Nakit ve kart toplamı satış tutarına tam olarak eşit olmalıdır.',
+    failLoad: 'Ürünler yüklenemedi.', failSale: 'Satış tamamlanamadı.', failOpenShift: 'Vardiya açılamadı.', failCloseShift: 'Vardiya kapatılamadı.', failVoid: 'Satış iptal edilemedi.', failReset: 'Demo verileri sıfırlanamadı.',
     subtotal: 'Ara Toplam',
     pieces: 'Parça',
     total: 'Toplam',
@@ -383,6 +386,16 @@ const uiMap = {
 
 const resolveImageUrl = (value) => resolveAssetUrl(value, '/placeholder.svg');
 
+// Same rule as the server (services/orderService): a sale price of 0, or one above the
+// normal price, means "no discount", never a free item.
+const posUnitPrice = (product, variant) => {
+  const price = Number(product?.price) || 0;
+  const sale = Number(product?.salePrice);
+  const base = sale > 0 && sale < price ? sale : price;
+  const variantSale = Number(variant?.salePrice);
+  return variantSale > 0 ? variantSale : base;
+};
+
 const CashierPOS = () => {
   const { language } = useLangStore();
   const ui = uiMap[language] || uiMap.en;
@@ -434,11 +447,11 @@ const CashierPOS = () => {
       const response = await productService.getProducts({ limit: 500, status: 'Active', pos: '1' });
       setProducts(response.products || response.data || []);
     } catch (error) {
-      toast.error(apiErrorMessage(error, language, 'Failed to load products.'));
+      toast.error(apiErrorMessage(error, language, ui.failLoad));
     } finally {
       setLoading(false);
     }
-  }, [language]);
+  }, [language, ui.failLoad]);
 
   const loadPosSummary = useCallback(async () => {
     try {
@@ -598,7 +611,7 @@ const CashierPOS = () => {
         }
         return current.map((item) => item._id === lineId ? { ...item, quantity: item.quantity + 1 } : item);
       }
-      return [{ _id: lineId, product:product._id, variant:variant?._id, name: getLocalizedValue(product.name)+(variant?' · '+[variant.color, variant.size!=='Standard'?variant.size:''].filter(Boolean).join(' '):''), image: resolveImageUrl(product.images?.[0]), price: Number(variant?.salePrice ?? product.salePrice ?? product.price ?? 0), stock: availableStock, sku: product.sku || '', quantity: 1 }, ...current];
+      return [{ _id: lineId, product:product._id, variant:variant?._id, name: getLocalizedValue(product.name)+(variant?' · '+[variant.color, variant.size!=='Standard'?variant.size:''].filter(Boolean).join(' '):''), image: resolveImageUrl(product.images?.[0]), price: posUnitPrice(product, variant), stock: availableStock, sku: product.sku || '', quantity: 1 }, ...current];
     });
   }, [chosenVariants,getLocalizedValue, ui.fewLeft, ui.outOfStock]);
 
@@ -709,6 +722,10 @@ const CashierPOS = () => {
       toast.error(ui.mixedMustMatch);
       return;
     }
+    if (Number(discountAmount) > 0 && !reason.trim()) {
+      toast.error(apiErrorMessage({ response: { data: { code: 'DISCOUNT_REASON_REQUIRED' } } }, language, ''));
+      return;
+    }
     setSubmitting(true);
     try {
       const response = await orderService.createPosOrder({
@@ -737,7 +754,7 @@ const CashierPOS = () => {
       toast.success(ui.saleCompleted);
     } catch (error) {
       setSaleSuccessNotice('');
-      toast.error(apiErrorMessage(error, language, 'Failed to complete sale.'));
+      toast.error(apiErrorMessage(error, language, ui.failSale));
     } finally {
       setSubmitting(false);
     }
@@ -754,7 +771,7 @@ const CashierPOS = () => {
         toast.success(response?.reused ? ui.shiftOpenState : ui.shiftOpened);
         await loadCurrentShift();
       } catch (error) {
-        toast.error(apiErrorMessage(error, language, 'Failed to open shift.'));
+        toast.error(apiErrorMessage(error, language, ui.failOpenShift));
       } finally {
         setShiftLoading(false);
     }
@@ -776,7 +793,7 @@ const CashierPOS = () => {
       setActualCard('');
       await Promise.all([loadCurrentShift(), loadPosSummary()]);
     } catch (error) {
-      toast.error(apiErrorMessage(error, language, 'Failed to close shift.'));
+      toast.error(apiErrorMessage(error, language, ui.failCloseShift));
     } finally {
       setShiftLoading(false);
     }
@@ -794,7 +811,7 @@ const CashierPOS = () => {
       await Promise.all([loadProducts(), loadPosSummary(), loadCurrentShift()]);
       toast.success(ui.saleVoided);
     } catch (error) {
-      toast.error(apiErrorMessage(error, language, 'Failed to void POS sale.'));
+      toast.error(apiErrorMessage(error, language, ui.failVoid));
     }
   };
 
@@ -820,7 +837,7 @@ const CashierPOS = () => {
       await Promise.all([loadProducts(), loadPosSummary(), loadCurrentShift(), loadSettings()]);
       toast.success(ui.resetDemoSuccess);
     } catch (error) {
-      toast.error(apiErrorMessage(error, language, 'Failed to reset demo data.'));
+      toast.error(apiErrorMessage(error, language, ui.failReset));
     } finally {
       setResettingDemo(false);
     }
@@ -922,7 +939,7 @@ const CashierPOS = () => {
                     <div className="flex flex-1 flex-col p-3">
                       <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-[#0f1f38]">{getLocalizedValue(product.name)}</h3>
                       <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.15em] text-[#7d90ab]">{product.sku || '-'}</p>
-                      <p className="mt-2 text-lg font-semibold text-[#0f1f38]">{formatPrice(product.salePrice || product.price || 0)}</p>
+                      <p className="mt-2 text-lg font-semibold text-[#0f1f38]">{formatPrice(posUnitPrice(product))}</p>
                       {product.variants?.length > 0 && <select aria-label={ui.addToSale} value={chosenVariants[product._id] || product.variants.find(v=>v.stock>0)?._id || ''} onChange={e=>setChosenVariants({...chosenVariants,[product._id]:e.target.value})} className="mt-2 w-full rounded-lg border border-[#cfdcec] bg-white px-2 py-1.5 text-xs text-[#0f1f38]">{product.variants.map(v=><option key={v._id} value={v._id} disabled={!v.stock}>{[v.color, v.size !== 'Standard' ? v.size : ''].filter(Boolean).join(' · ')} ({v.stock || 0})</option>)}</select>}
                       <button onClick={() => addToCart(product)} disabled={stock <= 0} className="mt-auto w-full rounded-xl bg-[#0f1f38] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1D6FE0] disabled:cursor-not-allowed disabled:bg-[#9fb0c8]" style={{ marginTop: '0.6rem' }}>{ui.addToSale}</button>
                     </div>
