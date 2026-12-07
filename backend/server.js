@@ -34,6 +34,11 @@ app.use(helmet({
     },
 }));
 
+app.use((req, res, next) => {
+    res.setHeader('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()');
+    next();
+});
+
 // Built storefront (frontend/dist), served by the API when present.
 const path = require('path');
 const fs = require('fs');
