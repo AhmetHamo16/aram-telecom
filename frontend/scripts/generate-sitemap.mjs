@@ -12,7 +12,7 @@ const robotsPath = path.join(publicDir, 'robots.txt');
 const siteUrl = String(process.env.VITE_SITE_URL || '').replace(/\/+$/, '');
 const apiUrl = (process.env.VITE_API_URL || 'https://aramtelekom.com/api').replace(/\/+$/, '');
 const sections = ['phones', 'used-phones', 'playstation', 'tablets', 'smartwatches', 'audio', 'chargers', 'power-banks', 'cases', 'accessories'];
-const robotsBase = 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /cashier\n';
+const robotsBase = 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /cashier\nDisallow: /login\nDisallow: /checkout\n\n';
 
 const staticPages = [
   { loc: `${siteUrl}/`, changefreq: 'daily', priority: '1.0' },
@@ -64,7 +64,8 @@ const buildEntry = (entry) => [
 await mkdir(publicDir, { recursive: true });
 
 if (!siteUrl) {
-  await writeFile(robotsPath, robotsBase, 'utf8');
+  // The API serves a live /sitemap.xml, so robots.txt still points crawlers at it.
+  await writeFile(robotsPath, `${robotsBase}Sitemap: https://aramtelekom.com/sitemap.xml\n`, 'utf8');
   console.warn('[sitemap] VITE_SITE_URL is not set; sitemap skipped.');
 } else {
   const entries = Array.from(
