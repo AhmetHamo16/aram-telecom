@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useCallback, useEffect, useState, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   LayoutGrid, Smartphone, Tablet, Watch, BatteryCharging,
@@ -13,6 +13,7 @@ import { productService } from '../../services/productService';
 import { settingsService } from '../../services/settingsService';
 import { resolveProductImage } from '../../utils/assets';
 import { sections, spriteCells, sectionImages, catalogSection, phoneBrands, phoneBrand, showcaseBrands } from '../../utils/catalog';
+import { effectivePrice } from '../../utils/pricing';
 
 const PAGE_LOADED_AT = Date.now();
 
@@ -92,7 +93,7 @@ function DailyDeals({ products, deal, language }) {
 
 /* ─── Price Range Slider ────────────────────────────────────── */
 function PriceSlider({ products, onFilter, language }) {
-  const prices = (products || []).map(p => p.salePrice || p.price || 0).filter(Boolean);
+  const prices = (products || []).map(p => effectivePrice(p)).filter(Boolean);
   const minP = prices.length ? Math.floor(Math.min(...prices)) : 0;
   const maxP = prices.length ? Math.ceil(Math.max(...prices)) : 10000;
   const [low, setLow] = useState(minP);
@@ -100,7 +101,7 @@ function PriceSlider({ products, onFilter, language }) {
   // Reset the handles when the product price range changes (adjust state during render).
   const [bounds, setBounds] = useState([minP, maxP]);
   if (bounds[0] !== minP || bounds[1] !== maxP) { setBounds([minP, maxP]); setLow(minP); setHigh(maxP); }
-  useEffect(() => { onFilter(low, high); }, [low, high]);
+  useEffect(() => { onFilter(low, high); }, [low, high, onFilter]);
 
   const label = { ar: 'نطاق السعر', en: 'Price range', tr: 'Fiyat aralığı' }[language] || 'Price range';
   return (
@@ -264,6 +265,7 @@ export default function Storefront({ storefront = false }) {
   const [failed, setFailed] = useState(false);
   const [sort, setSort] = useState('');
   const [priceRange, setPriceRange] = useState([0, Infinity]);
+  const filterByPrice = useCallback((low, high) => setPriceRange([low, high]), []);
   const [compared, setCompared] = useState([]);
 
   const copy = {
@@ -300,7 +302,7 @@ export default function Storefront({ storefront = false }) {
     if (name && !brands.has(name.toLowerCase())) brands.set(name.toLowerCase(), name);
   }
   const products = categoryProducts?.filter(product => {
-    const price = product.salePrice || product.price || 0;
+    const price = effectivePrice(product);
     const inPriceRange = price >= priceRange[0] && price <= priceRange[1];
     return (
       (!selectedBrand || phoneBrand(product).toLowerCase() === selectedBrand) &&
@@ -309,7 +311,7 @@ export default function Storefront({ storefront = false }) {
       [...Object.values(product.name || {}), product.sku, product.specs?.brand, ...(catalogSection(product) === 'phones' ? [phoneBrand(product), brands.get(phoneBrand(product).toLowerCase())] : [])].some(value => String(value || '').toLowerCase().includes(query))
     );
   });
-  if (sort) products?.sort((a, b) => ((a.salePrice || a.price) - (b.salePrice || b.price)) * (sort === 'asc' ? 1 : -1));
+  if (sort) products?.sort((a, b) => (effectivePrice(a) - effectivePrice(b)) * (sort === 'asc' ? 1 : -1));
   const arrivals = storefront ? (rows || []).filter(item => catalogSection(item) && Number.isFinite(Date.parse(item.createdAt)))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 5) : [];
 
@@ -475,7 +477,7 @@ export default function Storefront({ storefront = false }) {
           <PriceSlider
             products={categoryProducts}
             language={language}
-            onFilter={(low, high) => setPriceRange([low, high])}
+            onFilter={filterByPrice}
           />
         </div>
 

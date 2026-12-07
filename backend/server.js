@@ -186,9 +186,18 @@ app.use('/api/analytics', apiLimiter.publicWriteLimiter, analyticsRoutes);
 
 // Storefront routes (/shop, /product/:id, /admin, ...) are handled by the React app.
 if (hasStorefront) {
-    app.use((req, res, next) => {
+    const { seoPage } = require('./utils/seoPage');
+    const storefrontTemplate = fs.readFileSync(storefrontIndex, 'utf8');
+    app.use(async (req, res, next) => {
         if (req.method !== 'GET' || /^\/(api|uploads)(\/|$)/.test(req.path)) return next();
-        res.sendFile(storefrontIndex);
+        try {
+            // Product, brand and category pages get their own title, description and data in the HTML.
+            const { status, html } = await seoPage(storefrontTemplate, mongoose.model('Product'), req.path, req.query);
+            res.status(status).type('html').set('Cache-Control', 'no-cache').send(html);
+        } catch (error) {
+            console.error('Storefront page failed:', error.message);
+            res.sendFile(storefrontIndex);
+        }
     });
 }
 

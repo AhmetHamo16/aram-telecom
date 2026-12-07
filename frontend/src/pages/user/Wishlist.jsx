@@ -6,6 +6,7 @@ import useCartStore from '../../store/cartStore';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import useLangStore from '../../store/useLangStore';
 import { resolveProductImage } from '../../utils/assets';
+import { effectivePrice } from '../../utils/pricing';
 
 const Wishlist = () => {
   const language = useLangStore((state) => state.language);
@@ -104,7 +105,7 @@ const Wishlist = () => {
                   <Link to={`/product/${product.slug || product._id || product.id}`}>
                     <h3 className="mb-2 truncate text-sm font-medium text-brand transition-colors duration-300 hover:text-gold">{safeName}</h3>
                   </Link>
-                  <p className="mb-4 font-medium text-brand">{formatPrice(product.salePrice || product.price)}</p>
+                  <p className="mb-4 font-medium text-brand">{formatPrice(effectivePrice(product))}</p>
 
                   <button type="button" onClick={() => handleAddToCart(product)} className="w-full border border-brand bg-brand py-2 text-xs font-bold uppercase tracking-widest text-[var(--bg-card)] transition-colors duration-300 hover:border-gold hover:bg-gold hover:text-white">
                     {copy.add}

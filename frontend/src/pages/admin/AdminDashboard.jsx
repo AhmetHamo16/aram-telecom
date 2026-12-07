@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import { Link } from 'react-router-dom';
 import { orderService } from '../../services/orderService';
 import { settingsService } from '../../services/settingsService';
@@ -7,219 +7,13 @@ import useTranslation from '../../hooks/useTranslation';
 import { orderStatusLabel, orderNumber } from '../../utils/orderLabels';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import useLangStore from '../../store/useLangStore';
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, PieChart, Pie, Cell, BarChart, Bar } from 'recharts';
 import { TrendingUp, TrendingDown, AlertTriangle, Package, Users, DollarSign, ShoppingBag, Eye } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { getProductFallbackImage, resolveAssetUrl as resolveSharedAssetUrl } from '../../utils/assets';
+import { dashboardUi } from './dashboardText';
 
-const dashboardUi = {
-  en: {
-    visitorAnalytics: 'Visitors', visitsToday: 'Visits today', visitsWeek: 'Visits this week', visitsMonth: 'Visits this month', visitsAllTime: 'All-time visits', storeOverview: 'Store overview', revenue30: 'Revenue (last 30 days)', byStatus: 'Orders by status', orderCol: 'Order', customerCol: 'Customer', dateCol: 'Date', totalCol: 'Total', statusCol: 'Status', viewAllOrders: 'View all orders', guest: 'Guest',
-    monthlyTarget: 'Monthly Target',
-    weeklyTarget: 'Weekly Target',
-    achieved: 'Achieved',
-    remaining: 'Remaining',
-    overTarget: 'Over Target',
-    progress: 'Progress',
-    setTargetFirst: 'Set a target first',
-    monthRevenue: "Revenue pace against this month's goal",
-    weekRevenue: "Revenue pace against this week's goal",
-    posOverview: 'POS Overview',
-    posMonth: 'POS This Month',
-    topPosProducts: 'Top POS Products',
-    recentPosSales: 'Recent POS Sales',
-    cashierShifts: 'Cashier Shifts',
-    warehouse: 'Warehouse Snapshot',
-    monthlyPlaceholder: 'Enter monthly target',
-    weeklyPlaceholder: 'Enter weekly target',
-    saveTargets: 'Save Targets',
-    targetHelpMonth: 'The admin can set the monthly goal right here and track progress instantly.',
-    targetHelpWeek: 'Use the weekly goal to monitor short-term sales momentum for the store.',
-    sales: 'Sales',
-    invoices: 'Invoices',
-    bestDay: 'Best Day',
-    bestDaySales: 'Best Day Sales',
-    sold: 'sold',
-    noPosSales: 'No POS sales recorded yet.',
-    noRecentPosSales: 'No recent POS sales yet.',
-    opened: 'Opened',
-    closed: 'Closed',
-    expected: 'Expected',
-    actual: 'Actual',
-    variance: 'Variance',
-    stillOpen: 'Still Open',
-    staff: 'Staff',
-    saveSuccess: 'Targets saved successfully.',
-    saveFailed: 'Failed to save targets.',
-    title: 'Dashboard',
-    today: 'Today',
-    thisWeek: 'This Week',
-    thisMonth: 'This Month',
-    thisYear: 'This Year',
-    allTime: 'All Time',
-    exportCsv: 'Export Orders (CSV)',
-    revenueOverview: 'Revenue Overview (Last 30 Days)',
-    ordersByStatus: 'Orders by Status',
-    topProductsTitle: 'Top Products',
-    recentOrdersTitle: 'Recent Orders',
-    noTopProducts: 'No data available',
-    noRecentOrders: 'No recent orders',
-    orderId: 'Order ID',
-    customer: 'Customer',
-    date: 'Date',
-    total: 'Total',
-    status: 'Status',
-    criticalStock: 'Critical Stock Alerts',
-    leftInWarehouse: 'left in warehouse',
-    pendingPayment: 'Pending Payment',
-    statsControl: 'Revenue & Orders Control',
-    revenueAdjustment: 'Revenue Adjustment',
-    ordersAdjustment: 'Orders Adjustment',
-    statsHelp: 'Use positive numbers to increase and negative numbers to reduce the dashboard totals.',
-    saveAdjustments: 'Save Adjustments',
-    resetStats: 'Reset Revenue & Orders',
-    statsResetSuccess: 'Dashboard totals were reset successfully.',
-    statsSaveSuccess: 'Dashboard adjustments saved successfully.',
-    statsSaveFailed: 'Failed to update dashboard totals.'
-  },
-  ar: {
-    visitorAnalytics: 'الزوار', visitsToday: 'زيارات اليوم', visitsWeek: 'زيارات هذا الأسبوع', visitsMonth: 'زيارات هذا الشهر', visitsAllTime: 'كل الزيارات', storeOverview: 'نظرة عامة على المتجر', revenue30: 'الإيرادات (آخر 30 يومًا)', byStatus: 'الطلبات حسب الحالة', orderCol: 'الطلب', customerCol: 'العميل', dateCol: 'التاريخ', totalCol: 'المجموع', statusCol: 'الحالة', viewAllOrders: 'كل الطلبات', guest: 'زائر',
-    monthlyTarget: 'الهدف الشهري',
-    weeklyTarget: 'الهدف الأسبوعي',
-    achieved: 'المحقق',
-    remaining: 'المتبقي',
-    overTarget: 'فوق الهدف',
-    progress: 'التقدم',
-    setTargetFirst: 'حدد الهدف أولًا',
-    monthRevenue: 'معدل التقدم نحو هدف هذا الشهر',
-    weekRevenue: 'معدل التقدم نحو هدف هذا الأسبوع',
-    posOverview: 'نظرة عامة على مبيعات الكاشير',
-    posMonth: 'مبيعات POS هذا الشهر',
-    topPosProducts: 'أفضل منتجات POS',
-    recentPosSales: 'آخر مبيعات POS',
-    cashierShifts: 'ورديات الكاشير',
-    warehouse: 'ملخص المستودع',
-    monthlyPlaceholder: 'أدخل الهدف الشهري',
-    weeklyPlaceholder: 'أدخل الهدف الأسبوعي',
-    saveTargets: 'حفظ الأهداف',
-    targetHelpMonth: 'يمكن للأدمن تحديد الهدف الشهري من هنا ومتابعة التقدم مباشرة.',
-    targetHelpWeek: 'استخدم الهدف الأسبوعي لمتابعة زخم المبيعات خلال الأسبوع.',
-    sales: 'المبيعات',
-    invoices: 'الفواتير',
-    bestDay: 'أفضل يوم',
-    bestDaySales: 'مبيعات أفضل يوم',
-    sold: 'مباع',
-    noPosSales: 'لا توجد مبيعات POS بعد.',
-    noRecentPosSales: 'لا توجد مبيعات POS حديثة بعد.',
-    opened: 'فُتحت',
-    closed: 'أُغلقت',
-    expected: 'المتوقع',
-    actual: 'الفعلي',
-    variance: 'الفارق',
-    stillOpen: 'ما زالت مفتوحة',
-    staff: 'الموظف',
-    saveSuccess: 'تم حفظ الأهداف بنجاح.',
-    saveFailed: 'تعذر حفظ الأهداف.',
-    title: 'لوحة القيادة',
-    today: 'اليوم',
-    thisWeek: 'هذا الأسبوع',
-    thisMonth: 'هذا الشهر',
-    thisYear: 'هذا العام',
-    allTime: 'كل الوقت',
-    exportCsv: 'تصدير الطلبات (CSV)',
-    revenueOverview: 'نظرة الإيرادات خلال آخر 30 يومًا',
-    ordersByStatus: 'الطلبات حسب الحالة',
-    topProductsTitle: 'أفضل المنتجات',
-    recentOrdersTitle: 'أحدث الطلبات',
-    noTopProducts: 'لا توجد بيانات متاحة',
-    noRecentOrders: 'لا توجد طلبات حديثة',
-    orderId: 'رقم الطلب',
-    customer: 'العميل',
-    date: 'التاريخ',
-    total: 'الإجمالي',
-    status: 'الحالة',
-    criticalStock: 'تنبيهات المخزون الحرج',
-    leftInWarehouse: 'متبقي في المستودع',
-    pendingPayment: 'بانتظار الدفع',
-    statsControl: 'التحكم في الإيراد والطلبات',
-    revenueAdjustment: 'تعديل الإيراد',
-    ordersAdjustment: 'تعديل الطلبات',
-    statsHelp: 'استخدم رقمًا موجبًا للزيادة ورقمًا سالبًا للنقصان في إجماليات الداشبورد.',
-    saveAdjustments: 'حفظ التعديلات',
-    resetStats: 'تصفير الإيراد والطلبات',
-    statsResetSuccess: 'تم تصفير إجماليات الداشبورد بنجاح.',
-    statsSaveSuccess: 'تم حفظ تعديلات الداشبورد بنجاح.',
-    statsSaveFailed: 'تعذر تحديث إجماليات الداشبورد.'
-  },  tr: {
-    visitorAnalytics: 'Ziyaretçiler', visitsToday: 'Bugünkü ziyaretler', visitsWeek: 'Bu haftaki ziyaretler', visitsMonth: 'Bu ayki ziyaretler', visitsAllTime: 'Tüm ziyaretler', storeOverview: 'Mağaza özeti', revenue30: 'Gelir (son 30 gün)', byStatus: 'Duruma göre siparişler', orderCol: 'Sipariş', customerCol: 'Müşteri', dateCol: 'Tarih', totalCol: 'Toplam', statusCol: 'Durum', viewAllOrders: 'Tüm siparişler', guest: 'Misafir',
-    monthlyTarget: 'Aylık Hedef',
-    weeklyTarget: 'Haftalık Hedef',
-    achieved: 'Ulaşılan',
-    remaining: 'Kalan',
-    overTarget: 'Hedef Üstü',
-    progress: 'İlerleme',
-    setTargetFirst: 'Önce hedef belirleyin',
-    monthRevenue: 'Bu ayın hedefe göre satış hızı',
-    weekRevenue: 'Bu haftanın hedefe göre satış hızı',
-    posOverview: 'POS Özeti',
-    posMonth: 'Bu Ay POS',
-    topPosProducts: 'En İyi POS Ürünleri',
-    recentPosSales: 'Son POS Satışları',
-    cashierShifts: 'Kasiyer Vardiyaları',
-    warehouse: 'Depo Özeti',
-    monthlyPlaceholder: 'Aylık hedef girin',
-    weeklyPlaceholder: 'Haftalık hedef girin',
-    saveTargets: 'Hedefleri Kaydet',
-    targetHelpMonth: 'Admin aylık hedefi buradan belirleyebilir ve ilerlemeyi anında izleyebilir.',
-    targetHelpWeek: 'Haftalık hedefle kısa vadeli satış temposunu takip edin.',
-    sales: 'Satış',
-    invoices: 'Fişler',
-    bestDay: 'En İyi Gün',
-    bestDaySales: 'En İyi Gün Satışı',
-    sold: 'satıldı',
-    noPosSales: 'Henüz POS satışı yok.',
-    noRecentPosSales: 'Henüz son POS satışı yok.',
-    opened: 'Açılış',
-    closed: 'Kapanış',
-    expected: 'Beklenen',
-    actual: 'Gerçekleşen',
-    variance: 'Fark',
-    stillOpen: 'Hâlâ Açık',
-    staff: 'Personel',
-    saveSuccess: 'Hedefler başarıyla kaydedildi.',
-    saveFailed: 'Hedefler kaydedilemedi.',
-    title: 'Kontrol Paneli',
-    today: 'Bugün',
-    thisWeek: 'Bu Hafta',
-    thisMonth: 'Bu Ay',
-    thisYear: 'Bu Yıl',
-    allTime: 'Tüm Zamanlar',
-    exportCsv: 'Siparişleri Dışa Aktar (CSV)',
-    revenueOverview: 'Gelir Görünümü (Son 30 Gün)',
-    ordersByStatus: 'Duruma Göre Siparişler',
-    topProductsTitle: 'En İyi Ürünler',
-    recentOrdersTitle: 'Son Siparişler',
-    noTopProducts: 'Veri bulunamadı',
-    noRecentOrders: 'Son sipariş yok',
-    orderId: 'Sipariş No',
-    customer: 'Müşteri',
-    date: 'Tarih',
-    total: 'Toplam',
-    status: 'Durum',
-    criticalStock: 'Kritik Stok Uyarıları',
-    leftInWarehouse: 'depoda kalan',
-    pendingPayment: 'Ödeme Bekliyor',
-    statsControl: 'Gelir ve Sipariş Kontrolü',
-    revenueAdjustment: 'Gelir Düzeltmesi',
-    ordersAdjustment: 'Sipariş Düzeltmesi',
-    statsHelp: 'Toplamları artırmak için pozitif, azaltmak için negatif değer kullanın.',
-    saveAdjustments: 'Düzeltmeleri Kaydet',
-    resetStats: 'Gelir ve Siparişleri Sıfırla',
-    statsResetSuccess: 'Panel toplamları başarıyla sıfırlandı.',
-    statsSaveSuccess: 'Panel düzeltmeleri başarıyla kaydedildi.',
-    statsSaveFailed: 'Panel toplamları güncellenemedi.'
-  }
-};
+const DashboardChart = lazy(() => import('../../components/admin/DashboardChart'));
+
 
 const AdminDashboard = () => {
   const { t } = useTranslation('admin');
@@ -261,7 +55,7 @@ const AdminDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [timeframe, setTimeframe] = useState('all'); // 'today', 'week', 'month', 'year', 'all'
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
       const [res, posRes, shiftsRes, settingsRes] = await Promise.all([
@@ -315,11 +109,11 @@ const AdminDashboard = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [timeframe, language]);
 
   useEffect(() => {
     fetchDashboardData();
-  }, [timeframe]);
+  }, [fetchDashboardData]);
 
   const handleExportCSV = async () => {
     try {
@@ -768,15 +562,7 @@ const AdminDashboard = () => {
         <div className="bg-white shadow-sm border border-gray-100 rounded-xl p-6 lg:col-span-2">
           <h3 className="text-lg font-serif text-brand mb-6">{ui.revenue30}</h3>
           <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="date" tick={{fontSize: 12, fill: '#64748b'}} tickLine={false} axisLine={false} />
-                <YAxis tick={{fontSize: 12, fill: '#64748b'}} tickLine={false} axisLine={false} tickFormatter={(val) => formatPrice(val)} />
-                <RechartsTooltip formatter={(value) => formatPrice(value)} contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }} />
-                <Line type="monotone" dataKey="revenue" stroke="#1D6FE0" strokeWidth={3} dot={{r: 4, fill: '#1D6FE0', strokeWidth: 0}} activeDot={{r: 6}} />
-              </LineChart>
-            </ResponsiveContainer>
+            <Suspense fallback={null}><DashboardChart kind="revenue" data={chartData} formatPrice={formatPrice} /></Suspense>
           </div>
         </div>
 
@@ -784,22 +570,7 @@ const AdminDashboard = () => {
         <div className="bg-white shadow-sm border border-gray-100 rounded-xl p-6">
           <h3 className="text-lg font-serif text-brand mb-6">{ui.byStatus}</h3>
           <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={pieData}
-                  innerRadius={60}
-                  outerRadius={100}
-                  paddingAngle={5}
-                  dataKey="value"
-                >
-                  {pieData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                  ))}
-                </Pie>
-                <RechartsTooltip />
-              </PieChart>
-            </ResponsiveContainer>
+            <Suspense fallback={null}><DashboardChart kind="status" data={pieData} colors={COLORS} /></Suspense>
           </div>
           <div className="flex flex-wrap justify-center gap-3 mt-4">
             {pieData.map((entry, index) => (
@@ -849,15 +620,7 @@ const AdminDashboard = () => {
           </div>
           <div className="p-6 grow flex flex-col justify-center">
             {topProducts.length > 0 ? (
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={topProducts.map((p) => ({ ...p, name: p.names?.[language] || p.names?.ar || p.name }))} layout="vertical" margin={{ top: 0, right: 0, bottom: 0, left: -20 }}>
-                  <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f1f5f9" />
-                  <XAxis type="number" hide />
-                  <YAxis dataKey="name" type="category" tick={{fontSize: 10, fill: '#64748b'}} width={100} axisLine={false} tickLine={false} />
-                  <RechartsTooltip cursor={{fill: 'transparent'}} />
-                  <Bar dataKey="quantitySold" name={language === 'ar' ? 'المباع' : language === 'tr' ? 'Satılan' : 'Sold'} fill="#1D6FE0" radius={[0, 4, 4, 0]} barSize={20} />
-                </BarChart>
-              </ResponsiveContainer>
+              <Suspense fallback={<div style={{ height: 250 }} />}><DashboardChart kind="top" height={250} data={topProducts.map((p) => ({ ...p, name: p.names?.[language] || p.names?.ar || p.name }))} barName={language === 'ar' ? 'المباع' : language === 'tr' ? 'Satılan' : 'Sold'} /></Suspense>
             ) : (
               <p className="text-center text-gray-500 text-sm">{ui.noTopProducts}</p>
             )}

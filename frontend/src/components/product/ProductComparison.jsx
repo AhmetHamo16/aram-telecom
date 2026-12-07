@@ -1,5 +1,6 @@
 import React from 'react';
 import useCurrencyStore from '../../store/useCurrencyStore';
+import { effectivePrice } from '../../utils/pricing';
 
 const conditionNames = {
   new: { ar: 'جديد', en: 'New', tr: 'Yeni' },
@@ -15,7 +16,7 @@ export default function ProductComparison({ items, language, clear }) {
     tr:['Ürün karşılaştırma','Karşılaştırmayı temizle','İkinci ürünü seç','Fiyat','Marka','Renkler','Kapasite ve sürüm','Durum','Puan'],
   }[language];
   const options = (values, variants, key) => [...new Set([...(values || []), ...(variants || []).map(v => v[key])].filter(v => v && v !== 'Standard'))].join(' / ');
-  const fields = [p => price(p.salePrice || p.price), p => p.brand || p.specs?.brand, p => options(p.availableColors,p.variants,'color'),
+  const fields = [p => price(effectivePrice(p)), p => p.brand || p.specs?.brand, p => options(p.availableColors,p.variants,'color'),
     p => options(p.availableSizes,p.variants,'size'), p => conditionNames[p.condition || p.specs?.condition]?.[language] || p.condition, p => p.reviewCount ? Number(p.rating).toFixed(1) + ' / 5' : null];
   return <section className="aram-compare"><header><h2>{copy[0]}</h2><button onClick={clear}>{copy[1]}</button></header>
     <table><thead><tr><td></td>{items.map(p => <th scope="col" key={p._id}>{p.name?.[language] || p.name?.en}</th>)}{items.length === 1 && <th>{copy[2]}</th>}</tr></thead>

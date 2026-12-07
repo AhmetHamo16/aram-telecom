@@ -21,6 +21,7 @@ import { StoreContent } from '../../utils/storeInfo';
 import StorePolicies from '../../components/shared/StorePolicies';
 import { optionSize } from '../../utils/catalog';
 import { warrantyLabel } from '../../utils/warranty';
+import { effectivePrice } from '../../utils/pricing';
 
 
 const ProductDetail = () => {
@@ -136,7 +137,7 @@ const ProductDetail = () => {
       reviewSuccess: 'Review submitted successfully!',
       reviewError: 'Failed to submit review',
       addSuccess: 'Added to cart',
-      orderMessage: `Hello, I would like to order: ${localizedName} for ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
+      orderMessage: `Hello, I would like to order: ${localizedName} for ${formatPrice(effectivePrice(product, selectedVariant))}`,
       shareMessage: `Check out this product at ARAM: ${typeof window !== 'undefined' ? window.location.href : ''}`,
     },
     ar: {
@@ -166,7 +167,7 @@ const ProductDetail = () => {
       reviewSuccess: 'تم إرسال التقييم بنجاح!',
       reviewError: 'فشل إرسال التقييم',
       addSuccess: 'تمت الإضافة إلى السلة',
-      orderMessage: `مرحبًا، أود طلب: ${localizedName} بسعر ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
+      orderMessage: `مرحبًا، أود طلب: ${localizedName} بسعر ${formatPrice(effectivePrice(product, selectedVariant))}`,
       shareMessage: `شاهد هذا المنتج من آرام: ${typeof window !== 'undefined' ? window.location.href : ''}`,
     },
     tr: {
@@ -196,7 +197,7 @@ const ProductDetail = () => {
       reviewSuccess: 'Yorum başarıyla gönderildi!',
       reviewError: 'Yorum gönderilemedi',
       addSuccess: 'Sepete eklendi',
-      orderMessage: `Merhaba, şu ürünü sipariş vermek istiyorum: ${localizedName} - ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
+      orderMessage: `Merhaba, şu ürünü sipariş vermek istiyorum: ${localizedName} - ${formatPrice(effectivePrice(product, selectedVariant))}`,
       shareMessage: `ARAM'daki bu ürüne göz at: ${typeof window !== 'undefined' ? window.location.href : ''}`,
     }
   }[language] || {
@@ -226,7 +227,7 @@ const ProductDetail = () => {
     reviewSuccess: 'Review submitted successfully!',
     reviewError: 'Failed to submit review',
     addSuccess: 'Added to cart',
-    orderMessage: `Hello, I would like to order: ${localizedName} for ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
+    orderMessage: `Hello, I would like to order: ${localizedName} for ${formatPrice(effectivePrice(product, selectedVariant))}`,
     shareMessage: `Check out this product at ARAM: ${typeof window !== 'undefined' ? window.location.href : ''}`,
   };
   if (language === 'ar') {
@@ -257,7 +258,7 @@ const ProductDetail = () => {
       reviewSuccess: 'تم إرسال التقييم بنجاح!',
       reviewError: 'فشل إرسال التقييم',
       addSuccess: 'تمت الإضافة إلى السلة',
-      orderMessage: `مرحبًا، أود طلب: ${localizedName} بسعر ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
+      orderMessage: `مرحبًا، أود طلب: ${localizedName} بسعر ${formatPrice(effectivePrice(product, selectedVariant))}`,
       shareMessage: `شاهد هذا المنتج من آرام: ${typeof window !== 'undefined' ? window.location.href : ''}`,
     });
   }
@@ -284,12 +285,12 @@ const ProductDetail = () => {
         if (prodData.category) {
           const catId = typeof prodData.category === 'object' ? prodData.category._id : prodData.category;
           productService.getProducts({ category: catId, limit: 12 }).then(res => {
-             const currentProductPrice = Number(prodData.salePrice || prodData.price || 0);
+             const currentProductPrice = effectivePrice(prodData);
              const rows = Array.isArray(res.data) ? res.data : (res.data?.data || []);
              setRelatedProducts(
                rows
                  .filter(p => p._id !== prodData._id)
-                 .sort((a, b) => Math.abs(Number(a.salePrice || a.price || 0) - currentProductPrice) - Math.abs(Number(b.salePrice || b.price || 0) - currentProductPrice))
+                 .sort((a, b) => Math.abs(effectivePrice(a) - currentProductPrice) - Math.abs(effectivePrice(b) - currentProductPrice))
                  .slice(0, 4)
              );
           }).catch(console.error);
@@ -357,7 +358,7 @@ const ProductDetail = () => {
         "offers": {
           "@type": "Offer",
           "priceCurrency": "TRY",
-          "price": product.salePrice || product.price,
+          "price": effectivePrice(product),
           "availability": getAvailableStock(product) > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock"
         }
       });
@@ -397,7 +398,7 @@ const ProductDetail = () => {
   const availableStock = getAvailableStock(product, selectedVariant);
   const stockLevel = getStockLevel(availableStock);
   const canPurchase = isAvailableForPurchase(product, selectedVariant);
-  const currentPrice = selectedVariant?.salePrice || selectedVariant?.price || product.salePrice || product.price;
+  const currentPrice = effectivePrice(product, selectedVariant);
   const salesCopy = {
     en: {
       orderLine: 'Hello ARAM, I would like to order this product',
@@ -450,8 +451,8 @@ const ProductDetail = () => {
     }
 
     const itemToAdd = selectedVariant 
-      ? { ...product, selectedVariant, selectedColor: selectedVariant.color, size: selectedVariant.size, price: selectedVariant.salePrice || selectedVariant.price || product.salePrice || product.price, _variantId: selectedVariant._id } 
-      : { ...product, price: product.salePrice || product.price };
+      ? { ...product, selectedVariant, selectedColor: selectedVariant.color, size: selectedVariant.size, price: effectivePrice(product, selectedVariant), _variantId: selectedVariant._id } 
+      : { ...product, price: effectivePrice(product) };
       
     addItem(itemToAdd, quantity, selectedVariant?.color || baseColor || null);
     toast.success(ui.addSuccess, { duration: 2000 });
@@ -834,7 +835,7 @@ const ProductDetail = () => {
                     />
                  </div>
                  <h3 className="font-serif text-brand dark:text-[#e6edf7] text-sm md:text-md group-hover:text-gold transition-colors truncate">{item.name?.[language] || item.name?.en || item.name}</h3>
-                 <p className="text-[#1d4ed8] dark:text-[#8cc2ff] font-bold mt-1 uppercase text-sm">{formatPrice(item.salePrice || item.price)}</p>
+                 <p className="text-[#1d4ed8] dark:text-[#8cc2ff] font-bold mt-1 uppercase text-sm">{formatPrice(effectivePrice(item))}</p>
               </div>
             ))}
           </div>

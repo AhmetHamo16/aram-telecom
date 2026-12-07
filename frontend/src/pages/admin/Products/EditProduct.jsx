@@ -363,6 +363,8 @@ const EditProduct = () => {
       }
     };
     fetchInitData();
+    // Loads once per product: switching the language must not reload it and discard unsaved edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const handleChange = (e) => {

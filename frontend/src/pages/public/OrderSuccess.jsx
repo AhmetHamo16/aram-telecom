@@ -422,7 +422,7 @@ const OrderSuccess = () => {
                     href={toWhatsAppUrl(storeWhatsApp, supportMessage)}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center justify-center rounded-full bg-[#25D366] px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#128C7E]"
+                    className="inline-flex items-center justify-center rounded-full bg-[#15803d] px-6 py-3 text-sm font-semibold uppercase tracking-[0.2em] text-white transition hover:bg-[#128C7E]"
                   >
                     {supportWhatsappLabel}
                   </a>

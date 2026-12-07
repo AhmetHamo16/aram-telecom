@@ -328,7 +328,7 @@ const Navbar = () => {
                     <img loading="lazy" src={img} alt={prod.name?.en} className="w-12 h-12 object-cover rounded shadow-sm" />
                     <div className="flex-1">
                       <h4 className="text-sm font-medium text-brand">{language === 'ar' ? prod.name?.ar : language === 'tr' ? prod.name?.tr : prod.name?.en}</h4>
-                      <p className="text-gold font-bold text-xs mt-1">{formatPrice(prod.salePrice || prod.price)}</p>
+                      <p className="text-gold font-bold text-xs mt-1">{formatPrice(effectivePrice(prod))}</p>
                     </div>
                   </Link>
                 );
@@ -468,3 +468,4 @@ const Navbar = () => {
 
 export default Navbar;
 import { showcaseBrands } from '../../utils/catalog';
+import { effectivePrice } from '../../utils/pricing';

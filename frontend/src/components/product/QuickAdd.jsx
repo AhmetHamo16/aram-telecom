@@ -1,10 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useState } from 'react';
 import toast from 'react-hot-toast';
 import useCartStore from '../../store/cartStore';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import { swatchOf } from '../../utils/swatches';
 import { optionSize } from '../../utils/catalog';
+import { effectivePrice } from '../../utils/pricing';
+import OptionSheet from './OptionSheet';
 
 const TEXT = {
   ar: { color: 'اختر اللون', option: 'اختر اللون والسعة', close: 'إغلاق', out: 'نفد', added: 'تمت الإضافة إلى السلة' },
@@ -14,16 +15,15 @@ const TEXT = {
 
 // What the shopper can pick when adding from a product card: variants, or plain colours.
 const optionsOf = (product) => {
-  const base = product.salePrice > 0 && product.salePrice < product.price ? product.salePrice : product.price;
   if (product.variants?.length) {
     return product.variants.map((v) => ({
       key: v._id || `${v.color}-${v.size}`,
       color: v.color, size: optionSize(v.size), stock: Number(v.stock || 0),
-      price: v.salePrice || v.price || base, variant: v,
+      price: effectivePrice(product, v), variant: v,
     }));
   }
   const colors = [...new Set((product.availableColors || []).map((c) => String(c || '').trim()).filter(Boolean))];
-  return colors.length > 1 ? colors.map((c) => ({ key: c, color: c, stock: Number(product.stock || 0), price: base })) : [];
+  return colors.length > 1 ? colors.map((c) => ({ key: c, color: c, stock: Number(product.stock || 0), price: effectivePrice(product) })) : [];
 };
 
 /**
@@ -39,8 +39,7 @@ export default function useQuickAdd(product, language) {
   const buyable = options.filter((o) => o.stock > 0);
 
   const addOption = (o) => {
-    const base = product.salePrice > 0 && product.salePrice < product.price ? product.salePrice : product.price;
-    if (!o) addItem({ ...product, price: base }, 1, product.availableColors?.[0] || null);
+    if (!o) addItem({ ...product, price: effectivePrice(product) }, 1, product.availableColors?.[0] || null);
     else if (o.variant) addItem({ ...product, selectedVariant: o.variant, selectedColor: o.color, size: o.size, price: o.price, _variantId: o.variant._id }, 1, o.color || null);
     else addItem({ ...product, price: o.price }, 1, o.color);
     setOpen(false);
@@ -70,26 +69,4 @@ export default function useQuickAdd(product, language) {
   ) : null;
 
   return { add, picker, needsChoice: buyable.length > 1, soldOut: options.length > 0 && buyable.length === 0 };
-}
-
-function OptionSheet({ title, name, close, closeLabel, children }) {
-  const panel = useRef(null);
-  useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') close(); };
-    document.addEventListener('keydown', onKey);
-    panel.current?.querySelector('button:not([disabled])')?.focus();
-    return () => document.removeEventListener('keydown', onKey);
-  }, [close]);
-  return createPortal(
-    <div className="aram-pick-backdrop" onClick={close}>
-      <div ref={panel} className="aram-pick-panel" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
-        <div className="aram-pick-head">
-          <div><strong>{title}</strong><small>{name}</small></div>
-          <button type="button" className="aram-pick-close" onClick={close}>{closeLabel}</button>
-        </div>
-        <div className="aram-pick-list">{children}</div>
-      </div>
-    </div>,
-    document.body,
-  );
 }
