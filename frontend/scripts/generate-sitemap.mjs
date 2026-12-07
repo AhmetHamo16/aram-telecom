@@ -20,6 +20,7 @@ const staticPages = [
   ...sections.map((section) => ({ loc: `${siteUrl}/shop?category=${section}`, changefreq: 'daily', priority: '0.85' })),
   { loc: `${siteUrl}/about`, changefreq: 'monthly', priority: '0.6' },
   { loc: `${siteUrl}/contact`, changefreq: 'monthly', priority: '0.6' },
+  { loc: `${siteUrl}/iphone-18`, changefreq: 'monthly', priority: '0.7' },
   { loc: `${siteUrl}/privacy`, changefreq: 'yearly', priority: '0.3' },
 ];
 

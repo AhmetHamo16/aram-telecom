@@ -29,6 +29,7 @@ const Shop = lazy(() => import('./pages/public/Shop'));
 const BrandPage = lazy(() => import('./pages/public/BrandPage'));
 const ProductDetail = lazy(() => import('./pages/public/ProductDetail'));
 const Contact = lazy(() => import('./pages/public/Contact'));
+const IPhone18 = lazy(() => import('./pages/public/IPhone18'));
 const NotFound = lazy(() => import('./pages/public/NotFound'));
 const Cart = lazy(() => import('./pages/public/Cart'));
 const Checkout = lazy(() => import('./pages/public/Checkout'));
@@ -141,6 +142,7 @@ function App() {
                       <Link className="mt-6 inline-block underline" to="/contact">{{ar:'تواصل معنا',en:'Contact us',tr:'İletişim'}[language]}</Link>
                     </section>} />
                     <Route path="/contact" element={<Contact />} />
+                    <Route path="/iphone-18" element={<IPhone18 />} />
                     <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
                     <Route path="/gizlilik" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />
                     <Route path="/kvkk" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />

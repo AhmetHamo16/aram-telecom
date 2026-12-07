@@ -329,6 +329,7 @@ export default function Storefront({ storefront = false }) {
             <div>
               <Link to="/shop" className="aram-hero-primary">{['', 'تسوّق الآن', 'Shop now', 'Alışverişe başla'][column]}</Link>
               <Link to="/shop?category=used-phones" className="aram-hero-secondary">{['', 'هواتف مستعملة', 'Used phones', 'İkinci el telefonlar'][column]}</Link>
+              <Link to="/iphone-18" className="aram-hero-secondary">{['', 'اكتشف آيفون 18', 'Discover iPhone 18', 'iPhone 18’i keşfet'][column]}</Link>
             </div>
           </div>
         </div>
