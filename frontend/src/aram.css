@@ -343,8 +343,8 @@
 .aram-card-colors { display: flex; justify-content: center; gap: 6px; margin-top: 2px; }
 .aram-card-colors span { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(15,42,77,.2); box-shadow: inset 0 0 0 2px #fff; }
 .aram-card-price { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 2px; }
-.aram-card-price strong { font-size: 17px; font-weight: 900; color: #1d4ed8; }
-.aram-card-price del { font-size: 12.5px; color: #94a3b8; }
+.aram-card-price strong { font-size: 19px; font-weight: 900; color: #1d4ed8; direction: ltr; }
+.aram-card-price del { font-size: 13px; font-weight: 600; color: #64748b; direction: ltr; }
 .aram-card-stock { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; font-size: 12px; font-weight: 700; color: #059669; }
 .aram-card-stock span { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 .aram-card-stock.is-low { color: #d97706; }
@@ -405,7 +405,8 @@
 .dark .aram-store main .bg-black,
 .dark .aram-store main .bg-brand { background-color: #2f6fd0; color: #fff; }
 .dark .aram-store main .hover\:text-black:hover { color: var(--accent); }
-.dark .aram-card-price strong { color: #8cc2ff; }
+.dark .aram-card-price strong { color: #fff; }
+.dark .aram-card-price del { color: #cbd5e1; text-decoration-color: #f87171; }
 .dark .aram-shelf-kicker { color: #9cc9ff; }
 .dark .aram-store main input:not([type=checkbox]):not([type=radio]),
 .dark .aram-store main select,
