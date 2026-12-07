@@ -530,3 +530,31 @@ footer.aram-footer {
   .aram-daily__prices b { font-size: 1.35rem; }
   .aram-daily__side { width: 100%; justify-content: space-between; }
 }
+
+
+/* "Explore the brands": phones and accessories share the big tile */
+.aram-brand-mosaic { grid-auto-flow: row dense; }
+.aram-brand-mosaic .aram-brand-feature { grid-row: 1; grid-column: 1; }
+.aram-brand-feature strong { font-size: clamp(1.3rem, 2vw, 1.6rem); }
+.aram-brand-mosaic .aram-brand-feature.is-accessories { grid-row: 2; grid-column: 1; }
+.aram-brand-feature.is-accessories { background: linear-gradient(150deg, #1f5f9c, #0f3d6e 55%, #08223f); }
+.aram-brand-feature.is-accessories::before { background: linear-gradient(0deg, #081e39 0%, #0b294bd9 22%, transparent 60%); }
+.aram-acc-shots { position: absolute; z-index: -2; inset-block-start: 12%; inset-inline-end: 4%; display: flex; gap: .5rem; width: 62%; }
+.aram-acc-shots i { flex: 1; aspect-ratio: 1; border-radius: .8rem; background: #dbe4f0 url('/aram-category-grid.jpg') no-repeat; background-size: 300% 300%; box-shadow: 0 .6rem 1.2rem rgb(0 10 30 / .35); transition: transform .3s; }
+.aram-acc-shots .acc-audio { background-position: 0 100%; }
+.aram-acc-shots .acc-charger { background-position: 100% 50%; transform: translateY(14%); }
+.aram-acc-shots .acc-power { background-position: 50% 50%; }
+.aram-acc-shots .acc-case { background-position: 50% 100%; transform: translateY(14%); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .is-accessories:hover .aram-acc-shots i { transform: translateY(-6%); }
+  .aram-brand-feature:hover .aram-collection-photo { transform: scale(1.04); }
+  .aram-brand-feature .aram-collection-photo { transition: transform .5s; }
+}
+@media (max-width: 700px) {
+  .aram-brand-mosaic { grid-template-rows: 11rem 11rem; }
+  .aram-brand-mosaic .aram-brand-feature, .aram-brand-mosaic .aram-brand-feature.is-accessories { grid-column: 1 / -1; }
+  .aram-acc-shots { width: 58%; inset-block-start: 10%; }
+}
+/* Keep the phone clear of the title: phone on the side away from the text */
+.aram-brand-feature .aram-collection-photo { object-position: 0% 40%; }
+[dir="rtl"] .aram-brand-feature .aram-collection-photo { object-position: 100% 40%; }

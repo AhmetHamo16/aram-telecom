@@ -373,6 +373,14 @@ export default function Storefront({ storefront = false }) {
               <strong>{['', 'مجموعة الهواتف', 'Phone collection', 'Telefon koleksiyonu'][column]}</strong>
               <span className="aram-brand-action">{copy[2]} <ArrowDown size={16} /></span>
             </Link>
+            <Link to="/shop?category=accessories" className="aram-brand-feature is-accessories">
+              <span className="aram-acc-shots" aria-hidden="true">
+                <i className="acc-audio" /><i className="acc-charger" /><i className="acc-power" /><i className="acc-case" />
+              </span>
+              <span className="aram-brand-kicker">ARAM TELECOM</span>
+              <strong>{['', 'الإكسسوارات', 'Accessories', 'Aksesuarlar'][column]}</strong>
+              <span className="aram-brand-action">{['', 'سماعات، شواحن، أغطية', 'Audio, chargers, cases', 'Kulaklık, şarj, kılıf'][column]} <ArrowDown size={16} /></span>
+            </Link>
             {showcaseBrands.map(([name, brand, ar]) => (
               <Link key={brand} className={'aram-brand-tile tile-' + brand} to={'/brand/' + brand}>
                 <img className="aram-brand-photo" src={'/aram-brand-' + brand + '.jpg'} alt="" width="768" height="512" loading="lazy" />
