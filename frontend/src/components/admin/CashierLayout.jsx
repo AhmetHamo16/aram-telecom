@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import useLightTheme from '../../hooks/useLightTheme';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import useLangStore from '../../store/useLangStore';
@@ -116,6 +117,7 @@ const labels = {
 };
 
 const CashierLayout = () => {
+  useLightTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const { language, setLanguage } = useLangStore();

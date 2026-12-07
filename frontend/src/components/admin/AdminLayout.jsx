@@ -1,4 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
+import useLightTheme from '../../hooks/useLightTheme';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import useTranslation from '../../hooks/useTranslation';
@@ -8,6 +9,7 @@ import toast from 'react-hot-toast';
 import { enableNotificationAudio, isNotificationLooping, playNotificationTone, setNotificationTone, stopNotificationTone } from '../../utils/notifications';
 
 const AdminLayout = () => {
+  useLightTheme();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
