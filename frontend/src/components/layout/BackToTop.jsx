@@ -31,7 +31,7 @@ const BackToTop = () => {
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })}
       aria-label={{ar:'الرجوع للأعلى',en:'Back to top',tr:'Başa dön'}[language]}
       style={{
-        position: 'fixed', bottom: 'calc(var(--aram-fab-bottom, 20px) + 64px)', right: 16, zIndex: 90,
+        position: 'fixed', bottom: 'var(--aram-fab-bottom, 20px)', left: 16, zIndex: 90,
         width: size, height: size, borderRadius: '50%',
         background: '#1a1a2e', border: 'none', cursor: 'pointer',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
