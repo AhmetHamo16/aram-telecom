@@ -12,8 +12,8 @@ export const formatPhone = (value) => {
     : String(value || '');
 };
 export const toTelUrl = (value) => `tel:+${normalizeWhatsAppNumber(value)}`;
-export const STORE_INSTAGRAM_URL = 'https://www.instagram.com/aram_telecom';
-export const STORE_TIKTOK_URL = 'https://www.tiktok.com/@aram_telecom';
+export const STORE_INSTAGRAM_URL = 'https://www.instagram.com/aram.telekom';
+export const STORE_TIKTOK_URL = 'https://www.tiktok.com/@aram.merkez';
 
 export const normalizeWhatsAppNumber = (value) => {
   const digits = String(value || '').replace(/\D/g, '');
