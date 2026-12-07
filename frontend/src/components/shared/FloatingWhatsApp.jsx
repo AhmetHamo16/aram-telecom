@@ -21,9 +21,9 @@ const FloatingWhatsApp = () => {
   const cleanNumber = normalizeWhatsAppNumber(waNumber);
 
   const labels = {
-    ar: { greet: 'مرحباً! 👋', msg: 'كيف يمكنني مساعدتك؟', cta: 'ابدأ المحادثة' },
-    en: { greet: 'Hello! 👋', msg: 'How can we help you?', cta: 'Start chatting' },
-    tr: { greet: 'Merhaba! 👋', msg: 'Size nasıl yardımcı olabiliriz?', cta: 'Sohbet başlat' },
+    ar: { greet: 'ARAM Telecom', msg: 'اسألنا عن أي جهاز أو سعر على واتساب.', cta: 'راسلنا' },
+    en: { greet: 'ARAM Telecom', msg: 'Ask us about any phone or price on WhatsApp.', cta: 'Message us' },
+    tr: { greet: 'ARAM Telecom', msg: 'Telefon ve fiyatlar için WhatsApp\'tan yazın.', cta: 'Yazın' },
   };
   const copy = labels[language] || labels.en;
 

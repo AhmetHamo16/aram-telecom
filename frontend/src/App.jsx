@@ -1,7 +1,7 @@
 import React, { Suspense, lazy } from 'react';
 import './aram.css';
 import './aram-extra.css';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
 import ScrollToTop from './components/layout/ScrollToTop';
 import { StoreContent } from './utils/storeInfo';
 import StorePolicies from './components/shared/StorePolicies';
@@ -148,10 +148,10 @@ function App() {
                     <Route path="/brands" element={<BrandPage />} />
                     <Route path="/brand/:brand" element={<BrandPage />} />
                     <Route path="/categories" element={<Home storefront />} />
-                    <Route path="/phones" element={<Home />} />
-                    <Route path="/accessories" element={<Home />} />
-                    <Route path="/wearables" element={<Home />} />
-                    <Route path="/audio" element={<Home />} />
+                    <Route path="/phones" element={<Navigate to="/shop?category=phones" replace />} />
+                    <Route path="/accessories" element={<Navigate to="/shop?category=accessories" replace />} />
+                    <Route path="/wearables" element={<Navigate to="/shop?category=smartwatches" replace />} />
+                    <Route path="/audio" element={<Navigate to="/shop?category=audio" replace />} />
                     <Route path="/product/:id" element={<ProductDetail />} />
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/wishlist" element={<Wishlist />} />

@@ -4,6 +4,7 @@ import toast from 'react-hot-toast';
 import useCartStore from '../../store/cartStore';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import { swatchOf } from '../../utils/swatches';
+import { optionSize } from '../../utils/catalog';
 
 const TEXT = {
   ar: { color: 'اختر اللون', option: 'اختر اللون والسعة', close: 'إغلاق', out: 'نفد', added: 'تمت الإضافة إلى السلة' },
@@ -17,7 +18,7 @@ const optionsOf = (product) => {
   if (product.variants?.length) {
     return product.variants.map((v) => ({
       key: v._id || `${v.color}-${v.size}`,
-      color: v.color, size: v.size, stock: Number(v.stock || 0),
+      color: v.color, size: optionSize(v.size), stock: Number(v.stock || 0),
       price: v.salePrice || v.price || base, variant: v,
     }));
   }

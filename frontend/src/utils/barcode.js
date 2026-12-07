@@ -56,7 +56,7 @@ export const productLabels = (product, { name, price, optionPrice }) => {
   if (ownCode) labels.push({ name, option: '', barcode: ownCode, price });
   (product?.variants || []).forEach((variant) => {
     const code = normalizeBarcode(variant.barcode);
-    if (code) labels.push({ name, option: [variant.color, variant.size].filter(Boolean).join(' · '), barcode: code, price: optionPrice(variant) });
+    if (code) labels.push({ name, option: [variant.color, variant.size !== 'Standard' ? variant.size : ''].filter(Boolean).join(' · '), barcode: code, price: optionPrice(variant) });
   });
   return labels;
 };

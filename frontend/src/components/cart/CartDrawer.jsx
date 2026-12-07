@@ -1,4 +1,5 @@
 import React from 'react';
+import { Trash2 } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import useCartStore from '../../store/cartStore';
 import useLangStore from '../../store/useLangStore';
@@ -61,7 +62,7 @@ const CartDrawer = () => {
         <div style={{ padding: '20px 24px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: '#fff' }}>
           <div>
             <h2 style={{ fontSize: 18, fontWeight: 800, color: '#1a1a2e', margin: 0 }}>{copy.title}</h2>
-            <p style={{ fontSize: 12, color: '#aab', margin: '2px 0 0', fontWeight: 600 }}>{count} {['', 'منتج', 'items', 'ürün'][col]}</p>
+            <p style={{ fontSize: 12, color: '#aab', margin: '2px 0 0', fontWeight: 600 }}>{col === 1 ? `${count} ${count >= 3 && count <= 10 ? 'منتجات' : 'منتج'}` : `${count} ${['', '', 'items', 'ürün'][col]}`}</p>
           </div>
           <button onClick={closeDrawer} style={{ width: 36, height: 36, borderRadius: '50%', border: '1.5px solid #eee', background: '#fafafa', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <svg width="16" height="16" fill="none" stroke="#555" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -119,7 +120,7 @@ const CartDrawer = () => {
                       </div>
                     </div>
                     <button onClick={() => removeItem(id, item._variantId)} style={{ marginTop: 6, fontSize: 11, color: '#ccc', background: 'none', border: 'none', cursor: 'pointer', padding: 0, fontWeight: 600 }}>
-                      🗑 {copy.remove}
+                      <Trash2 size={12} style={{ verticalAlign: '-2px' }} aria-hidden="true" /> {copy.remove}
                     </button>
                   </div>
                 </div>

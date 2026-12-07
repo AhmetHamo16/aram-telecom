@@ -31,7 +31,7 @@ exports.updateContent = async (req, res) => {
     }
     if (req.file) {
       parsedBody.heroBanner ||= {};
-      parsedBody.heroBanner.backgroundImage = await resolveUploadedFileUrl(req.file, req, { folder: 'phonepro/content', resourceType: 'image' });
+      parsedBody.heroBanner.backgroundImage = await resolveUploadedFileUrl(req.file, req, { folder: 'aram/content', resourceType: 'image' });
     }
 
     if (!content) {

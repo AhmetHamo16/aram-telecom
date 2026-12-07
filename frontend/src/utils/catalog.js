@@ -30,9 +30,12 @@ export const showcaseBrands = [
   ['Xiaomi', 'xiaomi', 'شاومي'], ['POCO', 'poco', 'بوكو'],
 ];
 
+// Brand name to show: Arabic name for known brands when the page is in Arabic.
+export const brandLabel = (brand, language) => (language === 'ar' && phoneBrands.find(([en]) => en.toLowerCase() === String(brand || '').toLowerCase())?.[1]) || brand;
+
 export function phoneBrand(product) {
   const raw = String(product.brand || product.specs?.brand || '').trim();
-  const values = raw && !/^(phonepro|melora|aram)$/i.test(raw) ? [raw] : Object.values(product.name || {});
+  const values = raw && !/^aram$/i.test(raw) ? [raw] : Object.values(product.name || {});
   return phoneBrands.find(([, , pattern]) => values.some(value => pattern.test(value)))?.[0] || (values[0] === raw ? raw : '') || '';
 }
 
@@ -52,3 +55,6 @@ export function matchesStock(count, filter) {
   if (filter === 'low_stock') return count > 0 && count < 5;
   return filter !== 'in_stock' || count > 0;
 }
+
+// "Standard" is the stored size of options without a capacity; never show it to people.
+export const optionSize = (size) => (size && size !== 'Standard' ? size : '');

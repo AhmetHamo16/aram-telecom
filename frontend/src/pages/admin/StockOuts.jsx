@@ -5,7 +5,7 @@ import { cashierService } from '../../services/cashierService';
 import toast from 'react-hot-toast';
 
 const TEXT = {
-  ar: { intro: 'كل بضاعة انطلعت من المخزون بإيد (تالف، مرتجع للمورد، استعمال المحل…) مع مين طلّعها وليش.', products: 'إكسل المنتجات والكميات (مع التكلفة)' },
+  ar: { intro: 'كل بضاعة أُخرجت من المخزون يدويًا (تالف، مرتجع للمورد، استعمال المحل…) مع اسم من أخرجها والسبب.', products: 'إكسل المنتجات والكميات (مع التكلفة)' },
   tr: { intro: 'Elle stoktan çıkarılan tüm ürünler (hasarlı, tedarikçiye iade, mağaza kullanımı…), kimin ve neden çıkardığıyla.', products: 'Ürün ve stok Excel (maliyetli)' },
   en: { intro: 'Every item taken out of stock by hand (damaged, returned to supplier, shop use…), with who did it and why.', products: 'Products & stock Excel (with cost)' },
 };

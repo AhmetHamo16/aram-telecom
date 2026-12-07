@@ -598,7 +598,7 @@ const CashierPOS = () => {
         }
         return current.map((item) => item._id === lineId ? { ...item, quantity: item.quantity + 1 } : item);
       }
-      return [{ _id: lineId, product:product._id, variant:variant?._id, name: getLocalizedValue(product.name)+(variant?' · '+variant.color+' '+variant.size:''), image: resolveImageUrl(product.images?.[0]), price: Number(variant?.salePrice ?? product.salePrice ?? product.price ?? 0), stock: availableStock, sku: product.sku || '', quantity: 1 }, ...current];
+      return [{ _id: lineId, product:product._id, variant:variant?._id, name: getLocalizedValue(product.name)+(variant?' · '+[variant.color, variant.size!=='Standard'?variant.size:''].filter(Boolean).join(' '):''), image: resolveImageUrl(product.images?.[0]), price: Number(variant?.salePrice ?? product.salePrice ?? product.price ?? 0), stock: availableStock, sku: product.sku || '', quantity: 1 }, ...current];
     });
   }, [chosenVariants,getLocalizedValue, ui.fewLeft, ui.outOfStock]);
 
@@ -923,7 +923,7 @@ const CashierPOS = () => {
                       <h3 className="line-clamp-2 text-sm font-semibold leading-5 text-[#0f1f38]">{getLocalizedValue(product.name)}</h3>
                       <p className="mt-0.5 truncate text-[10px] uppercase tracking-[0.15em] text-[#7d90ab]">{product.sku || '-'}</p>
                       <p className="mt-2 text-lg font-semibold text-[#0f1f38]">{formatPrice(product.salePrice || product.price || 0)}</p>
-                      {product.variants?.length > 0 && <select aria-label={ui.addToSale} value={chosenVariants[product._id] || product.variants.find(v=>v.stock>0)?._id || ''} onChange={e=>setChosenVariants({...chosenVariants,[product._id]:e.target.value})} className="mt-2 w-full rounded-lg border border-[#cfdcec] bg-white px-2 py-1.5 text-xs text-[#0f1f38]">{product.variants.map(v=><option key={v._id} value={v._id} disabled={!v.stock}>{v.color} · {v.size} ({v.stock || 0})</option>)}</select>}
+                      {product.variants?.length > 0 && <select aria-label={ui.addToSale} value={chosenVariants[product._id] || product.variants.find(v=>v.stock>0)?._id || ''} onChange={e=>setChosenVariants({...chosenVariants,[product._id]:e.target.value})} className="mt-2 w-full rounded-lg border border-[#cfdcec] bg-white px-2 py-1.5 text-xs text-[#0f1f38]">{product.variants.map(v=><option key={v._id} value={v._id} disabled={!v.stock}>{[v.color, v.size !== 'Standard' ? v.size : ''].filter(Boolean).join(' · ')} ({v.stock || 0})</option>)}</select>}
                       <button onClick={() => addToCart(product)} disabled={stock <= 0} className="mt-auto w-full rounded-xl bg-[#0f1f38] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#1D6FE0] disabled:cursor-not-allowed disabled:bg-[#9fb0c8]" style={{ marginTop: '0.6rem' }}>{ui.addToSale}</button>
                     </div>
                   </article>

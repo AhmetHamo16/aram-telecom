@@ -26,7 +26,6 @@ const ProductCard = ({ product }) => {
 
   const pick = (field) => (field && typeof field === 'object' ? field[language] || field.en || field.ar || field.tr : field) || '';
   const name = pick(product.name) || 'ARAM';
-  const description = String(pick(product.description)).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
   const fallbackImage = getProductFallbackImage(product);
   const image = resolveProductImage(product, fallbackImage);
   const path = `/product/${encodeURIComponent(product.slug || product._id || product.id)}`;
@@ -73,7 +72,6 @@ const ProductCard = ({ product }) => {
 
       <div className="aram-card-body">
         <h3><Link to={path}>{name}</Link></h3>
-        {description && <p className="aram-card-desc">{description}</p>}
 
         {colors.length > 0 && (
           <div className="aram-card-colors" aria-label={colors.map((c) => c.name).join(', ')}>

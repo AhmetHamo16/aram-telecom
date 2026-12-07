@@ -29,7 +29,7 @@ const TEXT = {
     soldProducts: 'المنتجات المباعة', product: 'المنتج', qty: 'العدد', revenue: 'المبلغ',
     byCashier: 'حسب الكاشير', byDay: 'حسب اليوم', invoiceList: 'الفواتير',
     time: 'الوقت', customer: 'الزبون', payment: 'الدفع', total: 'المجموع', items: 'المنتجات',
-    none: 'ما في مبيعات بالمحل بهالفترة.', walkIn: 'زبون محل', voidedTag: 'ملغاة',
+    none: 'لا توجد مبيعات في المحل خلال هذه الفترة.', walkIn: 'زبون محل', voidedTag: 'ملغاة',
     paymentNames: { cash: 'كاش', card: 'بطاقة', mixed: 'مختلط' },
   },
   tr: {

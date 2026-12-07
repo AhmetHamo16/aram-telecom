@@ -321,7 +321,7 @@ exports.getPosSummary = async (req, res) => {
       total: order.total,
       paymentMethod: order.payment?.method,
       createdAt: order.createdAt,
-      customerName: order.shippingAddress?.fullName || 'Walk-in Customer',
+      customerName: order.shippingAddress?.fullName || '',
       itemsCount: Array.isArray(order.items) ? order.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0) : 0
     }));
 

@@ -5,7 +5,8 @@ import ProductCard from '../../components/product/ProductCard';
 import useLangStore from '../../store/useLangStore';
 import { productService } from '../../services/productService';
 import { indexProduct, sortItems } from '../../utils/shopCatalog';
-import { sections, showcaseBrands } from '../../utils/catalog';
+import { sections, showcaseBrands, brandLabel as localBrand } from '../../utils/catalog';
+import { productCount } from '../../utils/arCount';
 import './brand.css';
 
 const COPY = {
@@ -57,7 +58,7 @@ export default function BrandPage() {
     for (const item of indexed) {
       const key = item.brand.toLowerCase();
       const showcase = showcaseBrands.find(([, slug]) => slug === key);
-      const label = showcase ? (language === 'ar' ? showcase[2] : showcase[0]) : item.brand;
+      const label = showcase ? (language === 'ar' ? showcase[2] : showcase[0]) : localBrand(item.brand, language);
       const entry = map.get(key) || { key, label, count: 0 };
       entry.count += 1;
       map.set(key, entry);
@@ -110,7 +111,7 @@ export default function BrandPage() {
             {allBrands.map((b) => (
               <Link key={b.key} to={`/brand/${encodeURIComponent(b.key)}`} className="brand-index-card">
                 {brandImage(b.key) ? <img src={brandImage(b.key)} alt="" loading="lazy" /> : <span className="brand-index-mark" dir="ltr">{b.label}</span>}
-                <strong>{b.label}</strong><small>{b.count} {t.products}</small>
+                <strong>{b.label}</strong><small>{productCount(b.count, language, t.products)}</small>
               </Link>
             ))}
           </div>
@@ -129,7 +130,7 @@ export default function BrandPage() {
         <div>
           <h1 dir="auto">{brandLabel}</h1>
           <p>{t.lead(brandLabel)}</p>
-          {state.status === 'ready' && <span className="brand-count">{brandItems.length} {t.products}</span>}
+          {state.status === 'ready' && <span className="brand-count">{productCount(brandItems.length, language, t.products)}</span>}
         </div>
       </header>
 

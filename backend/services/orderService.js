@@ -99,7 +99,9 @@ async function create(channel, raw, actor, key) {
       if (!p?.isPublished || !p.isActive || (online && p.storeOnly)) fail('PRODUCT_UNAVAILABLE',409);
       const v = line.variant ? p.variants.id(line.variant) : null;
       if ((p.variants.length || line.variant) && !v) fail('VARIANT_UNAVAILABLE',409);
-      const unit = cents(v?.salePrice ?? p.salePrice ?? p.price);
+      // A sale price of 0 or above the normal price means "no discount", never a free item.
+      const base = p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price;
+      const unit = cents(v?.salePrice > 0 ? v.salePrice : base);
       if (!Number.isSafeInteger(unit) || unit < 0) fail('INVALID_CATALOG_PRICE',409);
       subtotal += unit * line.quantity;
       if (!(await inventory(line,-1).session(session)).modifiedCount) fail('OUT_OF_STOCK',409);

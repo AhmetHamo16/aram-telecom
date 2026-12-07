@@ -13,6 +13,7 @@ import toast from 'react-hot-toast';
 import { resolveProductImage } from '../../utils/assets';
 import { couponService } from '../../services/couponService';
 import { apiErrorMessage } from '../../utils/apiErrors';
+import { optionSize } from '../../utils/catalog';
 
 const Checkout = () => {
   const [step, setStep] = useState(1);
@@ -447,7 +448,7 @@ const Checkout = () => {
                       
                       <span className="absolute -top-2 -right-2 bg-black text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full z-10">{item.quantity}</span>
                     </div>
-                    <span className="text-sm font-medium truncate max-w-[120px]">{item.name?.[language] || item.name?.en || item.name}<small className="block">{[item.selectedColor, item.size].filter(Boolean).join(' / ')}</small></span>
+                    <span className="text-sm font-medium truncate max-w-[120px]">{item.name?.[language] || item.name?.en || item.name}<small className="block">{[item.selectedColor, optionSize(item.size)].filter(Boolean).join(' / ')}</small></span>
                   </div>
                   <span className="text-sm font-medium">{formatPrice(item.price * item.quantity)}</span>
                 </div>

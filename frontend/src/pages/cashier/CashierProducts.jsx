@@ -10,27 +10,27 @@ import { STOCK_TEXT } from '../../components/admin/stockOutText';
 
 const TEXT = {
   ar: {
-    title: 'منتجات المحل', subtitle: 'كل شي بتضيفه من هون بيضل للمحل بس وما بيطلع على المتجر الإلكتروني.',
+    title: 'منتجات المحل', subtitle: 'كل ما تضيفه من هنا يبقى للمحل فقط ولا يظهر في المتجر الإلكتروني.',
     add: 'إضافة منتج للمحل', search: 'ابحث بالاسم أو الباركود', all: 'كل المنتجات', shopOnly: 'للمحل فقط', online: 'على المتجر',
     name: 'المنتج', category: 'القسم', stock: 'الكمية', price: 'السعر', actions: '',
-    edit: 'تعديل', out: 'إخراج', label: 'ملصق', onlineLocked: 'منتج المتجر بيتعدّل من الإدارة',
+    edit: 'تعديل', out: 'إخراج', label: 'ملصق', onlineLocked: 'منتجات المتجر تُعدَّل من لوحة الإدارة',
     exportProducts: 'إكسل المنتجات والكميات', exportSales: 'إكسل مبيعات اليوم', salesDay: 'يوم المبيعات',
     tabs: { products: 'المنتجات', log: 'سجل الإخراج' },
     form: {
       newTitle: 'منتج جديد للمحل', editTitle: 'تعديل منتج المحل', nameAr: 'الاسم بالعربي', nameTr: 'الاسم بالتركي (اختياري)',
       category: 'القسم', pickCategory: 'اختر القسم', newCategory: '+ قسم جديد للمحل', categoryName: 'اسم القسم الجديد', saveCategory: 'إضافة القسم',
       brand: 'الماركة (اختياري)', price: 'سعر البيع', salePrice: 'سعر بعد الخصم (اختياري)', stock: 'الكمية', barcode: 'الباركود', generate: 'توليد',
-      hasOptions: 'المنتج إلو ألوان أو أحجام', color: 'اللون', size: 'السعة / الحجم', addOption: '+ لون أو خيار', remove: 'حذف',
-      image: 'صورة (اختياري)', note: 'وصف قصير (اختياري)', save: 'حفظ', cancel: 'إلغاء', saving: 'عم يحفظ…',
-      shopOnlyNote: 'هالمنتج للمحل فقط، ما رح يظهر على الموقع.',
+      hasOptions: 'للمنتج ألوان أو سعات', color: 'اللون', size: 'السعة / الحجم', addOption: '+ لون أو خيار', remove: 'حذف',
+      image: 'صورة (اختياري)', note: 'وصف قصير (اختياري)', save: 'حفظ', cancel: 'إلغاء', saving: 'جارٍ الحفظ…',
+      shopOnlyNote: 'هذا المنتج للمحل فقط ولن يظهر في الموقع.',
     },
     stockOut: {
       title: 'إخراج بضاعة من المخزون', option: 'اللون / الخيار', qty: 'الكمية', reason: 'السبب', note: 'ملاحظة', notePlaceholder: 'مثلًا: الشاشة مكسورة',
       submit: 'إخراج من المخزون', available: 'المتوفر',
     },
     msg: {
-      saved: 'انحفظ المنتج', categoryAdded: 'انضاف القسم', out: 'انطلعت البضاعة من المخزون وانسجلت', noBarcode: 'ما في باركود لهالمنتج. عدّلو وحطلو باركود.',
-      nameRequired: 'اكتب اسم المنتج', categoryRequired: 'اختر القسم', priceRequired: 'اكتب السعر', badBarcode: 'الباركود لازم يكون أحرف إنجليزية وأرقام (4 لـ 32)',
+      saved: 'تم حفظ المنتج', categoryAdded: 'تمت إضافة القسم', out: 'تم إخراج البضاعة وتسجيل العملية', noBarcode: 'لا يوجد باركود لهذا المنتج. عدّله وأضف باركود.',
+      nameRequired: 'اكتب اسم المنتج', categoryRequired: 'اختر القسم', priceRequired: 'اكتب السعر', badBarcode: 'الباركود أحرف إنجليزية وأرقام فقط (من 4 إلى 32)',
       optionRequired: 'اكتب لون كل خيار', popup: 'اسمح بالنوافذ المنبثقة لتطبع',
     },
   },
@@ -174,7 +174,7 @@ function ProductForm({ product, categories, onCategoryAdded, onSaved, onClose, t
     data.append('category', form.category);
     data.append('brand', form.brand.trim());
     data.append('price', String(Number(form.price)));
-    data.append('salePrice', form.salePrice && Number(form.salePrice) > 0 ? String(Number(form.salePrice)) : '0');
+    data.append('salePrice', form.salePrice && Number(form.salePrice) > 0 ? String(Number(form.salePrice)) : '');
     data.append('sku', sku);
     data.append('specs', JSON.stringify({ ...(product?.specs || {}), brand: form.brand.trim(), barcode: normalizeBarcode(form.barcode) }));
     if (form.hasOptions) {

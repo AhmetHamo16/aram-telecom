@@ -128,7 +128,7 @@ const Orders = () => {
                   {['shipped', 'out_for_delivery'].includes(order.status) && (
                     <div className="mt-4">
                       <div className="mb-3 flex w-fit items-center gap-2 rounded border border-green-200 bg-green-50 p-3 text-sm font-bold text-green-700">
-                        <span>{copy.orderOnWay} 🚚</span>
+                        <span>{copy.orderOnWay}</span>
                       </div>
                       <div className="w-fit rounded border border-gray-100 bg-gray-50 p-2">
                         <p className="text-xs font-semibold text-brand">{copy.trackingNumber}:</p>

@@ -4,7 +4,7 @@ const mongoose = require('mongoose');
 const { resolveUploadedFileUrl } = require('../utils/uploadedFile');
 
 // Cloudinary public_id (with its folder) from a delivery URL such as
-// https://res.cloudinary.com/<cloud>/image/upload/v123/phonepro/products/abc.jpg -> phonepro/products/abc
+// https://res.cloudinary.com/<cloud>/image/upload/v123/aram/products/abc.jpg -> aram/products/abc
 const extractPublicId = (url) => {
   const match = String(url || '').match(/^https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/(?:[^/]*,[^/]*\/)*(?:v\d+\/)?(.+?)(?:\.[a-z0-9]+)?$/i);
   return match ? decodeURIComponent(match[1]) : null;
@@ -350,7 +350,7 @@ exports.createProduct = async (req, res) => {
     let uploadedImages = [];
     if (req.files && req.files.length > 0) {
       uploadedImages = await Promise.all(req.files.map(async (file, index) => ({
-        url: await resolveUploadedFileUrl(file, req, { folder: 'phonepro/products', resourceType: 'image' }),
+        url: await resolveUploadedFileUrl(file, req, { folder: 'aram/products', resourceType: 'image' }),
         altText: productData.name?.en || 'Product Image',
         isMain: index === 0 && existingImages.length === 0, // First uploaded is main if no existing
         sortOrder: existingImages.length + index
@@ -409,7 +409,7 @@ exports.updateProduct = async (req, res) => {
 
     if (changesImages) {
       const addedImages = hasFiles ? await Promise.all(req.files.map(async (file, index) => ({
-        url: await resolveUploadedFileUrl(file, req, { folder: 'phonepro/products', resourceType: 'image' }),
+        url: await resolveUploadedFileUrl(file, req, { folder: 'aram/products', resourceType: 'image' }),
         altText: updateData.name?.en || 'Product Image',
         isMain: index === 0,
         sortOrder: index

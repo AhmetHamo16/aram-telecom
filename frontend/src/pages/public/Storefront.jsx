@@ -138,26 +138,6 @@ const icons = {
   chargers: Cable, audio: Headphones, cases: Shield, accessories: Plug,
 };
 
-/* ─── Promo Ticker ─────────────────────────────────────────── */
-function PromoTicker({ language }) {
-  const items = {
-    ar: ['📱 أحدث الهواتف الأصلية', '♻️ هواتف مستعملة مفحوصة مع ضمان', '🎮 أجهزة بلايستيشن وألعاب', '🎧 سماعات وشواحن وإكسسوارات', '📦 توصيل سريع والدفع عند الاستلام'],
-    en: ['📱 Latest original phones', '♻️ Inspected used phones with warranty', '🎮 PlayStation consoles & games', '🎧 Audio, chargers & accessories', '📦 Fast delivery, cash on delivery'],
-    tr: ['📱 En yeni orijinal telefonlar', '♻️ Garantili, kontrol edilmiş ikinci el telefonlar', '🎮 PlayStation konsol ve oyunlar', '🎧 Kulaklık, şarj ve aksesuarlar', '📦 Hızlı teslimat, kapıda ödeme'],
-  }[language] || [];
-  const doubled = [...items, ...items];
-  return (
-    <div style={{ background: 'linear-gradient(90deg,#c75c00,#e87800,#c75c00)', overflow: 'hidden', whiteSpace: 'nowrap', borderBottom: '1px solid rgba(255,255,255,.1)' }} className="py-2 text-white text-sm font-bold select-none">
-      <div style={{ display: 'inline-block', animation: 'promoScroll 32s linear infinite', willChange: 'transform' }}>
-        {doubled.map((item, i) => (
-          <span key={i} className="inline-block px-8">{item} <span style={{ opacity: 0.35, margin: '0 8px' }}>✦</span></span>
-        ))}
-      </div>
-      <style>{`@keyframes promoScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}`}</style>
-    </div>
-  );
-}
-
 /* ─── Reveal Card wrapper ───────────────────────────────────── */
 function RevealCard({ children, delay = 0 }) {
   const [ref, visible] = useScrollReveal();
@@ -364,12 +344,11 @@ export default function Storefront({ storefront = false }) {
         </ul>
         {rows && deal && <DailyDeals products={rows} deal={deal} language={language} />}
         <header className="aram-brand-stage">
-          <p>{copy[0]}</p>
           <h2 className="aram-stage-title">{['', 'اكتشف الماركات', 'Explore the brands', 'Markaları keşfet'][column]}</h2>
           <div className="aram-brand-mosaic">
             <Link to="/shop?category=phones" className="aram-brand-feature">
               <img className="aram-collection-photo" src="/aram-18-studio.jpg" width="2172" height="724" alt="" />
-              <span className="aram-brand-kicker">ARAM TELECOM</span>
+              
               <strong>{['', 'مجموعة الهواتف', 'Phone collection', 'Telefon koleksiyonu'][column]}</strong>
               <span className="aram-brand-action">{copy[2]} <ArrowDown size={16} /></span>
             </Link>
@@ -377,7 +356,7 @@ export default function Storefront({ storefront = false }) {
               <span className="aram-acc-shots" aria-hidden="true">
                 <i className="acc-audio" /><i className="acc-charger" /><i className="acc-power" /><i className="acc-case" />
               </span>
-              <span className="aram-brand-kicker">ARAM TELECOM</span>
+              
               <strong>{['', 'الإكسسوارات', 'Accessories', 'Aksesuarlar'][column]}</strong>
               <span className="aram-brand-action">{['', 'سماعات، شواحن، أغطية', 'Audio, chargers, cases', 'Kulaklık, şarj, kılıf'][column]} <ArrowDown size={16} /></span>
             </Link>
@@ -393,7 +372,7 @@ export default function Storefront({ storefront = false }) {
         <div className="aram-home-shelves">
           {arrivals.length > 0 && (
             <section className="aram-home-shelf">
-              <header><div><span className="aram-shelf-kicker">ARAM TELECOM</span><h2>{['', 'وصل حديثاً', 'New arrivals', 'Yeni gelenler'][column]}</h2></div><Link to="/shop">{['', 'عرض الكل', 'View all', 'Tümünü gör'][column]} <ArrowLeft size={16} className="aram-dir-icon" /></Link></header>
+              <header><div><h2>{['', 'وصل حديثاً', 'New arrivals', 'Yeni gelenler'][column]}</h2></div><Link to="/shop">{['', 'عرض الكل', 'View all', 'Tümünü gör'][column]} <ArrowLeft size={16} className="aram-dir-icon" /></Link></header>
               <div className="aram-shelf-grid aram-arrivals">{arrivals.map((item,i) => <RevealCard key={item._id} delay={i * 35}><ProductCard product={item} /></RevealCard>)}</div>
             </section>
           )}
@@ -402,7 +381,7 @@ export default function Storefront({ storefront = false }) {
             if (!items?.length) return null;
             return (
               <section key={key} className="aram-home-shelf">
-                <header><div><span className="aram-shelf-kicker">ARAM TELECOM</span><h2>{names[column - 1]}</h2></div><Link to={'/shop?category=' + key}>{['', 'عرض الكل', 'View all', 'Tümünü gör'][column]} <ArrowLeft size={16} className="aram-dir-icon" /></Link></header>
+                <header><div><h2>{names[column - 1]}</h2></div><Link to={'/shop?category=' + key}>{['', 'عرض الكل', 'View all', 'Tümünü gör'][column]} <ArrowLeft size={16} className="aram-dir-icon" /></Link></header>
                 <div className="aram-shelf-grid">{items.map((item,i) => <RevealCard key={item._id} delay={Math.min(i * 35,200)}><ProductCard product={item} /></RevealCard>)}</div>
               </section>
             );
@@ -486,7 +465,7 @@ export default function Storefront({ storefront = false }) {
               )}
             </div>
             {/* Countdown */}
-            {daily.length > 0 && <Link to="/shop?offers=1">{['','عروض اليوم','Today’s deals','Günün fırsatları'][column]}</Link>}
+            {dealsCount > 0 && <Link to="/shop?offers=1">{['','عروض اليوم','Today’s deals','Günün fırsatları'][column]}</Link>}
           </div>
         </div>
 

@@ -263,7 +263,7 @@ const Navbar = () => {
               type="button"
               onClick={() => setTheme(colorTheme)}
               className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#cadcf0] bg-[#f8fbff] text-[#235397] shadow-sm transition-all duration-300 hover:border-[#3869a0] hover:bg-[#cadcf0] hover:text-[#112748] dark:border-[#87acd5]/55 dark:bg-[#112748] dark:text-[#cadcf0] dark:shadow-[0_0_18px_rgba(216,173,99,0.18)] dark:hover:bg-[#87acd5] dark:hover:text-[#112748] md:h-9 md:w-9"
-              aria-label="Toggle Dark Mode"
+              aria-label={{ ar: "الوضع الليلي", tr: "Karanlık mod", en: "Dark mode" }[language] || "Dark mode"}
             >
               {colorTheme === 'light' ? (
                 // Sun Icon (when currently dark, next is light)

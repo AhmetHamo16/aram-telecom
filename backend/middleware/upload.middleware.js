@@ -39,7 +39,7 @@ const storage = hasCloudinaryConfig
   ? new CloudinaryStorage({
       cloudinary,
       params: {
-        folder: 'phonepro/products',
+        folder: 'aram/products',
         allowed_formats: ['jpg', 'png', 'jpeg', 'webp', 'gif', 'avif'],
       },
     })

@@ -11,6 +11,11 @@ import { printBarcodeLabels, productLabels } from '../../../utils/barcode';
 import ConfirmationModal from '../../../components/shared/ConfirmationModal';
 import { getProductFallbackImage, resolveProductImage } from '../../../utils/assets';
 
+const BADGE_NAMES = {
+  ar: { Featured: 'مميز', New: 'جديد', Sale: 'تخفيض', 'Best Seller': 'الأكثر مبيعًا', 'Coming Soon': 'قريبًا' },
+  tr: { Featured: 'Öne çıkan', New: 'Yeni', Sale: 'İndirim', 'Best Seller': 'Çok satan', 'Coming Soon': 'Yakında' },
+};
+
 const ProductList = () => {
   const { t, language } = useTranslation('admin');
   const formatPrice = useCurrencyStore((state) => state.formatPrice);
@@ -47,7 +52,7 @@ const ProductList = () => {
   const ui = uiMap[language] || uiMap.en;
   const extra = {
     en: { addStore: 'Add store-only product', storeOnly: 'Store only', online: 'Online too', storeOnlyFilter: 'Store-only items', dealTitle: 'Today’s deal on the home page', dealOn: 'Shown', dealOff: 'Hidden', dealAuto: 'Automatic (a different discounted product every day)', dealPick: 'Product', dealEnds: 'Ends at (optional)', dealSave: 'Save', dealSaved: 'Today’s deal updated', makeDeal: 'Make today’s deal', isDeal: 'Today’s deal', dealNoSale: 'Tip: give the product a sale price so the discount shows.' },
-    ar: { addStore: 'إضافة منتج للمحل فقط', storeOnly: 'للمحل فقط', online: 'بالمتجر أونلاين', storeOnlyFilter: 'منتجات المحل فقط', dealTitle: 'عرض اليوم بالصفحة الرئيسية', dealOn: 'ظاهر', dealOff: 'مخفي', dealAuto: 'تلقائي (منتج مخفّض مختلف كل يوم)', dealPick: 'المنتج', dealEnds: 'ينتهي في (اختياري)', dealSave: 'حفظ', dealSaved: 'تم تحديث عرض اليوم', makeDeal: 'اجعله عرض اليوم', isDeal: 'عرض اليوم', dealNoSale: 'ملاحظة: حط سعر تخفيض للمنتج حتى تبين نسبة الخصم.' },
+    ar: { addStore: 'إضافة منتج للمحل فقط', storeOnly: 'للمحل فقط', online: 'في المتجر الإلكتروني أيضًا', storeOnlyFilter: 'منتجات المحل فقط', dealTitle: 'عرض اليوم في الصفحة الرئيسية', dealOn: 'ظاهر', dealOff: 'مخفي', dealAuto: 'تلقائي (منتج مخفّض مختلف كل يوم)', dealPick: 'المنتج', dealEnds: 'ينتهي في (اختياري)', dealSave: 'حفظ', dealSaved: 'تم تحديث عرض اليوم', makeDeal: 'اجعله عرض اليوم', isDeal: 'عرض اليوم', dealNoSale: 'ملاحظة: أضف سعرًا مخفّضًا للمنتج لتظهر نسبة الخصم.' },
     tr: { addStore: 'Sadece mağaza ürünü ekle', storeOnly: 'Sadece mağaza', online: 'Online da', storeOnlyFilter: 'Sadece mağaza ürünleri', dealTitle: 'Ana sayfada Günün fırsatı', dealOn: 'Gösteriliyor', dealOff: 'Gizli', dealAuto: 'Otomatik (her gün farklı indirimli ürün)', dealPick: 'Ürün', dealEnds: 'Bitiş (isteğe bağlı)', dealSave: 'Kaydet', dealSaved: 'Günün fırsatı güncellendi', makeDeal: 'Günün fırsatı yap', isDeal: 'Günün fırsatı', dealNoSale: 'İpucu: indirimin görünmesi için ürüne indirimli fiyat girin.' },
   }[language] || {};
   const [deal, setDeal] = useState({ enabled: true, product: '', endsAt: '' });
@@ -405,7 +410,7 @@ const ProductList = () => {
                             <td className="px-6 py-4 text-sm font-medium text-black">
                               <div className="flex items-center gap-2 mb-1">
                                 {name}
-                                {product.badges?.map((b) => <span key={b} className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-800 text-white">{b}</span>)}
+                                {product.badges?.map((b) => <span key={b} className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-gray-800 text-white">{BADGE_NAMES[language]?.[b] || b}</span>)}
                               </div>
                               <div className="text-xs text-gray-500 font-mono tracking-tight">{product.sku}</div>
                               {product.specs?.barcode ? (

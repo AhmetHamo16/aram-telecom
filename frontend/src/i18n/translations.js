@@ -62,7 +62,7 @@ export const translations = {
       addToCart: 'Add to Cart',
       outOfStock: 'Out of Stock',
       inStock: '{n} in stock',
-      onlyLeft: '🔥 Only {n} left in stock - order soon!',
+      onlyLeft: 'Only {n} left',
       description: 'Description',
       features: 'Key Features',
       deliveryReturns: 'Delivery & Returns'

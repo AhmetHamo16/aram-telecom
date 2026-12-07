@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import useLangStore from '../../store/useLangStore';
 import { contentService } from '../../services/contentService';
-import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_EMAIL, STORE_PHONE } from '../../utils/whatsapp';
+import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_EMAIL, STORE_PHONE, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL } from '../../utils/whatsapp';
 
 
 
@@ -10,7 +10,8 @@ const Contact = () => {
   const copy = {
     en: {
       title: "Contact Us",
-      subtitle: "We would love to hear from you. Reach out with any questions or inquiries.",
+      subtitle: "Call us, message us on WhatsApp or visit the shop in Osmangazi, Bursa.",
+      follow: "Instagram and TikTok",
       storeInfo: "Store Information",
       addressTitle: "Address",
       phoneTitle: "Phone",
@@ -19,7 +20,7 @@ const Contact = () => {
       hoursTitle: "Working Hours",
       hours: "Mon - Fri: 9:00 AM - 8:00 PM\nSat - Sun: 10:00 AM - 6:00 PM",
       formTitle: "Send a Message",
-      formSubtitle: "Fill out the form below and we will contact you as soon as possible.",
+      formSubtitle: "Your message opens in WhatsApp so you can send it to us directly.",
       nameLabel: "Your Name",
       emailLabel: "Email Address",
       subjectLabel: "Subject",
@@ -30,7 +31,8 @@ const Contact = () => {
     },
     ar: {
       title: "اتصل بنا",
-      subtitle: "نود أن نسمع منك. تواصل معنا لأي أسئلة أو استفسارات.",
+      subtitle: "اتصل بنا، راسلنا على واتساب أو زرنا في المحل في عثمان غازي، بورصة.",
+      follow: "إنستغرام وتيك توك",
       storeInfo: "معلومات المتجر",
       addressTitle: "العنوان",
       phoneTitle: "الهاتف",
@@ -39,7 +41,7 @@ const Contact = () => {
       hoursTitle: "ساعات العمل",
       hours: "من الاثنين إلى الجمعة: 9:00 صباحًا - 8:00 مساءً\nالسبت والأحد: 10:00 صباحًا - 6:00 مساءً",
       formTitle: "إرسال رسالة",
-      formSubtitle: "املأ النموذج أدناه وسنتصل بك في أقرب وقت ممكن.",
+      formSubtitle: "تفتح رسالتك في واتساب لترسلها لنا مباشرة.",
       nameLabel: "اسمك",
       emailLabel: "عنوان البريد الإلكتروني",
       subjectLabel: "الموضوع",
@@ -50,7 +52,8 @@ const Contact = () => {
     },
     tr: {
       title: "Bize Ulaşın",
-      subtitle: "Sizden haber almaktan memnuniyet duyarız. Her türlü soru ve talebiniz için bize ulaşın.",
+      subtitle: "Bizi arayın, WhatsApp'tan yazın ya da Osmangazi, Bursa'daki mağazamıza uğrayın.",
+      follow: "Instagram ve TikTok",
       storeInfo: "Mağaza Bilgileri",
       addressTitle: "Adres",
       phoneTitle: "Telefon",
@@ -59,7 +62,7 @@ const Contact = () => {
       hoursTitle: "Çalışma Saatleri",
       hours: "Pzt - Cum: 09:00 - 20:00\nCmt - Paz: 10:00 - 18:00",
       formTitle: "Mesaj Gönder",
-      formSubtitle: "Aşağıdaki formu doldurun, en kısa sürede sizinle iletişime geçelim.",
+      formSubtitle: "Mesajınız WhatsApp'ta açılır, bize doğrudan gönderebilirsiniz.",
       nameLabel: "Adınız",
       emailLabel: "E-posta Adresi",
       subjectLabel: "Konu",
@@ -81,10 +84,10 @@ const Contact = () => {
   const contactInfo = content?.contactInfo || {};
   const socialLinks = {
     whatsapp: toWhatsAppUrl(contactInfo.whatsapp),
-    instagram: contactInfo.instagram,
-    tiktok: contactInfo.tiktok
+    instagram: contactInfo.instagram || STORE_INSTAGRAM_URL,
+    tiktok: contactInfo.tiktok || STORE_TIKTOK_URL
   };
-  const address = contactInfo.address?.[language];
+  const address = contactInfo.address?.[language] || 'Çırpan Mah. San Sk. No: 23/A\n16050 Osmangazi / Bursa';
   const email = contactInfo.email || STORE_EMAIL;
   const phone = contactInfo.phone || STORE_PHONE;
 
@@ -132,8 +135,8 @@ const Contact = () => {
                 </div>}
 
                 <div>
-                  <h4 className="font-medium text-brand mb-1 mt-6">Follow Us</h4>
-                  <div className="flex space-x-4 mt-2">
+                  <h4 className="font-medium text-brand mb-1 mt-6">{t.follow}</h4>
+                  <div className="flex gap-4 mt-2">
                     <a href={socialLinks.whatsapp} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#25D366] transition-colors duration-300" aria-label="WhatsApp">
                       <svg className="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766 0 1.015.266 2.008.772 2.88l-1.01 3.692 3.774-.99a5.727 5.727 0 002.231.45h.001c3.18 0 5.767-2.586 5.767-5.766 0-3.181-2.588-5.766-5.767-5.766zm0 9.773c-.859 0-1.7-.231-2.435-.668l-.174-.103-1.808.474.484-1.763-.113-.18a4.8 4.8 0 01-.734-2.569c0-2.656 2.16-4.815 4.818-4.815 2.656 0 4.816 2.158 4.816 4.815-.001 2.657-2.16 4.815-4.816 4.815zm2.636-3.606c-.144-.072-.852-.42-984-.468-.132-.048-.228-.072-.324.072s-.372.468-.456.564-.168.108-.312.036-.607-.224-1.157-.714c-.428-.382-.716-.854-.8-1.022-.084-.168-.009-.259.063-.331.065-.065.144-.168.216-.252.072-.084.096-.144.144-.24a.455.455 0 00-.024-.432c-.048-.096-.324-.78-.444-1.068-.117-.281-.236-.243-.324-.248h-.276c-.096 0-.252.036-.384.18s-.504.492-.504 1.2.516 1.392.588 1.488c.072.096 1.016 1.55 2.46 2.174.344.148.613.237.822.303.345.11.659.094.907.057.279-.042.852-.348.972-.684.12-.336.12-.624.084-.684-.038-.059-.133-.083-.277-.155z"></path></svg>
                     </a>
@@ -161,7 +164,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-[var(--text-primary)] mb-2">{t.emailLabel}</label>
-                    <input required type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="w-full border border-[var(--border-color)] bg-[var(--bg-card)] p-3 text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-brand" placeholder="jane@example.com" />
+                    <input required type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} className="w-full border border-[var(--border-color)] bg-[var(--bg-card)] p-3 text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:outline-none focus:border-brand" placeholder="name@gmail.com" dir="ltr" />
                   </div>
                 </div>
                 <div>

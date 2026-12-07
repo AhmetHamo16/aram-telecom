@@ -1,8 +1,8 @@
 // Labels for the stock-out log and form (shared by cashier and admin screens).
 export const STOCK_TEXT = {
   ar: {
-    title: 'سجل إخراج البضاعة', empty: 'ما في بضاعة مطلوعة من المخزون.', when: 'التاريخ', product: 'المنتج', qty: 'الكمية', reason: 'السبب', note: 'ملاحظة', by: 'بواسطة', excel: 'تنزيل إكسل', refresh: 'تحديث',
-    cashierHint: 'يظهر هنا آخر يومين فقط. صاحب المحل يرى السجل كاملًا من لوحة الإدارة.',
+    title: 'سجل إخراج البضاعة', empty: 'لم يتم إخراج أي بضاعة من المخزون.', when: 'التاريخ', product: 'المنتج', qty: 'الكمية', reason: 'السبب', note: 'ملاحظة', by: 'بواسطة', excel: 'تنزيل إكسل', refresh: 'تحديث',
+    cashierHint: 'يظهر هنا آخر يومين فقط، والسجل الكامل في لوحة الإدارة.',
     reasons: { damaged: 'تالف', supplier_return: 'مرتجع للمورد', shop_use: 'استعمال المحل', lost: 'مفقود', gift: 'هدية', other: 'غير ذلك' },
   },
   tr: {

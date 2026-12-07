@@ -78,7 +78,6 @@ const AdminLayout = () => {
       alertSilenced: 'Alert sound stopped',
       orderPreparingNow: 'The order is now being prepared.',
       logout: 'Logout',
-      developedWith: 'Developed with ARAM',
       returnToStore: 'Return to Store',
     },
     ar: {
@@ -117,7 +116,6 @@ const AdminLayout = () => {
       alertSilenced: 'تم إيقاف صوت التنبيه',
       orderPreparingNow: 'تم تحويل الطلب إلى قيد التجهيز.',
       logout: 'تسجيل الخروج',
-      developedWith: 'تم تطويره مع ARAM',
       returnToStore: 'العودة إلى المتجر',
     },
     tr: {
@@ -156,7 +154,6 @@ const AdminLayout = () => {
       alertSilenced: 'Uyarı sesi durduruldu',
       orderPreparingNow: 'Sipariş hazırlanıyor durumuna alındı.',
       logout: 'Çıkış Yap',
-      developedWith: 'ARAM ile geliştirildi',
       returnToStore: 'Mağazaya Dön',
     }
   };
@@ -425,9 +422,6 @@ const AdminLayout = () => {
           >
             {t?.sidebar?.logout || ui.logout}
           </button>
-          <p className="text-center text-[9px] text-gray-500 tracking-wider uppercase mt-4">
-            {ui.developedWith}
-          </p>
         </div>
       </div>
 

@@ -10,7 +10,7 @@ const sitemapPath = path.join(publicDir, 'sitemap.xml');
 const robotsPath = path.join(publicDir, 'robots.txt');
 
 const siteUrl = String(process.env.VITE_SITE_URL || '').replace(/\/+$/, '');
-const apiUrl = (process.env.VITE_API_URL || 'https://luxbag-store-production.up.railway.app/api').replace(/\/+$/, '');
+const apiUrl = (process.env.VITE_API_URL || 'https://aramtelekom.com/api').replace(/\/+$/, '');
 const sections = ['phones', 'used-phones', 'playstation', 'tablets', 'smartwatches', 'audio', 'chargers', 'power-banks', 'cases', 'accessories'];
 const robotsBase = 'User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /cashier\n';
 

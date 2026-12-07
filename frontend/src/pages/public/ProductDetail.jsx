@@ -1,3 +1,4 @@
+import { arCount } from '../../utils/arCount';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Loader from '../../components/shared/Loader';
@@ -18,6 +19,16 @@ import { toWhatsAppUrl } from '../../utils/whatsapp';
 import { useContext } from 'react';
 import { StoreContent } from '../../utils/storeInfo';
 import StorePolicies from '../../components/shared/StorePolicies';
+import { optionSize } from '../../utils/catalog';
+
+
+// 'Official 24-month' typed in English shows in the page language.
+const localWarranty = (value, language) => {
+  const m = /^\s*(official\s+)?(\d+)[\s-]*months?\s*$/i.exec(String(value || ''));
+  if (!m || language === 'en') return value;
+  const n = m[2];
+  return language === 'ar' ? `${m[1] ? 'ضمان رسمي ' : ''}${n} شهرًا` : `${m[1] ? 'Resmi ' : ''}${n} ay`;
+};
 
 const ProductDetail = () => {
   const storeWhatsApp = useContext(StoreContent)?.contactInfo?.whatsapp;
@@ -98,7 +109,7 @@ const ProductDetail = () => {
     [{ ar: 'الرام', en: 'RAM', tr: 'RAM' }, product?.specs?.ram],
     [{ ar: 'المنصة', en: 'Platform', tr: 'Platform' }, product?.specs?.platform],
     [{ ar: 'الإصدار', en: 'Edition', tr: 'Sürüm' }, product?.specs?.edition],
-    [{ ar: 'الضمان', en: 'Warranty', tr: 'Garanti' }, product?.specs?.warranty],
+    [{ ar: 'الضمان', en: 'Warranty', tr: 'Garanti' }, localWarranty(product?.specs?.warranty, language)],
     [{ ar: 'محتويات العلبة', en: 'In the box', tr: 'Kutu içeriği' }, product?.specs?.boxContents],
     [{ ar: 'بلد المنشأ', en: 'Origin', tr: 'Menşe' }, product?.specs?.origin],
     [{ ar: 'الخيارات', en: 'Options', tr: 'Seçenekler' }, [...new Set([...(product?.availableSizes || []), ...(product?.variants || []).map(v => v.size)].filter(v => v && v !== 'Standard'))].join(' / ')],
@@ -109,8 +120,8 @@ const ProductDetail = () => {
       notFound: 'Product Not Found',
       home: 'Home',
       shop: 'Shop',
-      detailView: 'View Detail',
-      openGallery: 'Open the full gallery',
+      detailView: 'Zoom',
+      openGallery: 'Tap to view photos',
       reset: 'Reset',
       copied: 'Link copied to clipboard!',
       share: 'Share',
@@ -139,8 +150,8 @@ const ProductDetail = () => {
       notFound: 'المنتج غير موجود',
       home: 'الرئيسية',
       shop: 'المتجر',
-      detailView: 'عرض التفاصيل',
-      openGallery: 'افتحي المعرض الكامل',
+      detailView: 'تكبير',
+      openGallery: 'اضغط لعرض الصور',
       reset: 'إعادة الضبط',
       copied: 'تم نسخ الرابط',
       share: 'مشاركة',
@@ -151,11 +162,11 @@ const ProductDetail = () => {
       recentlyViewed: 'شوهدت مؤخرًا',
       reviews: 'آراء العملاء',
       verifiedBuyer: 'مشتري موثق',
-      noReviews: 'لا توجد تقييمات بعد. كوني أول من يراجع هذا المنتج!',
+      noReviews: 'لا توجد تقييمات بعد. ',
       writeReview: 'اكتب تقييمًا',
       rating: 'التقييم',
       yourReview: 'تقييمك',
-      reviewPlaceholder: 'شاركي رأيك حول هذا المنتج...',
+      reviewPlaceholder: 'اكتب رأيك في المنتج...',
       submitting: 'جارٍ الإرسال...',
       submitReview: 'إرسال التقييم',
       loginToReview: 'سجّل الدخول لكتابة تقييم',
@@ -169,8 +180,8 @@ const ProductDetail = () => {
       notFound: 'Ürün bulunamadı',
       home: 'Ana Sayfa',
       shop: 'Mağaza',
-      detailView: 'Detayı Gör',
-      openGallery: 'Tüm galeriyi aç',
+      detailView: 'Büyüt',
+      openGallery: 'Fotoğrafları görmek için dokunun',
       reset: 'Sıfırla',
       copied: 'Bağlantı kopyalandı',
       share: 'Paylaş',
@@ -199,8 +210,8 @@ const ProductDetail = () => {
     notFound: 'Product Not Found',
     home: 'Home',
     shop: 'Shop',
-    detailView: 'View Detail',
-    openGallery: 'Open the full gallery',
+    detailView: 'Zoom',
+    openGallery: 'Tap to view photos',
     reset: 'Reset',
     copied: 'Link copied to clipboard!',
     share: 'Share',
@@ -230,8 +241,8 @@ const ProductDetail = () => {
       notFound: 'المنتج غير موجود',
       home: 'الرئيسية',
       shop: 'المتجر',
-      detailView: 'عرض التفاصيل',
-      openGallery: 'افتحي المعرض الكامل',
+      detailView: 'تكبير',
+      openGallery: 'اضغط لعرض الصور',
       reset: 'إعادة الضبط',
       copied: 'تم نسخ الرابط',
       share: 'مشاركة',
@@ -242,11 +253,11 @@ const ProductDetail = () => {
       recentlyViewed: 'شاهدت مؤخرًا',
       reviews: 'آراء العملاء',
       verifiedBuyer: 'مشتري موثق',
-      noReviews: 'لا توجد تقييمات بعد. كوني أول من يراجع هذا المنتج.',
+      noReviews: 'لا توجد تقييمات بعد. ',
       writeReview: 'اكتب تقييمًا',
       rating: 'التقييم',
       yourReview: 'تقييمك',
-      reviewPlaceholder: 'شاركي رأيك حول هذا المنتج...',
+      reviewPlaceholder: 'اكتب رأيك في المنتج...',
       submitting: 'جارٍ الإرسال...',
       submitReview: 'إرسال التقييم',
       loginToReview: 'سجّل الدخول لكتابة تقييم',
@@ -255,61 +266,6 @@ const ProductDetail = () => {
       addSuccess: 'تمت الإضافة إلى السلة',
       orderMessage: `مرحبًا، أود طلب: ${localizedName} بسعر ${formatPrice(selectedVariant?.salePrice || selectedVariant?.price || product?.salePrice || product?.price || 0)}`,
       shareMessage: `شاهد هذا المنتج من آرام: ${typeof window !== 'undefined' ? window.location.href : ''}`,
-    });
-  }
-
-  const trustCopy = {
-    en: {
-      authenticTitle: '100% Authentic Guaranteed',
-      authenticDesc: 'Every ARAM product is quality-checked and verified as original.',
-      shippingTitle: 'Free Express Shipping',
-      shippingDesc: 'Enjoy complimentary local delivery on all orders over ₺500.',
-      featuresTitle: 'Key Features',
-      featuresDesc: 'Original devices and accessories, checked before shipping and backed by warranty where stated.',
-      deliveryTitle: 'Delivery & Returns',
-      deliveryDesc: 'Fast delivery and a smooth return process for a more confident shopping experience.',
-    },
-    ar: {
-      authenticTitle: 'ضمان الأصالة 100%',
-      authenticDesc: 'كل منتج في آرام يمر بفحص الجودة والتحقق من أنه أصلي.',
-      shippingTitle: 'شحن سريع مجاني',
-      shippingDesc: 'استمتع بشحن محلي مجاني للطلبات التي تزيد عن 500 ليرة تركية.',
-      featuresTitle: 'أبرز المميزات',
-      featuresDesc: 'أجهزة وإكسسوارات أصلية تُفحص قبل الشحن، مع ضمان حسب المذكور في صفحة المنتج.',
-      deliveryTitle: 'التوصيل والإرجاع',
-      deliveryDesc: 'توصيل سريع وإرجاع سلس لتجربة شراء أكثر راحة.',
-    },
-    tr: {
-      authenticTitle: 'Yüzde 100 Orijinallik Garantisi',
-      authenticDesc: 'Her ARAM ürünü, kalite kontrol ve orijinallik doğrulamasından geçer.',
-      shippingTitle: 'Ücretsiz Hızlı Kargo',
-      shippingDesc: '500 TL üzeri tüm siparişlerde ücretsiz yerel teslimatın keyfini cikarın.',
-      featuresTitle: 'Öne Çıkan Özellikler',
-      featuresDesc: 'Gönderimden önce kontrol edilen orijinal cihaz ve aksesuarlar; belirtilen ürünlerde garanti.',
-      deliveryTitle: 'Teslimat ve İade',
-      deliveryDesc: 'Daha güvenli bir alışveriş deneyimi için hızlı teslimat ve kolay iade süreci.',
-    },
-  }[language] || {
-    authenticTitle: '100% Authentic Guaranteed',
-    authenticDesc: 'Every ARAM product is quality-checked and verified as original.',
-    shippingTitle: 'Free Express Shipping',
-    shippingDesc: 'Enjoy complimentary local delivery on all orders over ₺500.',
-    featuresTitle: 'Key Features',
-    featuresDesc: 'Original devices and accessories, checked before shipping and backed by warranty where stated.',
-    deliveryTitle: 'Delivery & Returns',
-    deliveryDesc: 'Fast delivery and a smooth return process for a more confident shopping experience.',
-  };
-
-  if (language === 'ar') {
-    Object.assign(trustCopy, {
-      authenticTitle: 'ضمان الأصالة 100%',
-      authenticDesc: 'كل منتج في آرام يمر بفحص الجودة والتحقق من أنه أصلي.',
-      shippingTitle: 'شحن سريع مجاني',
-      shippingDesc: 'استمتع بشحن محلي مجاني للطلبات التي تزيد عن 500 ليرة تركية.',
-      featuresTitle: 'أبرز المميزات',
-      featuresDesc: 'أجهزة وإكسسوارات أصلية تُفحص قبل الشحن، مع ضمان حسب المذكور في صفحة المنتج.',
-      deliveryTitle: 'التوصيل والإرجاع',
-      deliveryDesc: 'توصيل سريع وإرجاع سلس لتجربة شراء أكثر راحة.',
     });
   }
 
@@ -483,7 +439,7 @@ const ProductDetail = () => {
     salesCopy.orderLine,
     `${salesCopy.name}: ${name}`,
     `${salesCopy.price}: ${formatPrice(currentPrice)}`,
-    selectedVariant ? [selectedVariant.color, selectedVariant.size].filter(Boolean).join(' / ') : baseColor,
+    selectedVariant ? [selectedVariant.color, optionSize(selectedVariant.size)].filter(Boolean).join(' / ') : baseColor,
     `${salesCopy.quantity}: ${quantity}`,
     productUrl ? `${salesCopy.link}: ${productUrl}` : '',
   ].filter(Boolean).join('\n');
@@ -725,7 +681,7 @@ const ProductDetail = () => {
               {formatPrice(currentPrice)}
             </div>
             <div className={`rounded-[1.2rem] border px-4 py-2 text-[11px] font-semibold tracking-[0.14em] sm:rounded-full sm:text-xs sm:tracking-[0.18em] ${canPurchase ? 'border-[#cfe2d0] bg-[#f2faf3] text-[#2f6b38]' : 'border-[#cadcf0] bg-[#f8fbff] text-[#235397]'}`}>
-              {canPurchase ? ({ ar: `متوفر · ${availableStock} قطعة`, en: `${availableStock} in stock`, tr: `Stokta · ${availableStock} adet` }[language] || `${availableStock} in stock`) : stockMessages.backSoon}
+              {canPurchase ? ({ ar: `متوفر · ${arCount(availableStock, 'قطعة', 'قطعتان', 'قطع')}`, en: `${availableStock} in stock`, tr: `Stokta · ${availableStock} adet` }[language] || `${availableStock} in stock`) : stockMessages.backSoon}
             </div>
           </div>
           
@@ -767,7 +723,7 @@ const ProductDetail = () => {
           {/* Stock Display */}
           <div className="mb-6 flex flex-col gap-3 rounded-[28px] border border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] dark:bg-none dark:bg-[#0f2440] dark:border-[#2c4669] p-4 text-start shadow-[0_16px_34px_rgba(25,58,99,0.06)] sm:p-5">
             <span className={`text-sm font-medium ${canPurchase ? 'text-green-600' : 'text-red-500'}`}>
-              {canPurchase ? ({ ar: `متوفر · ${availableStock} قطعة`, en: `${availableStock} in stock`, tr: `Stokta · ${availableStock} adet` }[language] || `${availableStock} in stock`) : stockMessages.backSoon}
+              {canPurchase ? ({ ar: `متوفر · ${arCount(availableStock, 'قطعة', 'قطعتان', 'قطع')}`, en: `${availableStock} in stock`, tr: `Stokta · ${availableStock} adet` }[language] || `${availableStock} in stock`) : stockMessages.backSoon}
             </span>
             {stockLevel === 'critical' && (
               <span className="text-red-500 text-sm font-bold animate-pulse">
@@ -809,7 +765,7 @@ const ProductDetail = () => {
                     onClick={() => { setSelectedVariant(v); setQuantity(1); }}
                     className={`border px-4 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${selectedVariant?._id === v._id ? 'border-brand bg-brand text-white' : 'border-gray-300 text-gray-700 hover:border-gray-500 dark:border-[#3b5a85] dark:text-[#cadcf0]'}`}
                   >
-                    {v.color} · {v.size}{v.stock <= 0 ? ' (0)' : ''}
+                    {[v.color, optionSize(v.size)].filter(Boolean).join(' · ')}{v.stock <= 0 ? ' (0)' : ''}
                   </button>
                 ))}
               </div>
@@ -893,7 +849,7 @@ const ProductDetail = () => {
       )}
 
       {/* Reviews Section */}
-      <div className="mt-24 border-t border-gray-100 pt-16">
+      {reviews.length > 0 && <div className="mt-24 border-t border-gray-100 pt-16">
         <div className="text-center mb-10">
           <h2 className="text-3xl font-serif text-brand mb-4">{ui.reviews}</h2>
           <div className="w-12 h-[2px] bg-gold mx-auto"></div>
@@ -947,13 +903,9 @@ const ProductDetail = () => {
                 </button>
               </form>
             </div>
-          ) : (
-            <div className="text-center mt-8">
-              <Link to="/login" className="text-brand underline hover:text-gold text-sm font-medium">{ui.loginToReview}</Link>
-            </div>
-          )}
+          ) : null}
         </div>
-      </div>
+      </div>}
       
       <div className="aram-buy-bar fixed inset-x-0 bottom-0 z-40 border-t border-[#cadcf0] bg-white/96 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_rgba(25,58,99,0.12)] backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-7xl items-center gap-2">

@@ -6,6 +6,7 @@ import useLangStore from '../../store/useLangStore';
 import { orderService } from '../../services/orderService';
 import { settingsService } from '../../services/settingsService';
 import toast from 'react-hot-toast';
+import { Bell } from 'lucide-react';
 import { enableNotificationAudio, getNotificationTone, isNotificationLooping, playNotificationTone, setNotificationTone, stopNotificationTone } from '../../utils/notifications';
 
 const labels = {
@@ -78,7 +79,7 @@ const labels = {
     classicTone: 'نغمة كلاسيكية',
     softTone: 'نغمة هادئة',
     cashierReminder: 'تذكير للكاشير',
-    cashierReminderText: 'افتحي الوردية أولًا، امسحي المنتجات، ثم أتمي البيع من صندوق الملخص.',
+    cashierReminderText: 'افتح الوردية أولًا، امسح المنتجات، ثم أتمّ البيع من صندوق الملخص.',
     alertsUpdated: 'يتم تحديث التنبيهات تلقائيًا كل 15 ثانية.'
   },
   tr: {
@@ -442,7 +443,7 @@ const CashierLayout = () => {
                 </button>
               )}
               <button onClick={() => setAlertsOpen((prev) => !prev)} className="relative rounded-full border border-[#cad8ea] bg-white px-3 py-2 text-sm font-semibold text-[#0f1f38]">
-                🔔
+                <Bell size={18} aria-label={ui.orderAlerts} />
                 {alerts.length > 0 && <span className="absolute -right-1 -top-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#5aa2ff] px-1 text-[10px] font-bold text-[#1d1730]">{alerts.length}</span>}
               </button>
               <button onClick={() => setLanguage('en')} className={`rounded-full px-3 py-2 text-xs font-semibold ${language === 'en' ? 'bg-[#0f1f38] text-white' : 'bg-[#eaf0f7] text-[#52637d]'}`}>EN</button>

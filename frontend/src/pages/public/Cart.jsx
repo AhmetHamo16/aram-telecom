@@ -8,6 +8,7 @@ import { resolveProductImage } from '../../utils/assets';
 import toast from 'react-hot-toast';
 import { settingsService } from '../../services/settingsService';
 import { getAvailableStock } from '../../utils/stock';
+import { optionSize } from '../../utils/catalog';
 
 const Cart = () => {
   const { items: cartItems, updateQuantity, removeItem, getTotal } = useCartStore();
@@ -41,7 +42,7 @@ const Cart = () => {
       color: 'اللون',
       totalLabel: 'الإجمالي:',
       stockLimit: 'وصلت إلى الكمية المتاحة لهذا المنتج.',
-      stockAvailable: (count) => `المتوفر ${count} قطعة`,
+      stockAvailable: (count) => `المتوفر: ${count >= 3 && count <= 10 ? `${count} قطع` : count === 2 ? 'قطعتان' : `${count} قطعة`}`,
       summary: 'ملخص الطلب',
       subtotal: 'المجموع الفرعي',
       shipping: 'الشحن',
@@ -152,7 +153,7 @@ const Cart = () => {
                       <h3 className="font-medium text-black dark:text-white text-lg mb-1 pr-8">
                         <Link to={`/product/${id}`} className="hover:text-gold transition-colors">{name}</Link>
                       </h3>
-                      {item.selectedColor && <p className="text-sm text-gray-500 mb-2">{copy.color}: {[item.selectedColor, item.size].filter(Boolean).join(' / ')}</p>}
+                      {item.selectedColor && <p className="text-sm text-gray-500 mb-2">{copy.color}: {[item.selectedColor, optionSize(item.size)].filter(Boolean).join(' / ')}</p>}
                     </div>
                   </div>
 

@@ -7,10 +7,10 @@ import { printInvoice } from '../../utils/printInvoice';
 
 const TEXT = {
   ar: {
-    title: 'طلبات المتجر', subtitle: 'الطلبات يلي بتوصل من الموقع. جهّزها وحدّث حالتها من هون.', open: 'الطلبات المفتوحة', all: 'كل الطلبات', refresh: 'تحديث', empty: 'ما في طلبات هلق.',
-    print: 'طباعة الفاتورة', confirm: 'تأكيد وتجهيز', ship: 'خرج للتوصيل', deliver: 'تم التسليم', cancel: 'إلغاء الطلب', cancelAsk: 'أكيد بدك تلغي هالطلب؟ البضاعة بترجع عالمخزون.',
-    items: 'قطعة', updated: 'انحدّثت حالة الطلب', popup: 'اسمح بالنوافذ المنبثقة لتطبع',
-    status: { pending_payment: 'بانتظار الدفع', pending: 'جديد', confirmed: 'عم يتجهّز', processing: 'عم يتجهّز', out_for_delivery: 'بالطريق', shipped: 'خرج للتوصيل', delivered: 'تسلّم', cancelled: 'ملغى', returned: 'مرتجع' },
+    title: 'طلبات المتجر', subtitle: 'الطلبات الواردة من الموقع. جهّزها وحدّث حالتها من هنا.', open: 'الطلبات المفتوحة', all: 'كل الطلبات', refresh: 'تحديث', empty: 'لا توجد طلبات حاليًا.',
+    print: 'طباعة الفاتورة', confirm: 'تأكيد وتجهيز', ship: 'خرج للتوصيل', deliver: 'تم التسليم', cancel: 'إلغاء الطلب', cancelAsk: 'هل تريد إلغاء هذا الطلب؟ ستعود البضاعة إلى المخزون.',
+    items: 'قطعة', updated: 'تم تحديث حالة الطلب', popup: 'اسمح بالنوافذ المنبثقة لتطبع',
+    status: { pending_payment: 'بانتظار الدفع', pending: 'جديد', confirmed: 'قيد التجهيز', processing: 'قيد التجهيز', out_for_delivery: 'في الطريق', shipped: 'خرج للتوصيل', delivered: 'تم التسليم', cancelled: 'ملغى', returned: 'مرتجع' },
     pay: { iban: 'تحويل بنكي', cod: 'دفع عند الاستلام', cash: 'كاش', card: 'بطاقة', mixed: 'كاش + بطاقة' },
     paid: 'مدفوع', unpaid: 'غير مدفوع',
   },

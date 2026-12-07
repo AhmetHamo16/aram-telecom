@@ -74,7 +74,7 @@ exports.createCategory = async (req, res) => {
   try {
     let categoryData = parseCategoryPayload(req.body);
     if (req.file) {
-      categoryData.image = await resolveUploadedFileUrl(req.file, req, { folder: 'phonepro/categories', resourceType: 'image' });
+      categoryData.image = await resolveUploadedFileUrl(req.file, req, { folder: 'aram/categories', resourceType: 'image' });
     }
 
     categoryData.slug = categoryData.slug || slugify(categoryData?.name?.en);
@@ -101,7 +101,7 @@ exports.updateCategory = async (req, res) => {
   try {
     let updateData = parseCategoryPayload(req.body);
     if (req.file) {
-      updateData.image = await resolveUploadedFileUrl(req.file, req, { folder: 'phonepro/categories', resourceType: 'image' });
+      updateData.image = await resolveUploadedFileUrl(req.file, req, { folder: 'aram/categories', resourceType: 'image' });
     }
 
     if (!updateData.slug && updateData?.name?.en) {
