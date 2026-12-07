@@ -20,15 +20,8 @@ import { useContext } from 'react';
 import { StoreContent } from '../../utils/storeInfo';
 import StorePolicies from '../../components/shared/StorePolicies';
 import { optionSize } from '../../utils/catalog';
+import { warrantyLabel } from '../../utils/warranty';
 
-
-// 'Official 24-month' typed in English shows in the page language.
-const localWarranty = (value, language) => {
-  const m = /^\s*(official\s+)?(\d+)[\s-]*months?\s*$/i.exec(String(value || ''));
-  if (!m || language === 'en') return value;
-  const n = m[2];
-  return language === 'ar' ? `${m[1] ? 'ضمان رسمي ' : ''}${n} شهرًا` : `${m[1] ? 'Resmi ' : ''}${n} ay`;
-};
 
 const ProductDetail = () => {
   const storeWhatsApp = useContext(StoreContent)?.contactInfo?.whatsapp;
@@ -109,7 +102,7 @@ const ProductDetail = () => {
     [{ ar: 'الرام', en: 'RAM', tr: 'RAM' }, product?.specs?.ram],
     [{ ar: 'المنصة', en: 'Platform', tr: 'Platform' }, product?.specs?.platform],
     [{ ar: 'الإصدار', en: 'Edition', tr: 'Sürüm' }, product?.specs?.edition],
-    [{ ar: 'الضمان', en: 'Warranty', tr: 'Garanti' }, localWarranty(product?.specs?.warranty, language)],
+    [{ ar: 'الضمان', en: 'Warranty', tr: 'Garanti' }, warrantyLabel(product?.specs?.warranty, language)],
     [{ ar: 'محتويات العلبة', en: 'In the box', tr: 'Kutu içeriği' }, product?.specs?.boxContents],
     [{ ar: 'بلد المنشأ', en: 'Origin', tr: 'Menşe' }, product?.specs?.origin],
     [{ ar: 'الخيارات', en: 'Options', tr: 'Seçenekler' }, [...new Set([...(product?.availableSizes || []), ...(product?.variants || []).map(v => v.size)].filter(v => v && v !== 'Standard'))].join(' / ')],

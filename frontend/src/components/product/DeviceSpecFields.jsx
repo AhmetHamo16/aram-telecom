@@ -1,25 +1,29 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { parseWarranty, warrantyValue } from '../../utils/warranty';
 
 // Device-specific specification inputs shared by the add and edit product forms.
 // Which extra fields appear depends on the catalog section and the item's condition.
 const COPY = {
   en: {
     model: 'Model', modelHint: 'e.g. iPhone 15 Pro, Galaxy S24, PS5 Slim',
-    warranty: 'Warranty', warrantyHint: 'e.g. 12 months store warranty',
+    warranty: 'Warranty', warrantyHint: 'Write the warranty terms',
+    warrantyNone: 'No warranty', warrantyOfficial: 'Official warranty', warrantyStore: 'Store warranty', warrantyOther: 'Other (write it)', months: 'Months',
     batteryHealth: 'Battery health (%)', platform: 'Platform', edition: 'Edition',
     editionHint: 'Disc, Digital, Slim, Pro…', boxContents: 'In the box', boxHint: 'Charger, cable, original box…',
     origin: 'Country of origin', weight: 'Weight (kg)',
   },
   ar: {
     model: 'الموديل', modelHint: 'مثال: iPhone 15 Pro، Galaxy S24، PS5 Slim',
-    warranty: 'الضمان', warrantyHint: 'مثال: ضمان المتجر 12 شهرًا',
+    warranty: 'الضمان', warrantyHint: 'اكتب شروط الضمان',
+    warrantyNone: 'بدون ضمان', warrantyOfficial: 'ضمان رسمي', warrantyStore: 'ضمان المتجر', warrantyOther: 'غير ذلك (اكتبه)', months: 'عدد الأشهر',
     batteryHealth: 'صحة البطارية (%)', platform: 'المنصة', edition: 'الإصدار',
     editionHint: 'Disc، Digital، Slim، Pro…', boxContents: 'محتويات العلبة', boxHint: 'شاحن، كابل، العلبة الأصلية…',
     origin: 'بلد المنشأ', weight: 'الوزن (كغ)',
   },
   tr: {
     model: 'Model', modelHint: 'ör. iPhone 15 Pro, Galaxy S24, PS5 Slim',
-    warranty: 'Garanti', warrantyHint: 'ör. 12 ay mağaza garantisi',
+    warranty: 'Garanti', warrantyHint: 'Garanti koşullarını yazın',
+    warrantyNone: 'Garanti yok', warrantyOfficial: 'Resmi garanti', warrantyStore: 'Mağaza garantisi', warrantyOther: 'Diğer (yazın)', months: 'Ay',
     batteryHealth: 'Pil sağlığı (%)', platform: 'Platform', edition: 'Sürüm',
     editionHint: 'Disc, Digital, Slim, Pro…', boxContents: 'Kutu içeriği', boxHint: 'Şarj aleti, kablo, orijinal kutu…',
     origin: 'Menşe ülke', weight: 'Ağırlık (kg)',
@@ -38,6 +42,42 @@ function Field({ label, children }) {
   );
 }
 
+// Warranty is optional: the admin picks none / official / store (with months) or writes it.
+function WarrantyField({ t, value, onChange }) {
+  const parsed = parseWarranty(value);
+  // Only an empty 'other' needs local state; every other choice is read from the stored text.
+  const [otherOpen, setOtherOpen] = useState(false);
+  const kind = value ? parsed.kind : (otherOpen ? 'other' : 'none');
+  const emit = (next) => onChange({ target: { name: 'warranty', value: next } });
+  const pickKind = (next) => {
+    setOtherOpen(next === 'other');
+    if (next === 'none' || next === 'other') emit('');
+    else emit(warrantyValue(next, parsed.months || 12));
+  };
+  return (
+    <div className="sm:col-span-2 lg:col-span-1">
+      <Field label={t.warranty}>
+        <select value={kind} onChange={(e) => pickKind(e.target.value)} className={inputClass}>
+          <option value="none">{t.warrantyNone}</option>
+          <option value="official">{t.warrantyOfficial}</option>
+          <option value="store">{t.warrantyStore}</option>
+          <option value="other">{t.warrantyOther}</option>
+        </select>
+      </Field>
+      {(kind === 'official' || kind === 'store') && (
+        <div className="mt-3">
+          <Field label={t.months}>
+            <input type="number" min="1" max="60" value={parsed.months || ''} onChange={(e) => emit(e.target.value ? warrantyValue(kind, e.target.value) : warrantyValue(kind, 1))} className={inputClass} />
+          </Field>
+        </div>
+      )}
+      {kind === 'other' && (
+        <input type="text" value={value || ''} onChange={(e) => emit(e.target.value)} placeholder={t.warrantyHint} className={inputClass + ' mt-3'} />
+      )}
+    </div>
+  );
+}
+
 export default function DeviceSpecFields({ language, form, onChange, section }) {
   const t = COPY[language] || COPY.en;
   const isUsed = section === 'used-phones' || ['used', 'refurbished'].includes(form.condition);
@@ -48,9 +88,7 @@ export default function DeviceSpecFields({ language, form, onChange, section }) 
       <Field label={t.model}>
         <input type="text" name="model" value={form.model || ''} onChange={onChange} placeholder={t.modelHint} className={inputClass} />
       </Field>
-      <Field label={t.warranty}>
-        <input type="text" name="warranty" value={form.warranty || ''} onChange={onChange} placeholder={t.warrantyHint} className={inputClass} />
-      </Field>
+      <WarrantyField t={t} value={form.warranty} onChange={onChange} />
       {isUsed && (
         <Field label={t.batteryHealth}>
           <input type="number" min="0" max="100" name="batteryHealth" value={form.batteryHealth ?? ''} onChange={onChange} className={inputClass} />
