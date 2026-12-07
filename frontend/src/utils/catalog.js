@@ -21,12 +21,13 @@ export const phoneBrands = [
   ['Huawei', 'هواوي', /^(huawei|هواوي)(?:\s|$)/i],
   ['Samsung', 'سامسونج', /^(samsung|galaxy|سامسونج|سامسونغ|سامسون)(?:\s|$)/i],
   ['iPhone', 'آيفون', /^(apple|iphone|آيفون|ايفون)(?:\s|$)/i],
-  ['Xiaomi', 'شاومي', /^(xiaomi|redmi|poco|شاومي|شومي|ريدمي|بوكو)(?:\s|$)/i],
+  ['POCO', 'بوكو', /^(poco|بوكو)(?:\s|$)/i],
+  ['Xiaomi', 'شاومي', /^(xiaomi|redmi|شاومي|شومي|ريدمي)(?:\s|$)/i],
 ];
 
 export const showcaseBrands = [
   ['Samsung', 'samsung', 'سامسونج'], ['Apple', 'iphone', 'آيفون'],
-  ['Xiaomi', 'xiaomi', 'شاومي'], ['Huawei', 'huawei', 'هواوي'],
+  ['Xiaomi', 'xiaomi', 'شاومي'], ['POCO', 'poco', 'بوكو'],
 ];
 
 export function phoneBrand(product) {
