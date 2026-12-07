@@ -154,7 +154,7 @@ const sendEmail = async ({ to, subject, type, data }) => {
           orderIdLabel: 'رقم الطلب',
           trackingLabel: 'رقم التتبع',
           fallbackCta: 'متابعة حالة الطلب',
-          footer: 'هواتف جديدة ومستعملة مفحوصة، إكسسوارات وأجهزة بلايستيشن — بضمان وخدمة ما بعد البيع.',
+          footer: 'هواتف جديدة ومستعملة، بلايستيشن وإكسسوارات. بورصة، تركيا.',
         },
         tr: {
           intro: `${BRAND_NAME} siparişinizle ilgili yeni bir güncelleme var.`,
@@ -165,7 +165,7 @@ const sendEmail = async ({ to, subject, type, data }) => {
           orderIdLabel: 'Sipariş no',
           trackingLabel: 'Takip numarası',
           fallbackCta: 'Sipariş durumunu görüntüle',
-          footer: 'Sıfır ve test edilmiş ikinci el telefonlar, aksesuarlar ve PlayStation — garanti ve satış sonrası destekle.',
+          footer: 'Sıfır ve ikinci el telefonlar, PlayStation ve aksesuarlar. Bursa.',
         },
         en: {
           intro: `There is a new update on your ${BRAND_NAME} order.`,
@@ -176,7 +176,7 @@ const sendEmail = async ({ to, subject, type, data }) => {
           orderIdLabel: 'Order ID',
           trackingLabel: 'Tracking number',
           fallbackCta: 'View order status',
-          footer: 'New and inspected used phones, accessories and PlayStation — with warranty and after-sales support.',
+          footer: 'New and used phones, PlayStation and accessories. Bursa, Türkiye.',
         },
       }[language];
       const align = isRtl ? 'left' : 'right';

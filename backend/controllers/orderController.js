@@ -65,7 +65,7 @@ const STATUS_EMAILS = {
     delivered: {
       subject: `تم تسليم طلبك من ${BRAND_NAME}`,
       title: 'تم تسليم طلبك',
-      message: `تم تسليم طلبك بنجاح. نتمنى أن ينال الجهاز إعجابك، وفريق ${BRAND_NAME} جاهز لمساعدتك في أي وقت بخصوص الضمان أو الاستفسارات.`,
+      message: `تم تسليم طلبك. إذا كان لديك أي سؤال عن الجهاز فراسلنا على واتساب.`,
       cta: 'عرض تفاصيل الطلب',
     },
     cancelled: {
@@ -97,7 +97,7 @@ const STATUS_EMAILS = {
     delivered: {
       subject: `${BRAND_NAME} siparişiniz teslim edildi`,
       title: 'Siparişiniz teslim edildi',
-      message: `Siparişiniz başarıyla teslim edildi. Cihazınızı keyifle kullanmanızı dileriz; garanti ve tüm sorularınız için ${BRAND_NAME} ekibi her zaman yanınızda.`,
+      message: `Siparişiniz teslim edildi. Cihazla ilgili bir sorunuz olursa WhatsApp'tan yazabilirsiniz.`,
       cta: 'Sipariş detaylarını görüntüle',
     },
     cancelled: {
@@ -129,7 +129,7 @@ const STATUS_EMAILS = {
     delivered: {
       subject: `Your ${BRAND_NAME} order has been delivered`,
       title: 'Your order has been delivered',
-      message: `Your order has been delivered. We hope you enjoy your device — the ${BRAND_NAME} team is always here for warranty support and questions.`,
+      message: `Your order has been delivered. If you have any question about the device, message us on WhatsApp.`,
       cta: 'View order details',
     },
     cancelled: {

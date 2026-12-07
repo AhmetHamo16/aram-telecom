@@ -130,6 +130,19 @@ app.get('/sitemap.xml', async (req, res) => {
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>`;
+     const pages = [
+       ['/iphone-18', 'monthly', '0.8'], ['/brands', 'weekly', '0.7'], ['/about', 'monthly', '0.6'], ['/contact', 'monthly', '0.6'],
+       ...['phones', 'used-phones', 'playstation', 'tablets', 'accessories'].map((c) => [`/shop?category=${c}`, 'daily', '0.85']),
+       ...['samsung', 'iphone', 'xiaomi', 'poco'].map((b) => [`/brand/${b}`, 'weekly', '0.7']),
+     ];
+     pages.forEach(([path, freq, priority]) => {
+       xml += `
+  <url>
+    <loc>${siteUrl}${path.replace(/&/g, '&amp;')}</loc>
+    <changefreq>${freq}</changefreq>
+    <priority>${priority}</priority>
+  </url>`;
+     });
      products.forEach(p => {
        const slug = p.slug || p._id;
        const date = p.updatedAt ? p.updatedAt.toISOString().split('T')[0] : new Date().toISOString().split('T')[0];

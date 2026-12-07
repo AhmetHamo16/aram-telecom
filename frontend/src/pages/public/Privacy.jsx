@@ -149,7 +149,7 @@ const Privacy = () => {
       <section className="mt-8 rounded-xl border border-[var(--border-color)] bg-[var(--bg-card)] p-5">
         <h2 className="text-xl font-bold">{c.contact}</h2>
         <ul className="mt-3 space-y-1.5 leading-7 text-[var(--text-secondary)]">
-          <li>ARAM Telecom — {ADDRESS}</li>
+          <li>ARAM Telecom, {ADDRESS}</li>
           <li><a className="underline underline-offset-4" href={`mailto:${STORE_EMAIL}`}>{STORE_EMAIL}</a></li>
           <li dir="ltr" className="text-start"><a className="underline underline-offset-4" href={toTelUrl(STORE_PHONE)}>{formatPhone(STORE_PHONE)}</a> · <a className="underline underline-offset-4" href={toWhatsAppUrl(STORE_WHATSAPP_NUMBER)} target="_blank" rel="noreferrer">WhatsApp</a></li>
         </ul>
