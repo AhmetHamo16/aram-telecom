@@ -104,6 +104,7 @@ const contentRoutes = require('./routes/content.routes');
 const securityRoutes = require('./routes/security.routes');
 const reviewRoutes = require('./routes/review.routes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
+const cashierRoutes = require('./routes/cashier.routes');
 
 // XML Sitemap Route
 app.get('/sitemap.xml', async (req, res) => {
@@ -162,6 +163,7 @@ app.use('/api/settings', settingRoutes);
 app.use('/api/content', contentRoutes);
 app.use('/api/security', securityRoutes);
 app.use('/api/reviews', reviewRoutes);
+app.use('/api/cashier', cashierRoutes);
 app.use('/api/analytics', apiLimiter.publicWriteLimiter, analyticsRoutes);
 
 // Storefront routes (/shop, /product/:id, /admin, ...) are handled by the React app.

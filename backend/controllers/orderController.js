@@ -728,7 +728,7 @@ exports.getOrderById = async (req, res) => {
      if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
      
      // Enforce private ownership safely
-     if (req.user.role !== 'admin' && (!order.user || order.user._id.toString() !== req.user._id.toString())) {
+     if (!['admin', 'cashier'].includes(req.user.role) && (!order.user || order.user._id.toString() !== req.user._id.toString())) {
        return res.status(403).json({ success: false, message: 'User not authorized to read this order' });
      }
 

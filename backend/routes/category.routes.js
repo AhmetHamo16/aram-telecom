@@ -9,7 +9,7 @@ const {
   reorderCategories,
   toggleCategoryStatus
 } = require('../controllers/categoryController');
-const { protect } = require('../middleware/auth.middleware');
+const { protect, optionalAuth } = require('../middleware/auth.middleware');
 const { admin } = require('../middleware/admin.middleware');
 const upload = require('../middleware/upload.middleware');
 
@@ -17,11 +17,11 @@ router.route('/reorder')
   .put(protect, admin, reorderCategories);
 
 router.route('/')
-  .get(getCategories)
+  .get(optionalAuth, getCategories)
   .post(protect, admin, upload.single('image'), createCategory);
 
 router.route('/:slug')
-  .get(getCategoryBySlug);
+  .get(optionalAuth, getCategoryBySlug);
 
 router.route('/:id/toggle')
   .put(protect, admin, toggleCategoryStatus);

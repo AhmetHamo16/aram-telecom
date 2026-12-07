@@ -43,6 +43,9 @@ exports.getCategories = async (req, res) => {
     if (req.query.all !== 'true') {
       filter.isActive = true;
     }
+    // Shop-only categories are for staff screens (admin lists, cashier); the store never sees them.
+    const staff = ['admin', 'cashier'].includes(req.user?.role);
+    if (!staff || (req.query.all !== 'true' && req.query.pos !== '1')) filter.storeOnly = { $ne: true };
     const categories = await Category.find(filter).sort('orderIndex');
     res.status(200).json({ success: true, count: categories.length, data: categories });
   } catch (error) {
@@ -55,7 +58,8 @@ exports.getCategories = async (req, res) => {
 // @access  Public
 exports.getCategoryBySlug = async (req, res) => {
   try {
-    const category = await Category.findOne({ slug: req.params.slug });
+    const staff = ['admin', 'cashier'].includes(req.user?.role);
+    const category = await Category.findOne({ slug: req.params.slug, ...(!staff && { storeOnly: { $ne: true } }) });
     if (!category) return res.status(404).json({ success: false, message: 'Category not found' });
     res.status(200).json({ success: true, data: category });
   } catch (error) {

@@ -13,7 +13,8 @@ const labels = {
     cashier: 'Cashier Desk',
     pointOfSale: 'Point Of Sale',
     salesScreen: 'Sales Screen',
-    ordersScreen: 'Customer Orders',
+    ordersScreen: 'Online Orders',
+    productsScreen: 'Shop Products',
     returnToStore: 'Return To Store',
     logout: 'Logout',
     quickShift: 'Shift Control',
@@ -48,7 +49,8 @@ const labels = {
     cashier: 'مكتب الكاشير',
     pointOfSale: 'نقطة البيع',
     salesScreen: 'شاشة المبيعات',
-    ordersScreen: 'طلبات الزبائن',
+    ordersScreen: 'طلبات المتجر',
+    productsScreen: 'منتجات المحل والمخزون',
     returnToStore: 'العودة إلى المتجر',
     logout: 'تسجيل الخروج',
     quickShift: 'إدارة الوردية',
@@ -83,7 +85,8 @@ const labels = {
     cashier: 'Kasiyer Masası',
     pointOfSale: 'Satış Noktası',
     salesScreen: 'Satış Ekranı',
-    ordersScreen: 'Müşteri Siparişleri',
+    ordersScreen: 'Online Siparişler',
+    productsScreen: 'Mağaza Ürünleri ve Stok',
     returnToStore: 'Mağazaya Dön',
     logout: 'Çıkış Yap',
     quickShift: 'Vardiya Kontrolü',
@@ -343,6 +346,16 @@ const CashierLayout = () => {
             }`}
           >
             {ui.ordersScreen}
+          </Link>
+          <Link
+            to="/cashier/products"
+            className={`block rounded-2xl px-5 py-4 text-sm font-semibold transition-colors ${
+              location.pathname === '/cashier/products'
+                ? 'bg-[#5aa2ff] text-[#1d1730]'
+                : 'bg-white/10 text-[#f5f8fc] hover:bg-white/15'
+            }`}
+          >
+            {ui.productsScreen}
           </Link>
           <Link
             to="/"

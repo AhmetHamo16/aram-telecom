@@ -117,10 +117,11 @@ const productSchema = new mongoose.Schema({
     totalStock: { type: Number, default: 0, min: 0 },
     lowStockAlert: { type: Boolean, default: false },
     stockHistory: [{
-      action: { type: String, enum: ['RESTOCK', 'ADJUST', 'SALE', 'RETURN', 'INIT'] },
+      action: { type: String, enum: ['RESTOCK', 'ADJUST', 'SALE', 'RETURN', 'INIT', 'REMOVE'] },
       quantity: { type: Number },
       date: { type: Date, default: Date.now },
-      note: { type: String }
+      note: { type: String },
+      by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
     }]
   },
 
@@ -136,6 +137,9 @@ const productSchema = new mongoose.Schema({
   isActive: { type: Boolean, default: true, index: true },
   // Sold at the counter only: hidden from the online shop, still listed in the POS.
   storeOnly: { type: Boolean, default: false, index: true },
+  // Who added the product, so the owner can tell cashier additions apart.
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  createdByRole: { type: String, default: '' },
   isFeatured: { type: Boolean, default: false },
 
   rating: { type: Number, default: 0 },

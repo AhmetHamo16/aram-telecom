@@ -57,6 +57,9 @@ const AdminProfile = lazy(() => import('./pages/admin/AdminProfile'));
 const StoreSales = lazy(() => import('./pages/admin/StoreSales/StoreSales'));
 const Privacy = lazy(() => import('./pages/public/Privacy'));
 const CashierPOS = lazy(() => import('./pages/cashier/CashierPOS'));
+const CashierOrders = lazy(() => import('./pages/cashier/CashierOrders'));
+const CashierProducts = lazy(() => import('./pages/cashier/CashierProducts'));
+const StockOuts = lazy(() => import('./pages/admin/StockOuts'));
 
 const PageLoader = () => (
   <div className="flex min-h-[40vh] items-center justify-center bg-beige text-brand">
@@ -192,6 +195,7 @@ function App() {
               <Route path="products/edit/:id" element={<Suspense fallback={<PageLoader />}><EditProduct /></Suspense>} />
               <Route path="orders" element={<Suspense fallback={<PageLoader />}><OrderList /></Suspense>} />
               <Route path="store-sales" element={<Suspense fallback={<PageLoader />}><StoreSales /></Suspense>} />
+              <Route path="stock-outs" element={<Suspense fallback={<PageLoader />}><StockOuts /></Suspense>} />
               <Route path="orders/:id" element={<Suspense fallback={<PageLoader />}><OrderDetails /></Suspense>} />
               <Route path="users" element={<Suspense fallback={<PageLoader />}><UserList /></Suspense>} />
               <Route path="categories" element={<Suspense fallback={<PageLoader />}><CategoryManager /></Suspense>} />
@@ -206,6 +210,8 @@ function App() {
           <Route path="/cashier" element={<CashierRoute />}>
             <Route element={<CashierLayout />}>
               <Route index element={<Suspense fallback={<PageLoader />}><CashierPOS /></Suspense>} />
+              <Route path="orders" element={<Suspense fallback={<PageLoader />}><CashierOrders /></Suspense>} />
+              <Route path="products" element={<Suspense fallback={<PageLoader />}><CashierProducts /></Suspense>} />
             </Route>
           </Route>
 
