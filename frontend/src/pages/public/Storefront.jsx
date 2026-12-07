@@ -328,7 +328,7 @@ export default function Storefront({ storefront = false }) {
       <section className="aram-catalog text-[var(--text-primary)]">
         <div className="aram-crystal-film">
           <div className="aram-hero-stage">
-            <img className="aram-hero-phone" src="/aram-iphone18-bordo.png" alt={['', 'آيفون 18 باللون البوردو', 'iPhone 18 in Burgundy', 'iPhone 18 Bordo'][column]} width="525" height="587" fetchPriority="high" />
+            <img className="aram-hero-phone" src="/aram-iphone18-bordo.webp" alt={['', 'آيفون 18 باللون البوردو', 'iPhone 18 in Burgundy', 'iPhone 18 Bordo'][column]} width="525" height="587" fetchPriority="high" />
             <div className="aram-hero-screen" aria-hidden="true"><span className="aram-hero-screen__glow" /><strong>ARAM</strong><small>TELECOM</small></div>
           </div>
           <div className="aram-hero-copy">
@@ -357,7 +357,7 @@ export default function Storefront({ storefront = false }) {
           <h2 className="aram-stage-title">{['', 'اكتشف الماركات', 'Explore the brands', 'Markaları keşfet'][column]}</h2>
           <div className={'aram-brand-mosaic' + (accessoriesTo ? '' : ' no-accessories')}>
             <Link to="/shop?category=phones" className="aram-brand-feature">
-              <img className="aram-collection-photo" src="/aram-18-studio.jpg" width="2172" height="724" alt="" />
+              <img className="aram-collection-photo" src="/aram-18-studio.webp" width="2172" height="724" alt="" loading="lazy" />
               
               <strong>{['', 'مجموعة الهواتف', 'Phone collection', 'Telefon koleksiyonu'][column]}</strong>
               <span className="aram-brand-action">{copy[2]} <ArrowDown size={16} /></span>

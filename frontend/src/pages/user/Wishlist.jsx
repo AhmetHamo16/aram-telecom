@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import useWishlistStore from '../../store/useWishlistStore';
 import useCartStore from '../../store/cartStore';
+import usePageTitle from '../../hooks/usePageTitle';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import useLangStore from '../../store/useLangStore';
 import { resolveProductImage } from '../../utils/assets';
@@ -10,6 +11,7 @@ import { effectivePrice } from '../../utils/pricing';
 
 const Wishlist = () => {
   const language = useLangStore((state) => state.language);
+  usePageTitle({ ar: 'المفضلة', en: 'Wishlist', tr: 'Favoriler' }[language]);
   const copy = {
     en: {
       title: 'My Wishlist',

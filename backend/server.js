@@ -46,6 +46,9 @@ const storefrontDir = path.join(__dirname, '..', 'frontend', 'dist');
 const storefrontIndex = path.join(storefrontDir, 'index.html');
 const hasStorefront = fs.existsSync(storefrontIndex);
 if (hasStorefront) {
+    // Built JS/CSS under /assets have a content hash in their names, so browsers may keep them for a year;
+    // other files (images, robots.txt…) keep a short cache so changes show up quickly.
+    app.use('/assets', express.static(path.join(storefrontDir, 'assets'), { index: false, maxAge: '365d', immutable: true }));
     app.use(express.static(storefrontDir, { index: false, maxAge: '1h' }));
 }
 app.use(cors({
@@ -93,6 +96,8 @@ app.get('/readyz', (req, res) => {
     res.status(isReady ? 200 : 503).json({
         status: isReady ? 'ready' : 'not_ready',
         database: dbState,
+        // "local" means uploaded images are kept on the server's disk and are lost on redeploy.
+        imageStorage: require('./config/cloudinary').hasCloudinaryConfig ? 'cloudinary' : 'local',
         timestamp: new Date().toISOString()
     });
 });

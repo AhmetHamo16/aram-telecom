@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
 import useLightTheme from '../../hooks/useLightTheme';
+import usePageTitle from '../../hooks/usePageTitle';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
 import useTranslation from '../../hooks/useTranslation';
@@ -307,8 +308,11 @@ const AdminLayout = () => {
     if (p.includes('/profile')) return ui.profile;
     if (p.includes('/content')) return ui.content;
     if (p.includes('/security')) return ui.security;
-    return p.split('/').pop() || ui.dashboard;
+    if (p.includes('/store-sales')) return ui.storeSales;
+    if (p.includes('/stock-outs')) return ui.stockOuts;
+    return ui.dashboard;
   };
+  usePageTitle(getPageTitle());
 
   const isRtl = language === 'ar';
 

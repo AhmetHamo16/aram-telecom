@@ -4,7 +4,6 @@ import './aram-extra.css';
 import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom';
 import ScrollToTop from './components/layout/ScrollToTop';
 import { StoreContent } from './utils/storeInfo';
-import StorePolicies from './components/shared/StorePolicies';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import AdminLayout from './components/admin/AdminLayout';
@@ -29,6 +28,7 @@ const Shop = lazy(() => import('./pages/public/Shop'));
 const BrandPage = lazy(() => import('./pages/public/BrandPage'));
 const ProductDetail = lazy(() => import('./pages/public/ProductDetail'));
 const Contact = lazy(() => import('./pages/public/Contact'));
+const About = lazy(() => import('./pages/public/About'));
 const IPhone18 = lazy(() => import('./pages/public/IPhone18'));
 const NotFound = lazy(() => import('./pages/public/NotFound'));
 const Cart = lazy(() => import('./pages/public/Cart'));
@@ -135,12 +135,7 @@ function App() {
                   <Routes>
                     {/* Public Routes */}
                     <Route path="/" element={<Home storefront />} />
-                    <Route path="/about" element={<section className="mx-auto max-w-3xl px-5 py-12">
-                      <h1 className="mb-4 text-3xl font-bold">{{ar:'عن ARAM',en:'About ARAM',tr:'ARAM hakkında'}[language]}</h1>
-                      <p className="mb-6 whitespace-pre-line">{globalContent?.contactInfo?.storeIntro?.[language] || {ar:'آرام للاتصالات: هواتف جديدة، هواتف مستعملة مفحوصة، أجهزة بلايستيشن وألعاب، وإكسسوارات موبايل أصلية مع الدفع عند الاستلام.',en:'ARAM Telecom: new phones, inspected used phones, PlayStation consoles and games, and genuine mobile accessories with cash on delivery.',tr:'ARAM Telecom: yeni telefonlar, kontrol edilmiş ikinci el telefonlar, PlayStation konsol ve oyunları ile orijinal mobil aksesuarlar; kapıda ödeme ile.'}[language]}</p>
-                      <StorePolicies />
-                      <Link className="mt-6 inline-block underline" to="/contact">{{ar:'تواصل معنا',en:'Contact us',tr:'İletişim'}[language]}</Link>
-                    </section>} />
+                    <Route path="/about" element={<About />} />
                     <Route path="/contact" element={<Contact />} />
                     <Route path="/iphone-18" element={<IPhone18 />} />
                     <Route path="/privacy" element={<Suspense fallback={<PageLoader />}><Privacy /></Suspense>} />

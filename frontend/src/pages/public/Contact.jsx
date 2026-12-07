@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import useLangStore from '../../store/useLangStore';
+import usePageTitle from '../../hooks/usePageTitle';
 import { contentService } from '../../services/contentService';
 import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_EMAIL, STORE_PHONE, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL } from '../../utils/whatsapp';
 
@@ -7,6 +8,7 @@ import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_EMAIL, STORE_PHONE, STORE_I
 
 const Contact = () => {
   const language = useLangStore(state => state.language);
+  usePageTitle({ ar: 'اتصل بنا', en: 'Contact us', tr: 'İletişim' }[language]);
   const copy = {
     en: {
       title: "Contact Us",

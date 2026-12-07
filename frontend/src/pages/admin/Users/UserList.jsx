@@ -4,6 +4,7 @@ import api from '../../../services/api';
 import Loader from '../../../components/shared/Loader';
 import useTranslation from '../../../hooks/useTranslation';
 import useLangStore from '../../../store/useLangStore';
+import useCurrencyStore from '../../../store/useCurrencyStore';
 import toast from 'react-hot-toast';
 
 const uiMap = {
@@ -76,6 +77,7 @@ const uiMap = {
 };
 
 const UserList = () => {
+  const formatPrice = useCurrencyStore((state) => state.formatPrice);
   const { t } = useTranslation('admin');
   const { language } = useLangStore();
   const ui = uiMap[language] || uiMap.en;
@@ -338,7 +340,7 @@ const UserList = () => {
                       <div key={order._id} className="border p-3 rounded text-sm">
                         <div className="flex justify-between font-medium mb-2 border-b pb-1">
                           <span>{ui.orderId}: {order._id}</span>
-                          <span>${order.total.toFixed(2)}</span>
+                          <span>{formatPrice(order.total || 0)}</span>
                         </div>
                         <div className="flex justify-between text-gray-600 text-xs">
                           <span>{ui.date}: {new Date(order.createdAt).toLocaleDateString()}</span>

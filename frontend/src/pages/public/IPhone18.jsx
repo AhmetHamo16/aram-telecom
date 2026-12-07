@@ -146,7 +146,7 @@ export default function IPhone18() {
         <div className="i18-pin">
           <span className="i18-hero__num" aria-hidden="true">18</span>
           <div className="i18-hero__rise">
-            <img className="i18-hero__phone" src="/aram-iphone18-bordo.png" alt={t.alt} width="525" height="587" fetchPriority="high" />
+            <img className="i18-hero__phone" src="/aram-iphone18-bordo.webp" alt={t.alt} width="525" height="587" fetchPriority="high" />
           </div>
           <div className="i18-hero__copy">
             <h1>{t.title}</h1>
@@ -167,7 +167,7 @@ export default function IPhone18() {
       <section className="i18-camera" data-scroll="pin">
         <div className="i18-pin">
           <div className="i18-camera__frame">
-            <img src="/aram-iphone18-bordo.png" alt="" width="525" height="587" loading="lazy" />
+            <img src="/aram-iphone18-bordo.webp" alt="" width="525" height="587" loading="lazy" />
           </div>
           <div className="i18-camera__copy">
             <span>{t.cameraKicker}</span>
@@ -182,12 +182,12 @@ export default function IPhone18() {
           <h2>{t.frameTitle}</h2>
         </div>
         <div className="i18-frame__media">
-          <img src="/aram-frame-detail.jpg" alt="" width="2172" height="724" loading="lazy" />
+          <img src="/aram-frame-detail.webp" alt="" width="2172" height="724" loading="lazy" />
         </div>
       </section>
 
       <section className="i18-studio" data-scroll="pass">
-        <img src="/aram-18-studio.jpg" alt="" width="2172" height="724" loading="lazy" />
+        <img src="/aram-18-studio.webp" alt="" width="2172" height="724" loading="lazy" />
         <div className="i18-studio__copy" data-reveal>
           <span>{t.studioKicker}</span>
           <h2>{t.studioTitle}</h2>

@@ -304,7 +304,9 @@ const ProductDetail = () => {
         }
         
       } catch (error) {
-        console.error("Error fetching product", error);
+        // Clear the previous product so a missing one shows "not found" instead of the last page.
+        setProduct(null);
+        if (error?.response?.status !== 404) console.error("Error fetching product", error);
       } finally {
         setLoading(false);
       }
@@ -390,7 +392,14 @@ const ProductDetail = () => {
   }, [product, resolveAssetUrl, language]);
 
   if (loading) return <Loader />;
-  if (!product) return <div className="text-center py-20 text-xl font-serif">{ui.notFound}</div>;
+  if (!product) return (
+    <div className="px-5 py-20 text-center">
+      <p className="mb-6 font-serif text-xl">{ui.notFound}</p>
+      <Link to="/shop" className="inline-block rounded-full bg-[#0f2a4d] px-6 py-3 text-sm font-semibold text-white">
+        {{ ar: 'تصفّح المتجر', en: 'Browse the shop', tr: 'Mağazaya göz at' }[language] || 'Browse the shop'}
+      </Link>
+    </div>
+  );
 
   // Extract multilingual fields
   const name = product.name?.[language] || product.name?.en || 'Unknown';

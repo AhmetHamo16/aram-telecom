@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Loader from '../../components/shared/Loader';
 import { orderService } from '../../services/orderService';
 import useLangStore from '../../store/useLangStore';
+import useCurrencyStore from '../../store/useCurrencyStore';
 import { resolveAssetUrl, resolveProductImage } from '../../utils/assets';
 import { toWhatsAppUrl } from '../../utils/whatsapp';
 
@@ -73,6 +74,7 @@ const copyMap = {
 };
 
 const Orders = () => {
+  const formatPrice = useCurrencyStore((state) => state.formatPrice);
   const { language } = useLangStore();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -138,7 +140,7 @@ const Orders = () => {
                   )}
                 </div>
                 <div className="flex flex-col items-end gap-3 text-right">
-                  <p className="text-lg font-medium text-brand">${order.total?.toFixed(2)}</p>
+                  <p className="text-lg font-medium text-brand">{formatPrice(order.total || 0)}</p>
                   <button
                     onClick={() => window.open(toWhatsAppUrl('05057777723', `I need help with my order #${order._id}`), '_blank')}
                     className="flex items-center gap-1.5 rounded-full border border-green-200 px-3 py-1.5 text-xs font-medium text-[#25D366] transition-colors hover:bg-green-50 hover:text-[#128C7E]"

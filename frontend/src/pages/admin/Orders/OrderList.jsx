@@ -194,6 +194,17 @@ const OrderList = () => {
     en: { selected: 'selected', items: 'items', total: (n) => `Total orders: ${n}`, page: (p, n) => `Page ${p} of ${n}`, orderCol: 'Order / customer', dateCol: 'Date', statusCol: 'Status', label: 'Shipping label', order: 'Order', guest: 'Guest', noEmail: 'No email', noPhone: 'No phone' },
     tr: { selected: 'seçili', items: 'ürün', total: (n) => `Toplam sipariş: ${n}`, page: (p, n) => `Sayfa ${p} / ${n}`, orderCol: 'Sipariş / müşteri', dateCol: 'Tarih', statusCol: 'Durum', label: 'Kargo etiketi', order: 'Sipariş', guest: 'Misafir', noEmail: 'E-posta yok', noPhone: 'Telefon yok' },
   }[language] || {};
+  const modalText = {
+    ar: { status: 'حالة الدفع', method: 'طريقة الدفع', total: 'المبلغ الإجمالي', tracking: 'رقم التتبع', qty: 'الكمية',
+      payment: { paid: 'مدفوع', pending: 'غير مدفوع', pending_payment: 'بانتظار الدفع', failed: 'فشل', refunded: 'مسترجع' },
+      methods: { cod: 'الدفع عند الاستلام', cash: 'نقدًا', card: 'بطاقة', mixed: 'مختلط', bank_transfer: 'تحويل بنكي' } },
+    tr: { status: 'Ödeme durumu', method: 'Ödeme yöntemi', total: 'Toplam tutar', tracking: 'Takip no', qty: 'Adet',
+      payment: { paid: 'Ödendi', pending: 'Ödenmedi', pending_payment: 'Ödeme bekleniyor', failed: 'Başarısız', refunded: 'İade edildi' },
+      methods: { cod: 'Kapıda ödeme', cash: 'Nakit', card: 'Kart', mixed: 'Karışık', bank_transfer: 'Havale' } },
+    en: { status: 'Payment status', method: 'Payment method', total: 'Total amount', tracking: 'Tracking', qty: 'Qty',
+      payment: { paid: 'Paid', pending: 'Unpaid', pending_payment: 'Awaiting payment', failed: 'Failed', refunded: 'Refunded' },
+      methods: { cod: 'Cash on delivery', cash: 'Cash', card: 'Card', mixed: 'Mixed', bank_transfer: 'Bank transfer' } },
+  }[language] || {};
   const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const resolveOrderItemImage = (item) => resolveSharedAssetUrl(
     item?.image || item?.product?.images?.[0]?.url || item?.product?.images?.[0],
@@ -516,10 +527,9 @@ const OrderList = () => {
               disabled={selectedIds.length === 0}
             >
               <option value="">-- {language === 'ar' ? 'تحديث جماعي للحالة' : language === 'tr' ? 'Toplu Durum Güncelle' : 'Bulk Status Update'} --</option>
-              <option value="pending">{getStatusLabel('pending')}</option>
+              {/* Same steps the server accepts: new → confirmed → shipped → delivered, or cancelled. */}
               <option value="confirmed">{getStatusLabel('confirmed')}</option>
-              <option value="processing">{getStatusLabel('processing')}</option>
-              <option value="out_for_delivery">{getStatusLabel('out_for_delivery')}</option>
+              <option value="shipped">{getStatusLabel('shipped')}</option>
               <option value="delivered">{getStatusLabel('delivered')}</option>
               <option value="cancelled">{getStatusLabel('cancelled')}</option>
             </select>
@@ -544,7 +554,7 @@ const OrderList = () => {
 
         {/* Quick Filter Tabs */}
         <div className="flex border-b border-gray-100 bg-gray-50 overflow-x-auto">
-          {['All', 'pending_payment', 'pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered', 'cancelled'].map(tab => (
+          {['All', 'pending', 'confirmed', 'shipped', 'delivered', 'returned', 'cancelled'].map(tab => (
             <button
               key={tab}
               onClick={() => { setStatusFilter(tab); setPage(1); }}
@@ -623,7 +633,7 @@ const OrderList = () => {
                          </select>
                          
                          <div className="flex flex-col items-center gap-2 mt-2 w-full justify-end">
-                           <button onClick={(e) => openModal(order._id, e)} className="bg-brand text-white w-full px-3 py-1.5 rounded-sm hover:bg-gold text-xs font-bold uppercase tracking-wider shadow-sm transition-colors text-center">
+                           <button onClick={(e) => { e.stopPropagation(); fetchOrderDetails(order._id); }}className="bg-brand text-white w-full px-3 py-1.5 rounded-sm hover:bg-gold text-xs font-bold uppercase tracking-wider shadow-sm transition-colors text-center">
                              {language === 'ar' ? 'عرض سريع' : language === 'tr' ? 'Hızlı Görünüm' : 'Quick View'}
                            </button>
                            <button onClick={(e) => { e.stopPropagation(); window.open(`/admin/orders/${order._id}?print=true`, '_blank'); }} className="bg-gray-800 text-white w-full px-3 py-1.5 rounded-sm hover:bg-black text-xs font-bold uppercase tracking-wider shadow-sm transition-colors text-center">
@@ -678,7 +688,7 @@ const OrderList = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm" onClick={closeModal}>
           <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <div className="flex justify-between items-center p-6 border-b border-gray-100 sticky top-0 bg-white z-10">
-              <h2 className="text-2xl font-serif text-brand">Order #{selectedOrder?._id}</h2>
+              <h2 className="text-2xl font-serif text-brand" dir="ltr">{selectedOrder?.invoiceNumber || (selectedOrder?._id ? `#${String(selectedOrder._id).slice(-8)}` : '')}</h2>
               <button onClick={closeModal} className="text-gray-500 hover:text-black">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12"></path></svg>
               </button>
@@ -695,9 +705,9 @@ const OrderList = () => {
                     <div className="flex flex-col md:flex-row justify-between items-center gap-4 relative">
                       <div className="absolute left-[50%] md:left-0 md:top-1/2 md:-translate-y-1/2 h-full md:h-1 w-1 md:w-full bg-gray-200 -z-10"></div>
                       
-                      {['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered'].map((step, idx) => {
-                        const statusOrder = ['pending', 'confirmed', 'processing', 'out_for_delivery', 'delivered'];
-                        const currentStatus = selectedOrder.status === 'shipped' ? 'out_for_delivery' : selectedOrder.status;
+                      {['pending', 'confirmed', 'shipped', 'delivered'].map((step, idx) => {
+                        const statusOrder = ['pending', 'confirmed', 'shipped', 'delivered'];
+                        const currentStatus = { processing: 'confirmed', out_for_delivery: 'shipped', returned: 'delivered' }[selectedOrder.status] || selectedOrder.status;
                         const currentStatusIdx = statusOrder.indexOf(currentStatus);
                         const isCompleted = currentStatusIdx >= idx;
                         const isCancelled = selectedOrder.status === 'cancelled';
@@ -744,15 +754,15 @@ const OrderList = () => {
                     <div className="bg-gray-50 p-4 rounded">
                       <h4 className="font-bold text-sm text-gray-700 uppercase mb-3">{uiText.paymentInfo}</h4>
                       <p className="text-sm flex items-center gap-2">
-                        <strong>Status:</strong> 
+                        <strong>{modalText.status}:</strong>
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase ${selectedOrder.payment?.status === 'paid' ? 'bg-green-100 text-green-800' : 'bg-red-50 text-red-800'}`}>
-                          {selectedOrder.payment?.status}
+                          {modalText.payment[selectedOrder.payment?.status] || selectedOrder.payment?.status}
                         </span>
                       </p>
-                      <p className="text-sm mt-2"><strong>Method:</strong> {selectedOrder.payment?.method?.toUpperCase()}</p>
-                      <p className="text-sm mt-2"><strong>Total Amount:</strong> <span className="font-bold border-b border-gray-300 pb-0.5">{formatPrice(selectedOrder.totalAmount || selectedOrder.total || 0)}</span></p>
+                      <p className="text-sm mt-2"><strong>{modalText.method}:</strong> {modalText.methods[selectedOrder.payment?.method] || selectedOrder.payment?.method}</p>
+                      <p className="text-sm mt-2"><strong>{modalText.total}:</strong> <span className="font-bold border-b border-gray-300 pb-0.5">{formatPrice(selectedOrder.totalAmount || selectedOrder.total || 0)}</span></p>
                       {selectedOrder.trackingNumber && (
-                        <p className="text-sm mt-2"><strong>Tracking:</strong> {selectedOrder.trackingNumber}</p>
+                        <p className="text-sm mt-2"><strong>{modalText.tracking}:</strong> {selectedOrder.trackingNumber}</p>
                       )}
                     </div>
                   </div>
@@ -769,10 +779,10 @@ const OrderList = () => {
                             )}
                             <div>
                               <p className="font-bold text-brand">{item.name}</p>
-                              <p className="text-xs text-gray-500">Qty: {item.quantity} | {item.color && `Color: ${item.color}`} {item.size && `Size: ${item.size}`}</p>
+                              <p className="text-xs text-gray-500">{modalText.qty}: {item.quantity}{item.color ? ` · ${item.color}` : ''}{item.size && item.size !== 'Standard' ? ` · ${item.size}` : ''}</p>
                             </div>
                           </div>
-                          <p className="font-bold">${((item.price || item.product?.price) * item.quantity).toFixed(2)}</p>
+                          <p className="font-bold">{formatPrice((item.price || item.product?.price || 0) * item.quantity)}</p>
                         </div>
                       ))}
                     </div>

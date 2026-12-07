@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import useCartStore from '../../store/cartStore';
 import useLangStore from '../../store/useLangStore';
+import usePageTitle from '../../hooks/usePageTitle';
 import { translations } from '../../i18n/translations';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import { resolveProductImage } from '../../utils/assets';
@@ -13,6 +14,7 @@ import { optionSize } from '../../utils/catalog';
 const Cart = () => {
   const { items: cartItems, updateQuantity, removeItem, getTotal } = useCartStore();
   const { language } = useLangStore();
+  usePageTitle({ ar: 'السلة', en: 'Cart', tr: 'Sepet' }[language]);
   const formatPrice = useCurrencyStore(state => state.formatPrice);
   const t = translations[language].cart;
   const copy = {
