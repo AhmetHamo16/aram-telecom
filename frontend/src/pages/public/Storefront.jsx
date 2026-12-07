@@ -14,6 +14,7 @@ import { settingsService } from '../../services/settingsService';
 import { resolveProductImage } from '../../utils/assets';
 import { sections, spriteCells, sectionImages, catalogSection, phoneBrands, phoneBrand, showcaseBrands } from '../../utils/catalog';
 import { effectivePrice } from '../../utils/pricing';
+import { useFilledSections, rememberSections, hasSection, accessoriesLink } from '../../store/useCatalogSections';
 
 const PAGE_LOADED_AT = Date.now();
 
@@ -262,6 +263,8 @@ export default function Storefront({ storefront = false }) {
   const column = { ar: 1, en: 2, tr: 3 }[language] || 1;
   const [params, setParams] = useSearchParams();
   const [rows, setRows] = useState(null);
+  const filled = useFilledSections();
+  const accessoriesTo = accessoriesLink(filled);
   const [failed, setFailed] = useState(false);
   const [sort, setSort] = useState('');
   const [priceRange, setPriceRange] = useState([0, Infinity]);
@@ -283,7 +286,9 @@ export default function Storefront({ storefront = false }) {
   useEffect(() => {
     let active = true;
     productService.getProducts({ limit: 1000 }).then(result => {
-      if (active) setRows(Array.isArray(result.data) ? result.data : result.data?.data || []);
+      const list = Array.isArray(result.data) ? result.data : result.data?.data || [];
+      if (active) setRows(list);
+      rememberSections(list);
     }).catch(() => { if (active) setFailed(true); });
     return () => { active = false; };
   }, []);
@@ -330,7 +335,7 @@ export default function Storefront({ storefront = false }) {
             <span>{['', 'اطلب أونلاين وادفع عند الاستلام، أو تواصل معنا مباشرة عبر واتساب.', 'Order online and pay on delivery, or talk to us directly on WhatsApp.', 'Online sipariş verin, kapıda ödeyin ya da WhatsApp üzerinden bize yazın.'][column]}</span>
             <div>
               <Link to="/shop" className="aram-hero-primary">{['', 'تسوّق الآن', 'Shop now', 'Alışverişe başla'][column]}</Link>
-              <Link to="/shop?category=used-phones" className="aram-hero-secondary">{['', 'هواتف مستعملة', 'Used phones', 'İkinci el telefonlar'][column]}</Link>
+              {hasSection(filled, 'used-phones') && <Link to="/shop?category=used-phones" className="aram-hero-secondary">{['', 'هواتف مستعملة', 'Used phones', 'İkinci el telefonlar'][column]}</Link>}
               <Link to="/iphone-18" className="aram-hero-secondary">{['', 'اكتشف آيفون 18', 'Discover iPhone 18', 'iPhone 18’i keşfet'][column]}</Link>
             </div>
           </div>
@@ -355,14 +360,14 @@ export default function Storefront({ storefront = false }) {
               <strong>{['', 'مجموعة الهواتف', 'Phone collection', 'Telefon koleksiyonu'][column]}</strong>
               <span className="aram-brand-action">{copy[2]} <ArrowDown size={16} /></span>
             </Link>
-            <Link to="/shop?category=accessories" className="aram-brand-feature is-accessories">
+            {accessoriesTo && <Link to={accessoriesTo} className="aram-brand-feature is-accessories">
               <span className="aram-acc-shots" aria-hidden="true">
                 <i className="acc-audio" /><i className="acc-charger" /><i className="acc-power" /><i className="acc-case" />
               </span>
               
               <strong>{['', 'الإكسسوارات', 'Accessories', 'Aksesuarlar'][column]}</strong>
               <span className="aram-brand-action">{['', 'سماعات، شواحن، أغطية', 'Audio, chargers, cases', 'Kulaklık, şarj, kılıf'][column]} <ArrowDown size={16} /></span>
-            </Link>
+            </Link>}
             {showcaseBrands.map(([name, brand, ar]) => (
               <Link key={brand} className={'aram-brand-tile tile-' + brand} to={'/brand/' + brand}>
                 <img className="aram-brand-photo" src={'/aram-brand-' + brand + '.jpg'} alt="" width="768" height="512" loading="lazy" />

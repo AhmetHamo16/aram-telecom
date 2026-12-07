@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import useLangStore from '../../store/useLangStore';
+import { useFilledSections, hasSection, accessoriesLink } from '../../store/useCatalogSections';
 import { contentService } from '../../services/contentService';
 import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_WHATSAPP_NUMBER, STORE_EMAIL, STORE_PHONE, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL } from '../../utils/whatsapp';
 
@@ -31,6 +32,8 @@ const TEXT = {
 const Footer = () => {
   const { language } = useLangStore();
   const t = TEXT[language] || TEXT.tr;
+  const filled = useFilledSections();
+  const accessoriesTo = accessoriesLink(filled);
   const [content, setContent] = React.useState(null);
   React.useEffect(() => {
     contentService.getContent().then((r) => setContent(r.data)).catch(() => {});
@@ -47,11 +50,9 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   const shopLinks = [
-    ['/shop?category=phones', t.phones],
-    ['/shop?category=used-phones', t.used],
-    ['/shop?category=playstation', t.playstation],
-    ['/shop?category=tablets', t.tablets],
-    ['/shop?category=accessories', t.accessories],
+    ...[['phones', t.phones], ['used-phones', t.used], ['playstation', t.playstation], ['tablets', t.tablets]]
+      .filter(([slug]) => hasSection(filled, slug)).map(([slug, label]) => [`/shop?category=${slug}`, label]),
+    ...(accessoriesTo ? [[accessoriesTo, t.accessories]] : []),
     ['/shop?offers=1', t.offers],
   ];
   const infoLinks = [

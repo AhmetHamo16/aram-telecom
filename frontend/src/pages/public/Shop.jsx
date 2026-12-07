@@ -14,6 +14,7 @@ import ShopFilters from '../../components/product/ShopFilters';
 import ShopItem from '../../components/product/ShopItem';
 import ProductComparison from '../../components/product/ProductComparison';
 import useLangStore from '../../store/useLangStore';
+import {useFilledSections,rememberSections,hasSection} from '../../store/useCatalogSections';
 import './shop.css';
 
 const PAGE_SIZE=24;
@@ -25,11 +26,12 @@ export default function Shop(){
   const [load,setLoad]=useState({status:'loading',items:[]}),[attempt,retry]=useState(0);
   const [compared,setCompared]=useState([]),[draft,setDraft]=useState(null);
   const dialog=useRef(null);
+  const filled=useFilledSections();
   useEffect(()=>{
     const controller=new AbortController();
     productService.getProducts({catalog:1},{signal:controller.signal,timeout:15000}).then(result=>{
       if(!Array.isArray(result.data))throw Error('Invalid catalog response');
-      if(!controller.signal.aborted)setLoad({status:'ready',items:result.data});
+      if(!controller.signal.aborted)setLoad({status:'ready',items:result.data});rememberSections(result.data);
     }).catch(()=>{if(!controller.signal.aborted)setLoad({status:'error',items:[]});});
     return ()=>controller.abort();
   },[attempt]);
@@ -51,7 +53,7 @@ export default function Shop(){
   const chips=[...q].filter(([k])=>filterKeys.includes(k));
   return <section className="shop-page"><div className="shop-wrap"><nav className="shop-crumb" aria-label={t.home}><Link to="/">{t.home}</Link> / <Link to="/shop">{t.shop}</Link>{section&&' / '+title}</nav>
     <header className="shop-heading"><h1>{title}</h1>{load.status==='ready'&&<span>{productCount(items.length,language,t.products)}</span>}</header>
-    <nav className="shop-circles" aria-label={t.categories}>{[['',t.all,t.all,t.all],...sections].map((row)=><Link key={row[0]} to={row[0]?'/shop?category='+row[0]:'/shop'} aria-current={section===row[0]?'page':undefined}><SectionImage slug={row[0]}/>{row[col]}</Link>)}</nav>
+    <nav className="shop-circles" aria-label={t.categories}>{[['',t.all,t.all,t.all],...sections.filter(row=>row[0]===section||hasSection(filled,row[0]))].map((row)=><Link key={row[0]} to={row[0]?'/shop?category='+row[0]:'/shop'} aria-current={section===row[0]?'page':undefined}><SectionImage slug={row[0]}/>{row[col]}</Link>)}</nav>
     {(!section||section==='phones')&&<nav className="shop-brandstrip" aria-label={t.brands}>{showcaseBrands.map(([en,k,ar])=><button key={k} aria-pressed={q.getAll('brand').includes(k)} onClick={()=>setQ(toggled(q,'brand',k))}>{language==='ar'?ar:en}</button>)}</nav>}
     <div className="shop-layout"><aside className="shop-sidebar"><h2>{t.filters}</h2><ShopFilters items={items} q={q} commit={setQ} t={t} brands={brands}/></aside>
     <section className="shop-results" aria-label={t.products}><div className="shop-tools">

@@ -5,6 +5,7 @@ import useCartStore from '../../store/cartStore';
 import useWishlistStore from '../../store/useWishlistStore';
 import useTranslation from '../../hooks/useTranslation';
 import { productService } from '../../services/productService';
+import { useFilledSections, hasSection, accessoriesLink } from '../../store/useCatalogSections';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import useDarkMode from '../../hooks/useDarkMode';
 import { shopCopy } from '../../i18n/shop';
@@ -38,6 +39,8 @@ const Navbar = () => {
   }, []);
 
   const inShop=location.pathname==='/shop';
+  const filled = useFilledSections();
+  const accessoriesTo = accessoriesLink(filled);
   const shopText=shopCopy[language]||shopCopy.en;
   const cartPopover=React.useRef(null);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
@@ -186,7 +189,7 @@ const Navbar = () => {
           <div className="hidden md:flex items-center gap-3 xl:gap-6 font-semibold">
             <Link to="/shop">{t.shop}</Link>
             {!inShop && showcaseBrands.map(([name, key, ar]) => <Link key={key} className="hidden xl:inline hover:underline" to={'/brand/' + key}>{language === 'ar' ? ar : name}</Link>)}
-            {inShop ? <Link to="/about">{copy.about}</Link> : <Link to="/shop?category=accessories">{{ar:'إكسسوارات',en:'Accessories',tr:'Aksesuarlar'}[language]}</Link>}
+            {inShop || !accessoriesTo ? <Link to="/about">{copy.about}</Link> : <Link to={accessoriesTo}>{{ar:'إكسسوارات',en:'Accessories',tr:'Aksesuarlar'}[language]}</Link>}
           </div>
 
           {/* Icons Grid (Strict shrink-0 to preserve hitboxes) */}
@@ -412,8 +415,8 @@ const Navbar = () => {
           <Link to="/categories" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{t.categories || 'Categories'}</Link>
           <Link to="/shop?offers=1" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'العروض والخصومات', en: 'Deals & discounts', tr: 'Fırsatlar ve indirimler' })[language] || 'Deals & discounts'}</Link>
           <Link to="/brands" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'الماركات', en: 'Brands', tr: 'Markalar' })[language] || ({ ar: 'الماركات', en: 'Brands', tr: 'Markalar' }).en}</Link>
-          <Link to="/shop?category=playstation" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'بلايستيشن وألعاب', en: 'PlayStation & gaming', tr: 'PlayStation ve oyun' })[language] || ({ ar: 'بلايستيشن وألعاب', en: 'PlayStation & gaming', tr: 'PlayStation ve oyun' }).en}</Link>
-          <Link to="/shop?category=used-phones" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'هواتف مستعملة', en: 'Used phones', tr: 'İkinci el telefonlar' })[language] || ({ ar: 'هواتف مستعملة', en: 'Used phones', tr: 'İkinci el telefonlar' }).en}</Link>
+          {hasSection(filled, 'playstation') && <Link to="/shop?category=playstation" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'بلايستيشن وألعاب', en: 'PlayStation & gaming', tr: 'PlayStation ve oyun' })[language] || ({ ar: 'بلايستيشن وألعاب', en: 'PlayStation & gaming', tr: 'PlayStation ve oyun' }).en}</Link>}
+          {hasSection(filled, 'used-phones') && <Link to="/shop?category=used-phones" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-transparent px-3 py-3 text-brand transition-colors font-medium text-lg hover:border-[#cadcf0] hover:bg-white/65 hover:text-gold">{({ ar: 'هواتف مستعملة', en: 'Used phones', tr: 'İkinci el telefonlar' })[language] || ({ ar: 'هواتف مستعملة', en: 'Used phones', tr: 'İkinci el telefonlar' }).en}</Link>}
           
           <div className="border-t border-gray-100 dark:border-gray-800 my-2"></div>
           
