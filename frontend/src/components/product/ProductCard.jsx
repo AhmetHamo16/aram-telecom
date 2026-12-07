@@ -5,31 +5,11 @@ import { Heart, ShoppingCart, Eye } from 'lucide-react';
 import useTranslation from '../../hooks/useTranslation';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import useWishlistStore from '../../store/useWishlistStore';
-import useCartStore from '../../store/cartStore';
 import { getAvailableStock, getStockLevel } from '../../utils/stock';
 import { getProductFallbackImage, resolveProductImage } from '../../utils/assets';
 import { isUsedCondition } from '../../utils/catalog';
-
-// Common color names (English, Arabic, Turkish) -> swatch color. Unknown names are not drawn.
-const SWATCHES = {
-  black: '#111827', 'أسود': '#111827', siyah: '#111827', 'midnight': '#1f2937', 'graphite': '#3f3f46',
-  white: '#f9fafb', 'أبيض': '#f9fafb', beyaz: '#f9fafb', 'starlight': '#f3efe6',
-  blue: '#2563eb', 'أزرق': '#2563eb', mavi: '#2563eb', navy: '#1e3a8a',
-  red: '#dc2626', 'أحمر': '#dc2626', kirmizi: '#dc2626', 'kırmızı': '#dc2626',
-  green: '#16a34a', 'أخضر': '#16a34a', yesil: '#16a34a', 'yeşil': '#16a34a',
-  gold: '#d4a64a', 'ذهبي': '#d4a64a', altin: '#d4a64a', 'altın': '#d4a64a',
-  silver: '#c0c4cc', 'فضي': '#c0c4cc', gumus: '#c0c4cc', 'gümüş': '#c0c4cc',
-  gray: '#9ca3af', grey: '#9ca3af', 'رمادي': '#9ca3af', gri: '#9ca3af', titanium: '#a8a29e', 'تيتانيوم': '#a8a29e',
-  purple: '#7c3aed', 'بنفسجي': '#7c3aed', mor: '#7c3aed', lavender: '#c4b5fd',
-  pink: '#ec4899', 'وردي': '#ec4899', pembe: '#ec4899',
-  orange: '#f97316', 'برتقالي': '#f97316', turuncu: '#f97316',
-  yellow: '#facc15', 'أصفر': '#facc15', sari: '#facc15', 'sarı': '#facc15',
-  brown: '#92400e', 'بني': '#92400e', kahverengi: '#92400e',
-};
-const swatchOf = (name) => {
-  const key = String(name || '').trim().toLowerCase();
-  return SWATCHES[key] || SWATCHES[key.split(/\s+/).pop()] || null;
-};
+import { swatchOf } from '../../utils/swatches';
+import useQuickAdd from './QuickAdd';
 
 const COPY = {
   ar: { add: 'أضف للسلة', choose: 'اختر الخيارات', details: 'عرض التفاصيل', inStock: 'متوفر', low: (n) => `متبقي ${n} فقط`, out: 'غير متوفر حاليًا', soon: 'قريبًا', added: 'تمت الإضافة إلى السلة', wish: 'إضافة إلى المفضلة', wishAdded: 'تمت الإضافة إلى المفضلة', used: 'مستعمل', isNew: 'جديد', best: 'الأكثر طلبًا' },
@@ -41,7 +21,6 @@ const ProductCard = ({ product }) => {
   const { language } = useTranslation('product');
   const t = COPY[language] || COPY.en;
   const formatPrice = useCurrencyStore((state) => state.formatPrice);
-  const addItem = useCartStore((state) => state.addItem);
   const toggleWishlistItem = useWishlistStore((state) => state.toggleItem);
   const isSaved = useWishlistStore((state) => state.items.some((item) => (item._id || item.id) === (product._id || product.id)));
 
@@ -58,7 +37,6 @@ const ProductCard = ({ product }) => {
   const price = hasDiscount ? product.salePrice : product.price;
   const discountPct = hasDiscount ? Math.round(100 - (product.salePrice / product.price) * 100) : 0;
   const variants = product.variants || [];
-  const needsChoice = variants.length > 1;
 
   const colors = [...new Set([...variants.map((v) => v.color), ...(product.availableColors || [])].map((c) => String(c || '').trim()).filter(Boolean))]
     .map((c) => ({ name: c, color: swatchOf(c) }))
@@ -70,12 +48,7 @@ const ProductCard = ({ product }) => {
     : (product.badges?.includes('Featured') || product.isFeatured) ? { text: t.best, cls: 'is-best' }
     : null;
 
-  const addToCart = () => {
-    const variant = variants.find((v) => v.stock > 0);
-    const variantPrice = variant ? (variant.salePrice || variant.price || price) : price;
-    addItem(variant ? { ...product, selectedVariant: variant, selectedColor: variant.color, size: variant.size, price: variantPrice, _variantId: variant._id } : { ...product, price }, 1, variant?.color || null);
-    toast.success(t.added, { duration: 1800 });
-  };
+  const quick = useQuickAdd(product, language);
 
   const toggleWishlist = () => {
     toggleWishlistItem(product);
@@ -121,11 +94,10 @@ const ProductCard = ({ product }) => {
         <div className="aram-card-actions">
           {stockLevel === 'out' ? (
             <button type="button" className="aram-card-buy" disabled><ShoppingCart size={17} />{t.soon}</button>
-          ) : needsChoice ? (
-            <Link to={path} className="aram-card-buy"><ShoppingCart size={17} />{t.choose}</Link>
           ) : (
-            <button type="button" className="aram-card-buy" onClick={addToCart}><ShoppingCart size={17} />{t.add}</button>
+            <button type="button" className="aram-card-buy" onClick={quick.add} aria-haspopup={quick.needsChoice ? 'dialog' : undefined}><ShoppingCart size={17} />{t.add}</button>
           )}
+          {quick.picker}
           <Link to={path} className="aram-card-more"><Eye size={17} />{t.details}</Link>
         </div>
       </div>

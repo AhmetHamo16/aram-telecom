@@ -532,7 +532,7 @@ const ProductDetail = () => {
     <div className="max-w-7xl mx-auto px-4 pb-28 pt-10 sm:px-6 sm:py-16 lg:px-8">
       
       {/* Breadcrumb */}
-      <nav className="text-sm mb-8 text-gray-500 flex items-center gap-2">
+      <nav className="text-sm mb-8 text-gray-500 dark:text-[#a9bbd3] flex items-center gap-2">
         <Link to="/" className="hover:text-black transition-colors">{ui.home}</Link>
         <span>&gt;</span>
         <Link to="/shop" className="hover:text-black transition-colors">{ui.shop}</Link>
@@ -543,7 +543,7 @@ const ProductDetail = () => {
       <div className="flex flex-col md:flex-row gap-12 lg:gap-20">
         
         {/* Image Gallery */}
-        <div className="w-full md:w-1/2 flex flex-col-reverse md:flex-row gap-4 relative">
+        <div className="w-full md:w-1/2 flex flex-col-reverse md:flex-row gap-4 relative md:self-start md:sticky md:top-28">
           <div className="flex md:flex-col gap-4 overflow-x-auto md:w-24 shrink-0 custom-scrollbar">
             {product.images?.map((img, idx) => {
               const src = resolveAssetUrl(img);
@@ -753,19 +753,19 @@ const ProductDetail = () => {
                  navigator.clipboard.writeText(window.location.href);
                  toast.success(ui.copied);
               }} 
-              className="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-gray-500 hover:text-brand transition-colors"
+              className="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-gray-500 dark:text-[#a9bbd3] hover:text-brand transition-colors"
             >
                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"></path></svg>
                {ui.share}
             </button>
             
-            <a href={toWhatsAppUrl(storeWhatsApp, whatsappOrderMessage)} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-[#25D366] hover:text-[#128C7E] transition-colors">
+            <a href={toWhatsAppUrl(storeWhatsApp, whatsappOrderMessage)} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-xs uppercase tracking-widest font-bold text-[#128C4A] dark:text-[#4ade80] hover:text-[#0b6b38] transition-colors">
                {ui.whatsapp}
             </a>
           </div>
 
           {/* Stock Display */}
-          <div className="mb-6 flex flex-col gap-3 rounded-[28px] border border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] p-4 text-start shadow-[0_16px_34px_rgba(25,58,99,0.06)] sm:p-5">
+          <div className="mb-6 flex flex-col gap-3 rounded-[28px] border border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] dark:bg-none dark:bg-[#0f2440] dark:border-[#2c4669] p-4 text-start shadow-[0_16px_34px_rgba(25,58,99,0.06)] sm:p-5">
             <span className={`text-sm font-medium ${canPurchase ? 'text-green-600' : 'text-red-500'}`}>
               {canPurchase ? ({ ar: `متوفر · ${availableStock} قطعة`, en: `${availableStock} in stock`, tr: `Stokta · ${availableStock} adet` }[language] || `${availableStock} in stock`) : stockMessages.backSoon}
             </span>
@@ -807,7 +807,7 @@ const ProductDetail = () => {
                     disabled={v.stock <= 0}
                     aria-pressed={selectedVariant?._id === v._id}
                     onClick={() => { setSelectedVariant(v); setQuantity(1); }}
-                    className={`border px-4 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${selectedVariant?._id === v._id ? 'border-brand bg-brand text-white' : 'border-gray-300 text-gray-700 hover:border-gray-500'}`}
+                    className={`border px-4 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${selectedVariant?._id === v._id ? 'border-brand bg-brand text-white' : 'border-gray-300 text-gray-700 hover:border-gray-500 dark:border-[#3b5a85] dark:text-[#cadcf0]'}`}
                   >
                     {v.color} · {v.size}{v.stock <= 0 ? ' (0)' : ''}
                   </button>
@@ -817,16 +817,16 @@ const ProductDetail = () => {
           )}
 
           <div className="mb-10 rounded-[30px] border border-[#cadcf0] bg-white/92 p-4 shadow-[0_18px_40px_rgba(25,58,99,0.07)] sm:p-5">
-          <div className="flex flex-col gap-4 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             {/* Quantity Selector */}
             <div className="flex w-full items-center justify-between rounded-[1.35rem] border border-[#cadcf0] bg-[#f8fbff] sm:w-fit sm:justify-start sm:rounded-full">
-              <button onClick={decrement} className="px-5 py-3 text-[#235397] transition-colors hover:bg-[#eef5fc]">-</button>
+              <button onClick={decrement} className="px-5 py-3 text-[#235397] dark:text-[#cadcf0] transition-colors hover:bg-[#eef5fc] dark:hover:bg-[#16305a]">-</button>
               <span className="min-w-12 px-4 py-3 text-center font-medium text-[#112748]">{quantity}</span>
-              <button onClick={increment} className="px-5 py-3 text-[#235397] transition-colors hover:bg-[#eef5fc]">+</button>
+              <button onClick={increment} className="px-5 py-3 text-[#235397] dark:text-[#cadcf0] transition-colors hover:bg-[#eef5fc] dark:hover:bg-[#16305a]">+</button>
             </div>
             
             {/* Add to Cart */}
-            <button disabled={!canPurchase} onClick={handleAddToCart} className={`flex-1 rounded-[1.35rem] px-6 py-4 text-sm font-bold uppercase tracking-[0.18em] transition-colors duration-300 border whitespace-nowrap sm:rounded-full md:px-8 ${canPurchase ? 'bg-[#112748] text-[#eef5fc] hover:bg-[#235397] border-[#112748]' : 'bg-gray-200 text-gray-500 border-gray-200 cursor-not-allowed'}`}>
+            <button disabled={!canPurchase} onClick={handleAddToCart} className={`flex-1 min-w-[11rem] rounded-[1.35rem] px-6 py-4 text-sm font-bold uppercase tracking-[0.1em] transition-colors duration-300 border sm:rounded-full md:px-8 ${canPurchase ? 'bg-[#112748] text-[#eef5fc] hover:bg-[#235397] border-[#112748] dark:bg-[#2f6fd0] dark:border-[#2f6fd0] dark:text-white dark:hover:bg-[#3b82f6]' : 'bg-gray-200 text-gray-500 border-gray-200 cursor-not-allowed'}`}>
               {canPurchase ? (t.addToCart || 'Add to Cart') : stockMessages.backSoon}
             </button>
             
@@ -834,7 +834,7 @@ const ProductDetail = () => {
               href={toWhatsAppUrl(storeWhatsApp, whatsappOrderMessage)}
               target="_blank" 
               rel="noreferrer"
-              className="flex w-full items-center justify-center gap-2 rounded-[1.35rem] bg-[#25D366] px-4 py-4 text-sm font-medium uppercase tracking-[0.12em] text-white transition-colors duration-300 hover:bg-[#128C7E] sm:w-auto sm:rounded-full md:px-6 whitespace-nowrap"
+              className="flex w-full items-center justify-center gap-2 rounded-[1.35rem] bg-[#25D366] px-4 py-4 text-sm font-bold uppercase tracking-[0.08em] text-[#0b2e17] transition-colors duration-300 hover:bg-[#1ebe5b] sm:flex-1 sm:min-w-[11rem] sm:rounded-full md:px-6"
             >
               <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766 0 1.015.266 2.008.772 2.88l-1.01 3.692 3.774-.99a5.727 5.727 0 002.231.45h.001c3.18 0 5.767-2.586 5.767-5.766 0-3.181-2.588-5.766-5.767-5.766zm0 9.773c-.859 0-1.7-.231-2.435-.668l-.174-.103-1.808.474.484-1.763-.113-.18a4.8 4.8 0 01-.734-2.569c0-2.656 2.16-4.815 4.818-4.815 2.656 0 4.816 2.158 4.816 4.815-.001 2.657-2.16 4.815-4.816 4.815zm2.636-3.606c-.144-.072-.852-.42-984-.468-.132-.048-.228-.072-.324.072s-.372.468-.456.564-.168.108-.312.036-.607-.224-1.157-.714c-.428-.382-.716-.854-.8-1.022-.084-.168-.009-.259.063-.331.065-.065.144-.168.216-.252.072-.084.096-.144.144-.24a.455.455 0 00-.024-.432c-.048-.096-.324-.78-.444-1.068-.117-.281-.236-.243-.324-.248h-.276c-.096 0-.252.036-.384.18s-.504.492-.504 1.2.516 1.392.588 1.488c.072.096 1.016 1.55 2.46 2.174.344.148.613.237.822.303.345.11.659.094.907.057.279-.042.852-.348.972-.684.12-.336.12-.624.084-.684-.038-.059-.133-.083-.277-.155z"></path></svg>
               {ui.orderViaWhatsapp}
@@ -884,8 +884,8 @@ const ProductDetail = () => {
                       }}
                     />
                  </div>
-                 <h3 className="font-serif text-brand text-sm md:text-md group-hover:text-gold transition-colors truncate">{item.name?.en || item.name}</h3>
-                 <p className="text-brand font-bold mt-1 uppercase text-sm">{formatPrice(item.salePrice || item.price)}</p>
+                 <h3 className="font-serif text-brand dark:text-[#e6edf7] text-sm md:text-md group-hover:text-gold transition-colors truncate">{item.name?.[language] || item.name?.en || item.name}</h3>
+                 <p className="text-[#1d4ed8] dark:text-[#8cc2ff] font-bold mt-1 uppercase text-sm">{formatPrice(item.salePrice || item.price)}</p>
               </div>
             ))}
           </div>

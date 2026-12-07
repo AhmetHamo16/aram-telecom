@@ -205,7 +205,7 @@ const Navbar = () => {
                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
                {wishlistCount > 0 && <span style={{
                   position:'absolute',top:-6,right:-8,
-                  background:'linear-gradient(135deg,#e56b00,#f5920a)',
+                  background:'linear-gradient(135deg,#b4480a,#d9580b)',
                   color:'#fff',fontSize:9,fontWeight:900,
                   minWidth:18,height:18,borderRadius:9,
                   display:'flex',alignItems:'center',justifyContent:'center',
@@ -218,7 +218,7 @@ const Navbar = () => {
                <svg className="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                {cartItemCount > 0 && <span style={{
                   position:'absolute',top:-6,right:-8,
-                  background:'linear-gradient(135deg,#e56b00,#f5920a)',
+                  background:'linear-gradient(135deg,#b4480a,#d9580b)',
                   color:'#fff',fontSize:9,fontWeight:900,
                   minWidth:18,height:18,borderRadius:9,
                   display:'flex',alignItems:'center',justifyContent:'center',

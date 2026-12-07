@@ -558,3 +558,31 @@ footer.aram-footer {
 /* Keep the phone clear of the title: phone on the side away from the text */
 .aram-brand-feature .aram-collection-photo { object-position: 0% 40%; }
 [dir="rtl"] .aram-brand-feature .aram-collection-photo { object-position: 100% 40%; }
+
+/* Card "Add to cart" colour picker */
+.aram-pick-backdrop { position: fixed; inset: 0; z-index: 260; display: grid; place-items: center; padding: 1rem; background: rgb(8 18 34 / .55); }
+.aram-pick-panel { width: min(100%, 24rem); max-height: min(80vh, 32rem); display: flex; flex-direction: column; border-radius: 1.1rem; background: #fff; color: #0f1f38; box-shadow: 0 1.5rem 3rem rgb(0 0 0 / .3); overflow: hidden; }
+.aram-pick-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 1rem 1.1rem .75rem; border-bottom: 1px solid #e3ebf5; }
+.aram-pick-head strong { display: block; font-size: 1.05rem; font-weight: 800; }
+.aram-pick-head small { display: block; margin-top: .15rem; color: #52637d; font-size: .85rem; }
+.aram-pick-close { flex-shrink: 0; border: 1px solid #cadcf0; border-radius: 999px; padding: .35rem .8rem; background: transparent; color: #235397; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.aram-pick-list { display: grid; gap: .5rem; padding: .9rem 1.1rem 1.1rem; overflow-y: auto; }
+.aram-pick-option { display: flex; align-items: center; gap: .75rem; width: 100%; min-height: 48px; padding: .55rem .8rem; border: 1.5px solid #dbe3ee; border-radius: .8rem; background: #fff; color: #0f1f38; font-size: .92rem; font-weight: 700; text-align: start; cursor: pointer; transition: border-color .15s, background .15s; }
+.aram-pick-option:hover:not(:disabled), .aram-pick-option:focus-visible { border-color: #1d4ed8; background: #f3f8ff; outline: none; }
+.aram-pick-option:disabled { opacity: .5; cursor: not-allowed; }
+.aram-pick-swatch { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(135deg, #e5e7eb, #9ca3af); border: 1px solid rgb(15 42 77 / .25); box-shadow: inset 0 0 0 2px #fff; }
+.aram-pick-label { flex: 1; min-width: 0; }
+.aram-pick-price { flex-shrink: 0; color: #1d4ed8; font-weight: 900; }
+.aram-pick-option:disabled .aram-pick-price { color: #64748b; font-weight: 700; }
+.dark .aram-pick-panel, .dark .aram-pick-option { background: #0f1f38; color: #e6edf7; }
+.dark .aram-pick-head { border-color: #243a5a; }
+.dark .aram-pick-head small { color: #a9bbd3; }
+.dark .aram-pick-close { border-color: #3b5a85; color: #cadcf0; }
+.dark .aram-pick-option { border-color: #2c4669; }
+.dark .aram-pick-option:hover:not(:disabled), .dark .aram-pick-option:focus-visible { border-color: #8cc2ff; background: #16305a; }
+.dark .aram-pick-price { color: #8cc2ff; }
+.dark .aram-pick-swatch { box-shadow: inset 0 0 0 2px #0f1f38; }
+@media (max-width: 640px) {
+  .aram-pick-backdrop { place-items: end center; padding: 0; }
+  .aram-pick-panel { width: 100%; border-radius: 1.1rem 1.1rem 0 0; }
+}
