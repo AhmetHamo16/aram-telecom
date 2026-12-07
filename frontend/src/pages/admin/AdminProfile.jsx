@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import useAuthStore from '../../store/authStore';
 import useLangStore from '../../store/useLangStore';
 import { userService } from '../../services/userService';
@@ -48,6 +48,14 @@ const AdminProfile = () => {
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+  const [joinedAt, setJoinedAt] = useState(user?.createdAt || null);
+
+  // The login response has no join date, so it is read from the profile.
+  useEffect(() => {
+    let alive = true;
+    userService.getProfile().then((res) => { if (alive) setJoinedAt((res?.data || res)?.createdAt || null); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
 
   const handleChange = (e) => setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
@@ -78,7 +86,7 @@ const AdminProfile = () => {
     }
   };
 
-  const joined = user?.createdAt ? new Date(user.createdAt).toLocaleDateString(language) : '—';
+  const joined = joinedAt ? new Date(joinedAt).toLocaleDateString(language === 'tr' ? 'tr-TR' : 'en-GB') : '—';
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">

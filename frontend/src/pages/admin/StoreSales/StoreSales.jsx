@@ -21,9 +21,9 @@ const TEXT = {
     paymentNames: { cash: 'Cash', card: 'Card', mixed: 'Mixed' },
   },
   ar: {
-    title: 'مبيعات المحل', subtitle: 'كل اللي انباع بالمحل من شاشة الكاشير.',
+    title: 'مبيعات المحل', subtitle: 'كل ما بِيع في المحل عبر شاشة الكاشير.',
     today: 'اليوم', yesterday: 'أمس', week: 'آخر 7 أيام', month: 'هذا الشهر',
-    from: 'من', to: 'إلى', cashier: 'الكاشير', allCashiers: 'كل الكاشيرية',
+    from: 'من', to: 'إلى', cashier: 'الكاشير', allCashiers: 'جميع الكاشيرين',
     sales: 'إجمالي المبيعات', invoices: 'الفواتير', pieces: 'القطع المباعة', cash: 'كاش', card: 'بطاقة',
     profit: 'الربح التقريبي', discount: 'الخصومات', voided: 'ملغاة',
     soldProducts: 'المنتجات المباعة', product: 'المنتج', qty: 'العدد', revenue: 'المبلغ',

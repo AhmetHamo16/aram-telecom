@@ -42,6 +42,8 @@ const CouponManager = () => {
     inactive: t?.common?.inactive || (language === 'ar' ? 'معطل' : language === 'tr' ? 'Pasif' : 'DISABLED'),
     delete: t?.common?.delete || (language === 'ar' ? 'حذف' : language === 'tr' ? 'Sil' : 'Delete'),
     edit: language === 'ar' ? 'تعديل' : language === 'tr' ? 'Düzenle' : 'Edit',
+    editTitle: language === 'ar' ? 'تعديل الكوبون' : language === 'tr' ? 'Kuponu düzenle' : 'Edit coupon',
+    saveChanges: language === 'ar' ? 'حفظ التعديلات' : language === 'tr' ? 'Değişiklikleri kaydet' : 'Save changes',
     cancelEdit: language === 'ar' ? 'إلغاء التعديل' : language === 'tr' ? 'Düzenlemeyi İptal Et' : 'Cancel Edit',
     limitLabel: language === 'ar' ? 'الحد' : language === 'tr' ? 'Limit' : 'Limit',
     expired: language === 'ar' ? 'منتهي' : language === 'tr' ? 'Süresi Doldu' : 'Expired',
@@ -165,7 +167,7 @@ const CouponManager = () => {
         <div className="lg:col-span-1">
           <div className="bg-white p-6 shadow-sm border border-gray-100 rounded">
             <div className="flex items-center justify-between mb-4 gap-3">
-              <h2 className="text-lg font-medium">{editingId ? ui.edit : ui.addCoupon}</h2>
+              <h2 className="text-lg font-medium">{editingId ? ui.editTitle : ui.addCoupon}</h2>
               {editingId && (
                 <button type="button" onClick={resetForm} className="text-xs font-medium text-gray-500 hover:text-black transition-colors">
                   {ui.cancelEdit}
@@ -210,7 +212,7 @@ const CouponManager = () => {
                 <input type="number" min="0" value={formData.minPurchaseAmount} onChange={e => setFormData({...formData, minPurchaseAmount: e.target.value})} className="w-full border p-2 focus:outline-none focus:border-black text-sm" placeholder={ui.minPurchasePlaceholder} />
               </div>
               <button type="submit" className="w-full bg-black text-white py-2 font-medium text-sm hover:bg-gold transition-colors">
-                {editingId ? ui.edit : ui.addCoupon}
+                {editingId ? ui.saveChanges : ui.addCoupon}
               </button>
             </form>
           </div>
@@ -243,7 +245,7 @@ const CouponManager = () => {
                             : formatPrice(coupon.discountValue)}
                       </td>
                       <td className="px-6 py-4 text-sm text-black">
-                        <div>{new Date(coupon.expiryDate).toLocaleDateString(language === 'tr' ? 'tr-TR' : language === 'ar' ? 'ar-SA' : 'en-US')}</div>
+                        <div>{new Date(coupon.expiryDate).toLocaleDateString(language === 'tr' ? 'tr-TR' : 'en-GB')}</div>
                         {coupon.minPurchaseAmount > 0 && (
                           <div className="text-[10px] text-[#8b6b4b] font-medium mt-1">{ui.minPurchase}: {formatPrice(coupon.minPurchaseAmount)}</div>
                         )}

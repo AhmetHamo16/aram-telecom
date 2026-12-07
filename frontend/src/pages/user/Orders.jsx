@@ -29,14 +29,14 @@ const copyMap = {
     },
   },
   ar: {
-    empty: 'لم تقومي بإجراء أي طلبات بعد.',
+    empty: 'لم تقم بإجراء أي طلبات بعد.',
     shopNow: 'ابدئي التسوق',
     title: 'سجل الطلبات',
     order: 'الطلب',
     placedOn: 'تم الطلب بتاريخ',
     orderOnWay: 'طلبك في الطريق إليك!',
     trackingNumber: 'رقم التتبع',
-    needHelp: 'تحتاجين مساعدة؟',
+    needHelp: 'تحتاج مساعدة؟',
     cancelled: 'تم إلغاء هذا الطلب.',
     qty: 'الكمية',
     statuses: {

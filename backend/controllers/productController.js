@@ -82,8 +82,10 @@ const normalizeStockData = (payload) => {
     normalized.price = Number(normalized.price);
   }
 
-  if (normalized.salePrice !== undefined && normalized.salePrice !== '') {
-    normalized.salePrice = Number(normalized.salePrice);
+  // An empty sale price from the form means "no discount", so it clears the stored one.
+  if (normalized.salePrice !== undefined) {
+    const sale = Number(normalized.salePrice);
+    normalized.salePrice = normalized.salePrice === '' || normalized.salePrice === null || !(sale > 0) ? null : sale;
   }
 
   if (normalized.costPrice !== undefined && normalized.costPrice !== '') {
@@ -477,9 +479,24 @@ exports.duplicateProduct = async (req, res) => {
     if (original.specs) delete original.specs.barcode;
     if (original.variants && original.variants.length > 0) {
       original.variants.forEach(v => {
+        delete v._id;
         v.sku = `${v.sku}-COPY-${copySuffix}`;
+        v.stock = 0;
         delete v.barcode;
       });
+    }
+
+    // A copy is a draft: hidden from the store, no stock of its own, and marked in its name
+    // so the admin can tell it apart in the list until they edit it.
+    original.isActive = false;
+    original.isFeatured = false;
+    original.rating = 0;
+    original.reviewCount = 0;
+    original.stock = 0;
+    original.stockControl = { totalStock: 0, lowStockAlert: false, stockHistory: [] };
+    const mark = { ar: ' (نسخة)', en: ' (copy)', tr: ' (kopya)' };
+    for (const lang of Object.keys(mark)) {
+      if (original.name?.[lang]) original.name[lang] = `${original.name[lang]}${mark[lang]}`;
     }
     
     // Create new copy

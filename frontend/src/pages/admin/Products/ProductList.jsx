@@ -9,6 +9,7 @@ import useCurrencyStore from '../../../store/useCurrencyStore';
 import toast from 'react-hot-toast';
 import { printBarcodeLabels, productLabels } from '../../../utils/barcode';
 import ConfirmationModal from '../../../components/shared/ConfirmationModal';
+import { arCount } from '../../../utils/arCount';
 import { getProductFallbackImage, resolveProductImage } from '../../../utils/assets';
 
 const BADGE_NAMES = {
@@ -50,6 +51,9 @@ const ProductList = () => {
   };
 
   const ui = uiMap[language] || uiMap.en;
+  // Arabic counted nouns change form with the number (2 → dual, 3–10 → plural).
+  const pcsText = (n) => (language === 'ar' ? arCount(n, 'قطعة', 'قطعتان', 'قطع') : `${n} ${ui.pcs}`);
+  const variantsText = (n) => (language === 'ar' ? arCount(n, 'متغير', 'متغيران', 'متغيرات') : `${n} ${ui.variants}`);
   const extra = {
     en: { addStore: 'Add store-only product', storeOnly: 'Store only', online: 'Online too', storeOnlyFilter: 'Store-only items', dealTitle: 'Today’s deal on the home page', dealOn: 'Shown', dealOff: 'Hidden', dealAuto: 'Automatic (a different discounted product every day)', dealPick: 'Product', dealEnds: 'Ends at (optional)', dealSave: 'Save', dealSaved: 'Today’s deal updated', makeDeal: 'Make today’s deal', isDeal: 'Today’s deal', dealNoSale: 'Tip: give the product a sale price so the discount shows.' },
     ar: { addStore: 'إضافة منتج للمحل فقط', storeOnly: 'للمحل فقط', online: 'في المتجر الإلكتروني أيضًا', storeOnlyFilter: 'منتجات المحل فقط', dealTitle: 'عرض اليوم في الصفحة الرئيسية', dealOn: 'ظاهر', dealOff: 'مخفي', dealAuto: 'تلقائي (منتج مخفّض مختلف كل يوم)', dealPick: 'المنتج', dealEnds: 'ينتهي في (اختياري)', dealSave: 'حفظ', dealSaved: 'تم تحديث عرض اليوم', makeDeal: 'اجعله عرض اليوم', isDeal: 'عرض اليوم', dealNoSale: 'ملاحظة: أضف سعرًا مخفّضًا للمنتج لتظهر نسبة الخصم.' },
@@ -425,18 +429,18 @@ const ProductList = () => {
                             <td className="px-6 py-4 text-sm text-gray-600">
                               {product.variants?.length > 0 ? (
                                 <div className="flex flex-col">
-                                  <span className="font-semibold text-blue-600">{product.variants.length} {ui.variants}</span>
-                                  <span className={`text-xs font-bold ${stockTone}`}>{totalStock} {ui.pcsTotal}</span>
+                                  <span className="font-semibold text-blue-600">{variantsText(product.variants.length)}</span>
+                                  <span className={`text-xs font-bold ${stockTone}`}>{language === 'ar' ? `${pcsText(totalStock)} إجمالًا` : `${totalStock} ${ui.pcsTotal}`}</span>
                                   <details><summary className="cursor-pointer">{ui.variants} ({product.variants.length})</summary>
                                     {product.variants.filter(v => matchesStockCount(v.stock, filterStock)).map(v => <div key={v._id || v.sku} className="border-t py-1 text-xs">
-                                      {v.color} · {v.size} · {formatPrice(v.salePrice ?? product.salePrice ?? product.price)} · <strong>{v.stock} {ui.pcs}</strong>
+                                      {v.color} · {v.size} · {formatPrice(v.salePrice ?? product.salePrice ?? product.price)} · <strong>{pcsText(v.stock)}</strong>
                                     </div>)}
                                   </details>
                                   <span className={`text-[11px] font-medium ${stockTone}`}>{stockNotice}</span>
                                 </div>
                               ) : (
                                 <div className="flex flex-col">
-                                  <span className={`font-bold ${stockTone}`}>{totalStock} {ui.pcs}</span>
+                                  <span className={`font-bold ${stockTone}`}>{pcsText(totalStock)}</span>
                                   <span className={`text-[11px] font-medium ${stockTone}`}>{stockNotice}</span>
                                 </div>
                               )}

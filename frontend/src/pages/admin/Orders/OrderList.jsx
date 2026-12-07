@@ -282,12 +282,12 @@ const OrderList = () => {
         ? 'Sipariş Durumunu Güncelle'
         : 'Update Order Status';
     const message = language === 'ar'
-      ? `هل تريد تغيير حالة الطلب إلى ${newStatus}؟`
+      ? `هل تريد تغيير حالة الطلب إلى "${getStatusLabel(newStatus)}"؟`
       : language === 'tr'
-        ? `Sipariş durumu ${newStatus} olarak güncellensin mi?`
+        ? `Sipariş durumu "${getStatusLabel(newStatus)}" olarak güncellensin mi?`
         : `Change order status to ${getStatusLabel(newStatus)}?`;
     const safeTitle = language === 'ar' ? 'تحديث حالة الطلب' : language === 'tr' ? 'Sipariş Durumunu Güncelle' : title;
-    const safeMessage = language === 'ar' ? `هل تريد تغيير حالة الطلب إلى ${newStatus}؟` : language === 'tr' ? `Sipariş durumu ${newStatus} olarak güncellensin mi?` : message;
+    const safeMessage = language === 'ar' ? `هل تريد تغيير حالة الطلب إلى "${getStatusLabel(newStatus)}"؟` : language === 'tr' ? `Sipariş durumu "${getStatusLabel(newStatus)}" olarak güncellensin mi?` : message;
 
     setConfirmModal({
        isOpen: true,

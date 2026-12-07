@@ -10,17 +10,17 @@ import { sections, catalogSection } from '../../../utils/catalog';
 const uiMap = {
   en: {
     saveOrderFailed: 'Failed to save order', toggleFailed: 'Failed to toggle visibility', updated: 'Category updated successfully', added: 'Category added successfully',
-    saveFailed: 'Failed to save category', deleteFailed: 'Failed to delete category', deleteConfirm: 'Are you sure you want to delete this category?',
+    saveFailed: 'Failed to save category', deleteFailed: 'Failed to delete category', deleteConfirm: 'Are you sure you want to delete this category?', inUse: (n) => `This category still has ${n} products. Move them to another category first.`,
     noCategories: 'No categories found.', unsavedSorting: 'You have unsaved sorting changes.', saveNewOrder: 'Save New Order'
   },
   ar: {
     saveOrderFailed: 'تعذر حفظ الترتيب', toggleFailed: 'تعذر تحديث الظهور', updated: 'تم تحديث الفئة بنجاح', added: 'تمت إضافة الفئة بنجاح',
-    saveFailed: 'تعذر حفظ الفئة', deleteFailed: 'تعذر حذف الفئة', deleteConfirm: 'هل تريدين حذف هذه الفئة؟',
+    saveFailed: 'تعذر حفظ الفئة', deleteFailed: 'تعذر حذف الفئة', deleteConfirm: 'هل تريد حذف هذه الفئة؟', inUse: (n) => `لا يمكن حذف هذه الفئة لأن فيها ${n} ${n >= 3 && n <= 10 ? 'منتجات' : 'منتج'}. انقل المنتجات إلى فئة أخرى أولًا.`,
     noCategories: 'لا توجد فئات.', unsavedSorting: 'لديك تغييرات ترتيب غير محفوظة.', saveNewOrder: 'حفظ الترتيب الجديد'
   },
   tr: {
     saveOrderFailed: 'Sıralama kaydedilemedi', toggleFailed: 'Görünürlük güncellenemedi', updated: 'Kategori başarıyla güncellendi', added: 'Kategori başarıyla eklendi',
-    saveFailed: 'Kategori kaydedilemedi', deleteFailed: 'Kategori silinemedi', deleteConfirm: 'Bu kategoriyi silmek istediğinize emin misiniz?',
+    saveFailed: 'Kategori kaydedilemedi', deleteFailed: 'Kategori silinemedi', deleteConfirm: 'Bu kategoriyi silmek istediğinize emin misiniz?', inUse: (n) => `Bu kategoride ${n} ürün var. Önce ürünleri başka bir kategoriye taşıyın.`,
     noCategories: 'Kategori bulunamadı.', unsavedSorting: 'Kaydedilmemiş sıralama değişiklikleriniz var.', saveNewOrder: 'Yeni Sıralamayı Kaydet'
   }
 };
@@ -168,8 +168,8 @@ const CategoryManager = () => {
         await categoryService.deleteCategory(id);
         fetchCategories();
       } catch (err) {
-        console.error(err);
-        toast.error(ui.deleteFailed);
+        const data = err?.response?.data;
+        toast.error(data?.code === 'CATEGORY_HAS_PRODUCTS' ? ui.inUse(data.count) : ui.deleteFailed);
       }
     }
   };

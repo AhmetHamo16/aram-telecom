@@ -30,8 +30,8 @@ const uiMap = {
     noUserOrders: "This user hasn't placed any orders yet."
   },
   ar: {
-    confirmDeactivate: 'هل تريدين تعطيل هذا المستخدم؟',
-    confirmActivate: 'هل تريدين تفعيل هذا المستخدم؟',
+    confirmDeactivate: 'هل تريد تعطيل هذا المستخدم؟',
+    confirmActivate: 'هل تريد تفعيل هذا المستخدم؟',
     confirmRole: 'تغيير دور المستخدم إلى',
     confirmDelete: 'هل أنت متأكدة من حذف هذا المستخدم نهائيًا؟',
     statusFailed: 'تعذر تحديث حالة المستخدم',

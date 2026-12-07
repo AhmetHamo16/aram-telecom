@@ -809,6 +809,7 @@ exports.getAdminStats = async (req, res) => {
     const topProducts = topProductsAgg.map(p => ({
       id: p._id,
       name: p.name?.en || p.name || 'Unknown Product',
+      names: typeof p.name === 'object' ? p.name : null,
       quantitySold: p.qtysold
     }));
 

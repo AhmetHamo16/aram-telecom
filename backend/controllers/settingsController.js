@@ -10,6 +10,16 @@ exports.getSettings = async (req, res) => {
       // Auto-initialize Default settings instance if none exists
       settings = await Setting.create({});
     }
+    // A sent but expired token gets 401 so the client refreshes it, instead of silently
+    // receiving the short public version (the admin form would then save defaults).
+    if (!req.user && /^Bearer\s+\S+/i.test(req.headers.authorization || '')) {
+      return res.status(401).json({ success: false, message: 'Session expired' });
+    }
+    // Visitors only see what the storefront needs; targets, limits and dashboard numbers stay staff-only.
+    if (!['admin', 'cashier'].includes(req.user?.role)) {
+      const { dailyDeal, storeName, currency, freeShippingThreshold, shippingCost } = settings.toObject();
+      return res.status(200).json({ success: true, data: { dailyDeal, storeName, currency, freeShippingThreshold, shippingCost } });
+    }
     res.status(200).json({ success: true, data: settings });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

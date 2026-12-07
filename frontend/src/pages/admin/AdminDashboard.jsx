@@ -817,7 +817,7 @@ const AdminDashboard = () => {
         <div className="bg-red-50 border border-red-100 rounded-xl p-6 mb-8 shadow-sm">
           <div className="flex items-center gap-3 mb-4 text-red-700">
             <AlertTriangle size={24} />
-            <h3 className="text-lg font-bold">Critical Stock Alerts</h3>
+            <h3 className="text-lg font-bold">{ui.criticalStock}</h3>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             {lowStockAlerts.map(prod => (
@@ -833,7 +833,7 @@ const AdminDashboard = () => {
                 />
                 <div>
                   <p className="text-xs font-medium text-gray-900 line-clamp-1">{prod.name}</p>
-                  <p className="text-xs font-bold text-red-600 mt-1">{prod.stock} left in warehouse</p>
+                  <p className="text-xs font-bold text-red-600 mt-1">{ui.leftInWarehouse}: {prod.stock}</p>
                 </div>
               </div>
             ))}
@@ -845,21 +845,21 @@ const AdminDashboard = () => {
         {/* Top Products Table */}
         <div className="bg-white shadow-sm border border-gray-200 rounded-xl overflow-hidden md:col-span-1 flex flex-col">
           <div className="px-6 py-5 border-b border-gray-200 flex justify-between items-center bg-gray-50">
-            <h2 className="text-lg font-serif text-black">{t?.dashboard?.topProducts || 'Top Products'}</h2>
+            <h2 className="text-lg font-serif text-black">{ui.topProductsTitle}</h2>
           </div>
           <div className="p-6 grow flex flex-col justify-center">
             {topProducts.length > 0 ? (
               <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={topProducts} layout="vertical" margin={{ top: 0, right: 0, bottom: 0, left: -20 }}>
+                <BarChart data={topProducts.map((p) => ({ ...p, name: p.names?.[language] || p.names?.ar || p.name }))} layout="vertical" margin={{ top: 0, right: 0, bottom: 0, left: -20 }}>
                   <CartesianGrid strokeDasharray="3 3" horizontal={true} vertical={false} stroke="#f1f5f9" />
                   <XAxis type="number" hide />
                   <YAxis dataKey="name" type="category" tick={{fontSize: 10, fill: '#64748b'}} width={100} axisLine={false} tickLine={false} />
                   <RechartsTooltip cursor={{fill: 'transparent'}} />
-                  <Bar dataKey="quantitySold" fill="#1D6FE0" radius={[0, 4, 4, 0]} barSize={20} />
+                  <Bar dataKey="quantitySold" name={language === 'ar' ? 'المباع' : language === 'tr' ? 'Satılan' : 'Sold'} fill="#1D6FE0" radius={[0, 4, 4, 0]} barSize={20} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <p className="text-center text-gray-500 text-sm">No data available</p>
+              <p className="text-center text-gray-500 text-sm">{ui.noTopProducts}</p>
             )}
           </div>
         </div>

@@ -19,7 +19,7 @@ const uiMap = {
     changePassword: 'تغيير كلمة المرور', currentPassword: 'كلمة المرور الحالية', newPassword: 'كلمة المرور الجديدة', confirmNewPassword: 'تأكيد كلمة المرور الجديدة',
     updating: 'جارٍ التحديث...', updatePassword: 'تحديث كلمة المرور', sessionControl: 'التحكم بالجلسات', sessionHelp: 'هذا الإجراء ينهي كل الجلسات النشطة على جميع الأجهزة، وسيتم تسجيل خروجك فورًا.',
     logoutAll: 'تسجيل خروج كل الجلسات', noMatch: 'كلمتا المرور الجديدتان غير متطابقتين', shortPass: 'يجب أن تكون كلمة المرور 10 أحرف على الأقل', passUpdated: 'تم تحديث كلمة المرور بنجاح', passFailed: 'تعذر تحديث كلمة المرور',
-    confirmLogoutAll: 'هل تريدين إنهاء كل الجلسات النشطة؟ سيتم تسجيل خروجك فورًا.', sessionsTerminated: 'تم إنهاء كل الجلسات.', sessionsFailed: 'تعذر إنهاء الجلسات',
+    confirmLogoutAll: 'هل تريد إنهاء كل الجلسات النشطة؟ سيتم تسجيل خروجك فورًا.', sessionsTerminated: 'تم إنهاء كل الجلسات.', sessionsFailed: 'تعذر إنهاء الجلسات',
     timestamp: 'الوقت', admin: 'الأدمن', action: 'الإجراء', resource: 'المورد', unknown: 'غير معروف', noActivity: 'لا يوجد سجل نشاط بعد.'
   },
   tr: {

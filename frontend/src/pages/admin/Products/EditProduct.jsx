@@ -470,7 +470,7 @@ const EditProduct = () => {
       if (formData.descTr) data.append('description[tr]', formData.descTr);
       
       data.append('price', formData.price);
-      if (formData.salePrice) data.append('salePrice', formData.salePrice);
+      data.append('salePrice', formData.salePrice ?? '');
       if (formData.costPrice !== '') data.append('costPrice', formData.costPrice);
       data.append('stock', formData.stock || 0);
       data.append('sku', finalSku);

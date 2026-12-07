@@ -1,4 +1,5 @@
 const Category = require('../models/Category');
+const Product = require('../models/Product');
 const { resolveUploadedFileUrl } = require('../utils/uploadedFile');
 
 const parseCategoryPayload = (body = {}) => {
@@ -124,6 +125,11 @@ exports.updateCategory = async (req, res) => {
 // @access  Private/Admin
 exports.deleteCategory = async (req, res) => {
   try {
+    // A category that still has products cannot be deleted: they would be left without one.
+    const inUse = await Product.countDocuments({ category: req.params.id });
+    if (inUse > 0) {
+      return res.status(409).json({ success: false, code: 'CATEGORY_HAS_PRODUCTS', count: inUse, message: `This category still has ${inUse} products.` });
+    }
     const category = await Category.findByIdAndDelete(req.params.id);
     if (!category) return res.status(404).json({ success: false, message: 'Category not found' });
     res.status(200).json({ success: true, data: {} });
