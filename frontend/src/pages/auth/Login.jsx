@@ -128,10 +128,10 @@ export default function Login() {
   };
 
   return (
-    <div dir={isArabic ? 'rtl' : 'ltr'} className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,#eef5fc_0%,#eef5fc_38%,#ffffff_100%)] px-4 py-12 sm:px-6 lg:px-8">
+    <div dir={isArabic ? 'rtl' : 'ltr'} className="aram-login relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,#eef5fc_0%,#eef5fc_38%,#ffffff_100%)] px-4 py-12 sm:px-6 lg:px-8">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(35,83,151,0.09),transparent_26%),radial-gradient(circle_at_80%_18%,rgba(217,192,162,0.16),transparent_24%)]" />
       <div className="relative mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[0.95fr_1.05fr]">
-        <div className="hidden rounded-[2rem] border border-[#cadcf0] bg-[linear-gradient(145deg,rgba(255,250,244,0.92),rgba(245,232,218,0.88))] p-10 shadow-[0_24px_70px_rgba(71,45,20,0.10)] lg:block">
+        <div className="aram-login-hero hidden rounded-[2rem] border border-[#cadcf0] bg-[linear-gradient(145deg,rgba(255,250,244,0.92),rgba(245,232,218,0.88))] p-10 shadow-[0_24px_70px_rgba(71,45,20,0.10)] lg:block">
           <strong className="text-3xl">ARAM</strong>
           <p className="mt-8 text-[11px] uppercase tracking-[0.35em] text-[#3869a0]">{copy.brand}</p>
           <h2 className="mt-4 font-serif text-5xl leading-tight text-[#112748]">{copy.heroTitle}</h2>

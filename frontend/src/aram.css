@@ -433,6 +433,14 @@
 /* Overlays that sit on the light product-photo frame keep their light look. */
 .dark .aram-store main [class*="bg-[#f8fbff]/"] { color: #112748; }
 
+/* Staff login: the panels use light gradients, so give them dark ones in dark mode. */
+.dark .aram-login { background: var(--bg-primary); }
+.dark .aram-login-hero { background: linear-gradient(145deg, #16264a, #0f1b33); border-color: var(--border-color); }
+.dark .aram-login-hero strong { color: #fff; }
+.dark .aram-login button[type=submit] { background: #2f6fd0; color: #fff; }
+.dark .aram-login button[type=submit]:hover { background: #3b82f6; }
+.dark .aram-login-hero .rounded-full { background: rgba(255,255,255,.06); border-color: var(--border-color); color: #cfe1ff; }
+
 /* ---------- Footer ---------- */
 .aram-store > footer.aram-footer,
 footer.aram-footer {
