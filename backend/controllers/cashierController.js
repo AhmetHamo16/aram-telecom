@@ -133,7 +133,7 @@ exports.getStockOuts = async (req, res) => {
   }
 };
 
-// ---------- Excel exports (CSV with a BOM so Excel shows Arabic and Turkish correctly) ----------
+// Excel exports (CSV with a BOM so Excel shows Arabic and Turkish correctly)
 
 const csvCell = (value) => {
   let text = value == null ? '' : String(value);

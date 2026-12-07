@@ -6,6 +6,6 @@ const { admin } = require('../middleware/admin.middleware');
 
 router.route('/')
   .get(optionalAuth, getSettings) // Storefront gets the public fields, staff get everything
-  .put(protect, admin, updateSettings); // Secure write for Admin Panel
+  .put(protect, admin, updateSettings);
 
 module.exports = router;

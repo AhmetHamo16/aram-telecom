@@ -7,6 +7,6 @@ const upload = require('../middleware/upload.middleware');
 
 router.route('/')
   .get(getContent) // Public fetch for Storefront mounting
-  .put(protect, admin, upload.single('heroImage'), updateContent); // Write endpoint w/ Cloudinary map
+  .put(protect, admin, upload.single('heroImage'), updateContent);
 
 module.exports = router;

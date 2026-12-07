@@ -211,7 +211,7 @@
   .aram-category { padding-inline: .4rem; }
 }
 
-/* ── Scroll Reveal ───────────────────────────────────────────── */
+/* Scroll Reveal */
 .aram-reveal {
   opacity: 0;
   transform: translateY(28px);
@@ -231,7 +231,7 @@
   transform: none;
 }
 
-/* ── Shimmer skeleton ────────────────────────────────────────── */
+/* Shimmer skeleton */
 @keyframes shimmer {
   0% { background-position: -400px 0; }
   100% { background-position: 400px 0; }
@@ -243,7 +243,7 @@
   border-radius: 8px;
 }
 
-/* ── Product card shine on hover ────────────────────────────── */
+/* Product card shine on hover */
 .aram-shine {
   position: relative;
   overflow: hidden;
@@ -260,7 +260,7 @@
   transform: translateX(100%);
 }
 
-/* ── Page fade-in ────────────────────────────────────────────── */
+/* Page fade-in */
 @keyframes aramFadeIn {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: none; }
@@ -269,12 +269,12 @@
   animation: aramFadeIn .5s cubic-bezier(.22,1,.36,1) both;
 }
 
-/* ── Promo ticker pause on hover ────────────────────────────── */
+/* Promo ticker pause on hover */
 .aram-ticker-wrap:hover > div {
   animation-play-state: paused;
 }
 
-/* ── Deals countdown pulse ───────────────────────────────────── */
+/* Deals countdown pulse */
 @keyframes dealPulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(229,107,0,.4); }
   50%       { box-shadow: 0 0 0 8px rgba(229,107,0,0); }
@@ -321,7 +321,7 @@
 .aram-catalog .aram-hero-copy h1 { color: #fff; -webkit-text-fill-color: #fff; background: none; }
 @media (max-width:767px) { body:has(.aram-buy-bar) .aram-wa-floating { display: none !important; } }
 
-/* ── Product card (shared: home, brand pages, related products) ── */
+/* Product card (shared: home, brand pages, related products) */
 .aram-card { display: flex; flex-direction: column; height: 100%; background: var(--bg-card, #fff); border: 1px solid #e3eaf3; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 22px rgba(15,42,77,.06); transition: box-shadow .25s, transform .25s; }
 .aram-card:hover { box-shadow: 0 14px 34px rgba(15,42,77,.13); transform: translateY(-3px); }
 .aram-card-media { position: relative; aspect-ratio: 1; background: #fff; }
@@ -380,7 +380,7 @@
 .aram-shelf-grid .aram-reveal { height: 100%; }
 .aram-card-body h3, .aram-card-desc { text-align: center; }
 
-/* ---------- Dark mode: readable colours across the storefront ----------
+/* Dark mode: readable colours across the storefront
    Many store pages use fixed light-theme utilities (text-black, text-gray-*, bg-white…).
    In dark mode these turn into dark text on dark cards, so map them to the theme colours. */
 .dark .aram-store .text-black,
@@ -441,7 +441,7 @@
 .dark .aram-login button[type=submit]:hover { background: #3b82f6; }
 .dark .aram-login-hero .rounded-full { background: rgba(255,255,255,.06); border-color: var(--border-color); color: #cfe1ff; }
 
-/* ---------- Footer ---------- */
+/* Footer */
 .aram-store > footer.aram-footer,
 footer.aram-footer {
   background: #0f2a4d;

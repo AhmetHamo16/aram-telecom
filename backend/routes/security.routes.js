@@ -8,7 +8,7 @@ const {
 const { protect } = require('../middleware/auth.middleware');
 const { admin } = require('../middleware/admin.middleware');
 
-router.use(protect, admin); // Lock the entire schema boundary to Admins only
+router.use(protect, admin); // Admin only
 
 router.put('/change-password', changePassword);
 router.get('/activity-logs', getActivityLogs);

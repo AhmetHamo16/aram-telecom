@@ -9,7 +9,7 @@ $mongod = Get-ChildItem "$env:LOCALAPPDATA\Temp\aram-mongo-tools" -Recurse -Filt
 
 if (-not (Get-Process mongod -ErrorAction SilentlyContinue)) {
     if (-not $mongod) {
-        Write-Host "Local MongoDB was not found. Ask Claude to set up the local database again." -ForegroundColor Red
+        Write-Host "Local MongoDB was not found. Put mongod.exe under $env:LOCALAPPDATA\Temp\aram-mongo-tools and run this again." -ForegroundColor Red
         exit 1
     }
     New-Item -ItemType Directory -Force $dataDir | Out-Null

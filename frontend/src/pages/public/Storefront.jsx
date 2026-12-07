@@ -17,7 +17,7 @@ import { effectivePrice } from '../../utils/pricing';
 
 const PAGE_LOADED_AT = Date.now();
 
-/* ─── useScrollReveal hook ──────────────────────────────────── */
+/* useScrollReveal hook */
 function useScrollReveal() {
   const ref = useRef(null);
   const [visible, setVisible] = useState(() => typeof window === 'undefined' || !window.IntersectionObserver ||
@@ -34,7 +34,7 @@ function useScrollReveal() {
   return [ref, visible];
 }
 
-/* ─── Countdown Timer ───────────────────────────────────────── */
+/* Countdown Timer */
 const DEAL_TEXT = {
   ar: { tag: 'عرض اليوم', ends: 'ينتهي العرض خلال', buy: 'اشترِ الآن', save: 'وفّر', units: ['ساعة', 'دقيقة', 'ثانية'] },
   en: { tag: 'Today’s deal', ends: 'Deal ends in', buy: 'Buy now', save: 'Save', units: ['hrs', 'min', 'sec'] },
@@ -91,7 +91,7 @@ function DailyDeals({ products, deal, language }) {
   );
 }
 
-/* ─── Price Range Slider ────────────────────────────────────── */
+/* Price Range Slider */
 function PriceSlider({ products, onFilter, language }) {
   const prices = (products || []).map(p => effectivePrice(p)).filter(Boolean);
   const minP = prices.length ? Math.floor(Math.min(...prices)) : 0;
@@ -139,7 +139,7 @@ const icons = {
   chargers: Cable, audio: Headphones, cases: Shield, accessories: Plug,
 };
 
-/* ─── Reveal Card wrapper ───────────────────────────────────── */
+/* Reveal Card wrapper */
 function RevealCard({ children, delay = 0 }) {
   const [ref, visible] = useScrollReveal();
   return (
@@ -157,7 +157,7 @@ function RevealCard({ children, delay = 0 }) {
   );
 }
 
-/* ─── Skeleton Loader ───────────────────────────────────────── */
+/* Skeleton Loader */
 function SkeletonCard() {
   return (
     <div style={{ background: '#fff', borderRadius: 14, border: '1px solid #eee', overflow: 'hidden', animation: 'skeletonPulse 1.6s ease-in-out infinite' }}>
@@ -172,7 +172,7 @@ function SkeletonCard() {
   );
 }
 
-/* ─── Product Grid Card ─────────────────────────────────────── */
+/* Product Grid Card */
 function ShopCard({ product }) {
   const { language } = useLangStore();
   const formatPrice = useCurrencyStore(s => s.formatPrice);
@@ -256,7 +256,7 @@ function ShopCard({ product }) {
   );
 }
 
-/* ─── Main Component ────────────────────────────────────────── */
+/* Main Component */
 export default function Storefront({ storefront = false }) {
   const { language } = useLangStore();
   const column = { ar: 1, en: 2, tr: 3 }[language] || 1;
@@ -315,7 +315,7 @@ export default function Storefront({ storefront = false }) {
   const arrivals = storefront ? (rows || []).filter(item => catalogSection(item) && Number.isFinite(Date.parse(item.createdAt)))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 5) : [];
 
-  /* ── STOREFRONT (home) mode ── */
+  /* Home page */
   if (storefront) {
     return (
       <section className="aram-catalog text-[var(--text-primary)]">
@@ -394,14 +394,14 @@ export default function Storefront({ storefront = false }) {
     );
   }
 
-  /* ── SHOP / CATEGORY page ── */
+  /* Shop and category page */
   const pageTitle = brands.get(selectedBrand) || sections.find(row => row[0] === section)?.[column] || copy[3];
   const dealsCount = products?.filter(p => p.salePrice > 0 && p.salePrice < p.price).length || 0;
 
   return (
     <section className="aram-catalog text-[var(--text-primary)]" style={{ background: 'var(--bg-secondary)', minHeight: '80vh' }}>
 
-      {/* ── Sticky Filter Header ── */}
+      {/* Sticky Filter Header */}
       <div style={{
         position: 'sticky', top: 0, zIndex: 50,
         background: 'var(--navbar-bg)',
@@ -438,7 +438,7 @@ export default function Storefront({ storefront = false }) {
 
       <div id="aram-inventory" style={{ maxWidth: 1200, margin: '0 auto', padding: '20px 16px 48px' }}>
 
-        {/* ── Page hero bar ── */}
+        {/* Page hero bar */}
         <div style={{
           background: 'linear-gradient(135deg,#1a1a2e 0%,#2d2d4e 100%)',
           borderRadius: 16, padding: '20px 24px', marginBottom: 20,
@@ -472,7 +472,7 @@ export default function Storefront({ storefront = false }) {
           </div>
         </div>
 
-        {/* ── Price Range Slider ── */}
+        {/* Price Range Slider */}
         <div style={{ marginBottom: 16 }}>
           <PriceSlider
             products={categoryProducts}
@@ -481,7 +481,7 @@ export default function Storefront({ storefront = false }) {
           />
         </div>
 
-        {/* ── Brands Carousel ── */}
+        {/* Brands Carousel */}
         {section === 'phones' || !section ? (
           <div style={{ background: 'var(--bg-card)', borderRadius: 14, padding: '14px 16px', marginBottom: 16, boxShadow: '0 1px 8px rgba(0,0,0,.06)', border: '1px solid var(--border-color)' }}>
             <p style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '.8px', marginBottom: 12 }}>
@@ -525,7 +525,7 @@ export default function Storefront({ storefront = false }) {
           </div>
         ) : null}
 
-        {/* ── Toolbar ── */}
+        {/* Toolbar */}
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 20, background: 'var(--bg-card)', borderRadius: 12, padding: '10px 14px', boxShadow: '0 1px 8px rgba(0,0,0,.06)', border: '1px solid var(--border-color)' }}>
           {/* search */}
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, flex: '1 1 180px', border: '1.5px solid var(--border-color)', borderRadius: 10, padding: '7px 12px', background: 'var(--bg-card)', minHeight: 42, transition: 'border-color .2s' }}>
@@ -577,7 +577,7 @@ export default function Storefront({ storefront = false }) {
           )}
         </div>
 
-        {/* ── Product Grid with Scroll Reveal ── */}
+        {/* Product Grid with Scroll Reveal */}
         {compared.length > 0 && <ProductComparison items={compared} language={language} clear={() => setCompared([])} />}
         {!rows ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(170px,1fr))', gap: 14 }}>

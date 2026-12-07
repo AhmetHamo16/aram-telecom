@@ -100,7 +100,7 @@ export default function BrandPage() {
       ? <div className="brand-status"><p>{t.error}</p><button type="button" onClick={() => { setState({ status: 'loading', items: [] }); setAttempt((n) => n + 1); }}>{t.retry}</button></div>
       : null;
 
-  /* ── All brands ── */
+  /* All brands */
   if (!brandKey) {
     return (
       <main className="brand-page">
@@ -120,7 +120,7 @@ export default function BrandPage() {
     );
   }
 
-  /* ── One brand ── */
+  /* One brand */
   const visibleGroups = activeSection ? groups.filter((g) => g.slug === activeSection) : groups;
   return (
     <main className="brand-page">
