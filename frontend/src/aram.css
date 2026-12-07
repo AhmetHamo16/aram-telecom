@@ -560,8 +560,12 @@ footer.aram-footer {
   .aram-brand-feature:hover .aram-collection-photo { transform: scale(1.04); }
   .aram-brand-feature .aram-collection-photo { transition: transform .5s; }
 }
+/* Without the accessories tile the phones tile takes the full height; an odd last brand fills the gap. */
+.aram-brand-mosaic.no-accessories .aram-brand-feature { grid-row: 1 / span 2; }
+.aram-brand-mosaic .aram-brand-tile.is-wide { grid-column: span 2; }
 @media (max-width: 700px) {
   .aram-brand-mosaic { grid-template-rows: 11rem 11rem; }
+  .aram-brand-mosaic.no-accessories .aram-brand-feature { grid-row: auto; }
   .aram-brand-mosaic .aram-brand-feature, .aram-brand-mosaic .aram-brand-feature.is-accessories { grid-column: 1 / -1; }
   .aram-acc-shots { width: 58%; inset-block-start: 10%; }
 }

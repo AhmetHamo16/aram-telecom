@@ -14,7 +14,7 @@ import { settingsService } from '../../services/settingsService';
 import { resolveProductImage } from '../../utils/assets';
 import { sections, spriteCells, sectionImages, catalogSection, phoneBrands, phoneBrand, showcaseBrands } from '../../utils/catalog';
 import { effectivePrice } from '../../utils/pricing';
-import { useFilledSections, rememberSections, hasSection, accessoriesLink } from '../../store/useCatalogSections';
+import { useFilledSections, useFilledBrands, rememberSections, hasSection, hasBrand, accessoriesLink } from '../../store/useCatalogSections';
 
 const PAGE_LOADED_AT = Date.now();
 
@@ -265,6 +265,8 @@ export default function Storefront({ storefront = false }) {
   const [rows, setRows] = useState(null);
   const filled = useFilledSections();
   const accessoriesTo = accessoriesLink(filled);
+  const brandsWithProducts = useFilledBrands();
+  const tileBrands = showcaseBrands.filter(([, brand]) => hasBrand(brandsWithProducts, brand));
   const [failed, setFailed] = useState(false);
   const [sort, setSort] = useState('');
   const [priceRange, setPriceRange] = useState([0, Infinity]);
@@ -353,7 +355,7 @@ export default function Storefront({ storefront = false }) {
         {rows && deal && <DailyDeals products={rows} deal={deal} language={language} />}
         <header className="aram-brand-stage">
           <h2 className="aram-stage-title">{['', 'اكتشف الماركات', 'Explore the brands', 'Markaları keşfet'][column]}</h2>
-          <div className="aram-brand-mosaic">
+          <div className={'aram-brand-mosaic' + (accessoriesTo ? '' : ' no-accessories')}>
             <Link to="/shop?category=phones" className="aram-brand-feature">
               <img className="aram-collection-photo" src="/aram-18-studio.jpg" width="2172" height="724" alt="" />
               
@@ -368,8 +370,9 @@ export default function Storefront({ storefront = false }) {
               <strong>{['', 'الإكسسوارات', 'Accessories', 'Aksesuarlar'][column]}</strong>
               <span className="aram-brand-action">{['', 'سماعات، شواحن، أغطية', 'Audio, chargers, cases', 'Kulaklık, şarj, kılıf'][column]} <ArrowDown size={16} /></span>
             </Link>}
-            {showcaseBrands.map(([name, brand, ar]) => (
-              <Link key={brand} className={'aram-brand-tile tile-' + brand} to={'/brand/' + brand}>
+            {tileBrands.map(([name, brand, ar], i) => (
+              // With an odd number of brands the last tile spans two cells, so no gap is left.
+              <Link key={brand} className={'aram-brand-tile tile-' + brand + (tileBrands.length % 2 && i === tileBrands.length - 1 ? ' is-wide' : '')} to={'/brand/' + brand}>
                 <img className="aram-brand-photo" src={'/aram-brand-' + brand + '.jpg'} alt="" width="768" height="512" loading="lazy" />
                 <strong className="aram-tile-mark" aria-hidden="true" dir="ltr">{name}</strong>
                 <span className="aram-tile-label">{language === 'ar' ? ar : name}<ArrowDown size={16} /></span>

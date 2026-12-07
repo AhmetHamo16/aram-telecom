@@ -25,4 +25,23 @@ function sectionOf(product) {
 
 const filledSections = (products) => new Set(products.map(sectionOf).filter(Boolean));
 
-module.exports = { SECTIONS, sectionOf, filledSections };
+// Brand page key for a product, as phoneBrand() in the storefront: "iphone" for Apple, "samsung"…
+const BRANDS = [
+  ['huawei', /^(huawei|هواوي)(?:\s|$)/i],
+  ['samsung', /^(samsung|galaxy|سامسونج|سامسونغ|سامسون)(?:\s|$)/i],
+  ['iphone', /^(apple|iphone|آيفون|ايفون)(?:\s|$)/i],
+  ['poco', /^(poco|بوكو)(?:\s|$)/i],
+  ['xiaomi', /^(xiaomi|redmi|شاومي|شومي|ريدمي)(?:\s|$)/i],
+];
+
+function brandOf(product) {
+  const raw = String(product.brand || product.specs?.brand || '').trim();
+  const values = raw && !/^aram$/i.test(raw) ? [raw] : Object.values(product.name || {});
+  const known = BRANDS.find(([, pattern]) => values.some((value) => pattern.test(value)))?.[0];
+  return known || (values[0] === raw ? raw.toLowerCase() : '');
+}
+
+// Brands with at least one product in a store section (the brand pages list only those).
+const filledBrands = (products) => new Set(products.filter(sectionOf).map(brandOf).filter(Boolean));
+
+module.exports = { SECTIONS, sectionOf, filledSections, brandOf, filledBrands };

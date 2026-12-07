@@ -112,13 +112,13 @@ const analyticsRoutes = require('./routes/analyticsRoutes');
 const cashierRoutes = require('./routes/cashier.routes');
 
 // XML Sitemap Route
-const { SECTIONS, filledSections } = require('./utils/catalogSections');
+const { SECTIONS, filledSections, filledBrands } = require('./utils/catalogSections');
 app.get('/sitemap.xml', async (req, res) => {
   try {
      const mongoose = require('mongoose');
      const Product = mongoose.model('Product');
      const products = await Product.find({ isActive: true, storeOnly: { $ne: true } })
-       .select('slug _id updatedAt category condition specs.condition').populate('category', 'slug name').lean();
+       .select('slug _id updatedAt category condition name brand specs.condition specs.brand').populate('category', 'slug name').lean();
      const filled = filledSections(products);
      const siteUrl = (process.env.SITE_URL || process.env.CLIENT_URL || `${req.protocol}://${req.get('host')}`).replace(/\/+$/, '');
      let xml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -142,7 +142,7 @@ app.get('/sitemap.xml', async (req, res) => {
        ['/iphone-18', 'monthly', '0.8'], ['/brands', 'weekly', '0.7'], ['/about', 'monthly', '0.6'], ['/contact', 'monthly', '0.6'],
        // Only sections that have products; empty ones would be thin pages for search engines.
        ...SECTIONS.map(([slug]) => slug).filter((c) => filled.has(c)).map((c) => [`/shop?category=${c}`, 'daily', '0.85']),
-       ...['samsung', 'iphone', 'xiaomi', 'poco'].map((b) => [`/brand/${b}`, 'weekly', '0.7']),
+       ...[...filledBrands(products)].filter((b) => /^[a-z0-9-]+$/.test(b)).map((b) => [`/brand/${b}`, 'weekly', '0.7']),
      ];
      pages.forEach(([path, freq, priority]) => {
        xml += `

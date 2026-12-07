@@ -5,7 +5,7 @@ import useCartStore from '../../store/cartStore';
 import useWishlistStore from '../../store/useWishlistStore';
 import useTranslation from '../../hooks/useTranslation';
 import { productService } from '../../services/productService';
-import { useFilledSections, hasSection, accessoriesLink } from '../../store/useCatalogSections';
+import { useFilledSections, useFilledBrands, hasSection, hasBrand, accessoriesLink } from '../../store/useCatalogSections';
 import useCurrencyStore from '../../store/useCurrencyStore';
 import useDarkMode from '../../hooks/useDarkMode';
 import { shopCopy } from '../../i18n/shop';
@@ -41,6 +41,8 @@ const Navbar = () => {
   const inShop=location.pathname==='/shop';
   const filled = useFilledSections();
   const accessoriesTo = accessoriesLink(filled);
+  const brandsWithProducts = useFilledBrands();
+  const navBrands = showcaseBrands.filter(([, key]) => hasBrand(brandsWithProducts, key));
   const shopText=shopCopy[language]||shopCopy.en;
   const cartPopover=React.useRef(null);
   const [isSearchOpen, setIsSearchOpen] = React.useState(false);
@@ -188,7 +190,7 @@ const Navbar = () => {
           {/* Main Navigation - Desktop */}
           <div className="hidden md:flex items-center gap-3 xl:gap-6 font-semibold">
             <Link to="/shop">{t.shop}</Link>
-            {!inShop && showcaseBrands.map(([name, key, ar]) => <Link key={key} className="hidden xl:inline hover:underline" to={'/brand/' + key}>{language === 'ar' ? ar : name}</Link>)}
+            {!inShop && navBrands.map(([name, key, ar]) => <Link key={key} className="hidden xl:inline hover:underline" to={'/brand/' + key}>{language === 'ar' ? ar : name}</Link>)}
             {inShop || !accessoriesTo ? <Link to="/about">{copy.about}</Link> : <Link to={accessoriesTo}>{{ar:'إكسسوارات',en:'Accessories',tr:'Aksesuarlar'}[language]}</Link>}
           </div>
 
@@ -344,7 +346,7 @@ const Navbar = () => {
         </div>
       </div>
       <div className={inShop ? 'hidden' : 'aram-nav-brands xl:hidden'}>
-        {showcaseBrands.map(([name,key,ar]) => <Link key={key} to={'/brand/' + key}>{language === 'ar' ? ar : name}</Link>)}
+        {navBrands.map(([name,key,ar]) => <Link key={key} to={'/brand/' + key}>{language === 'ar' ? ar : name}</Link>)}
         <Link to="/shop?offers=1">{({ ar: 'العروض', en: 'Deals', tr: 'Fırsatlar' })[language] || 'Deals'}</Link>
         <Link to="/brands">{({ ar: 'كل الماركات', en: 'All brands', tr: 'Tüm markalar' })[language] || 'All brands'}</Link>
       </div>

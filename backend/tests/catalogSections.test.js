@@ -19,3 +19,13 @@ test('only sections with products are listed', () => {
   const filled = filledSections([{ category: { slug: 'phones' } }, { category: { slug: 'chargers' } }, { category: null }]);
   assert.deepEqual([...filled].sort(), ['chargers', 'phones']);
 });
+
+test('brands come from the brand field or the product name, Apple as "iphone"', () => {
+  const { brandOf, filledBrands } = require('../utils/catalogSections');
+  assert.equal(brandOf({ brand: 'Apple' }), 'iphone');
+  assert.equal(brandOf({ brand: 'ARAM', name: { en: 'Galaxy A55 5G' } }), 'samsung');
+  assert.equal(brandOf({ name: { en: 'Redmi Note 13 Pro' } }), 'xiaomi');
+  assert.equal(brandOf({ brand: 'Anker' }), 'anker');
+  const brands = filledBrands([{ brand: 'Samsung', category: { slug: 'phones' } }, { brand: 'POCO', category: { slug: 'unknown' } }]);
+  assert.deepEqual([...brands], ['samsung'], 'a product outside the store sections does not count');
+});
