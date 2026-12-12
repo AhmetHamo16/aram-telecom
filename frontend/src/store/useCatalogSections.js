@@ -64,7 +64,8 @@ export const rememberSections = (products) => store.getState().fromProducts(prod
 export const hasSection = (filled, slug) => !filled || filled.has(slug);
 
 // Brands the store wants on show even before their first product is added.
-const ALWAYS_SHOWN_BRANDS = new Set(['poco']);
+// All four showcase brands stay visible so the brand grid and menus are always full.
+const ALWAYS_SHOWN_BRANDS = new Set(['samsung', 'iphone', 'xiaomi', 'poco']);
 
 // True when the brand (showcase key such as "iphone" or "poco") has products, or while unknown.
 export const hasBrand = (brands, key) => !brands || ALWAYS_SHOWN_BRANDS.has(key) || brands.has(key);
