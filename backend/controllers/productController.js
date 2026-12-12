@@ -2,6 +2,8 @@ const Product = require('../models/Product');
 const { safeDestroy } = require('../config/cloudinary');
 const mongoose = require('mongoose');
 const { resolveUploadedFileUrl } = require('../utils/uploadedFile');
+const { logActivity, productLabel } = require('../utils/activity');
+const productTrash = require('../services/productTrash');
 
 // Cloudinary public_id (with its folder) from a delivery URL such as
 // https://res.cloudinary.com/<cloud>/image/upload/v123/aram/products/abc.jpg -> aram/products/abc
@@ -10,12 +12,13 @@ const extractPublicId = (url) => {
   return match ? decodeURIComponent(match[1]) : null;
 };
 
-// Deletes images from Cloudinary only when no product (including duplicates) still uses them.
+// Deletes images from Cloudinary only when no product (including duplicates and products in
+// the trash) still uses them.
 const destroyUnusedImages = async (urls) => {
   for (const url of new Set(urls)) {
     const publicId = extractPublicId(url);
     if (!publicId) continue;
-    if (await Product.exists({ 'images.url': url })) continue;
+    if (await productTrash.imageInUse(url)) continue;
     await safeDestroy(publicId);
   }
 };
@@ -362,6 +365,7 @@ exports.createProduct = async (req, res) => {
     productData.images = [...existingImages, ...uploadedImages];
     productData = normalizeStockData(productData);
     const product = await Product.create(productData);
+    logActivity(req, 'PRODUCT_CREATE', productLabel(product), { id: String(product._id) });
     res.status(201).json({ success: true, data: product });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -434,6 +438,7 @@ exports.updateProduct = async (req, res) => {
       destroyUnusedImages(oldProduct.images.map(imageUrl).filter((url) => url && !keptUrls.has(url)))
         .catch((error) => console.error('Image cleanup failed:', error.message));
     }
+    logActivity(req, 'PRODUCT_UPDATE', productLabel(product), { id: String(product._id), fields: Object.keys(updateData || {}).slice(0, 30) });
     res.status(200).json({ success: true, data: product });
   } catch (error) {
     res.status(400).json({ success: false, message: error.message });
@@ -445,14 +450,11 @@ exports.updateProduct = async (req, res) => {
 // @access  Private/Admin
 exports.deleteProduct = async (req, res) => {
   try {
-    const product = await Product.findByIdAndDelete(req.params.id);
+    // Moved to the trash, not erased: images stay until the trash entry is purged.
+    const [product] = await productTrash.trashProducts(req.params.id, req.user?._id);
     if (!product) return res.status(404).json({ success: false, message: 'Product not found' });
-    
-    // Duplicated products share image URLs, so only delete images nothing else uses.
-    destroyUnusedImages(product.images.map(imageUrl))
-      .catch((error) => console.error('Image cleanup failed:', error.message));
-
-    res.status(200).json({ success: true, data: {} });
+    logActivity(req, 'PRODUCT_DELETE', productLabel(product), { id: String(product._id), trash: true });
+    res.status(200).json({ success: true, data: {}, trashed: true });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -520,9 +522,12 @@ exports.bulkAction = async (req, res) => {
 
     let result;
     switch(action) {
-      case 'DELETE':
-        result = await Product.deleteMany({ _id: { $in: productIds } });
+      case 'DELETE': {
+        const trashed = await productTrash.trashProducts(productIds, req.user?._id);
+        result = { deletedCount: trashed.length, trashed: true };
+        logActivity(req, 'PRODUCT_BULK_DELETE', `${trashed.length} products`, trashed.map(productLabel).join(', '));
         break;
+      }
       case 'UPDATE_CATEGORY':
         result = await Product.updateMany({ _id: { $in: productIds } }, { category: data.categoryId });
         break;
@@ -535,9 +540,39 @@ exports.bulkAction = async (req, res) => {
       default:
         return res.status(400).json({ success: false, message: 'Invalid bulk action' });
     }
-    
+    if (action !== 'DELETE') logActivity(req, `PRODUCT_BULK_${action}`, `${productIds.length} products`, { productIds: productIds.slice(0, 50), data });
+
     res.status(200).json({ success: true, message: `Successfully executed ${action}`, result });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// @desc    Products in the trash (restorable for productTrash.TRASH_DAYS days)
+// @route   GET /api/products/trash
+// @access  Private/Admin
+exports.getTrash = async (req, res) => {
+  try {
+    const data = await productTrash.listTrash();
+    res.status(200).json({ success: true, count: data.length, days: productTrash.TRASH_DAYS, data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// @desc    Restore a product from the trash
+// @route   POST /api/products/trash/:id/restore
+// @access  Private/Admin
+exports.restoreFromTrash = async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ success: false, message: 'Invalid ID' });
+    const product = await productTrash.restoreProduct(req.params.id);
+    if (!product) return res.status(404).json({ success: false, message: 'Not in the trash' });
+    logActivity(req, 'PRODUCT_RESTORE', productLabel(product), { id: String(product._id) });
+    res.status(200).json({ success: true, data: product });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.extractPublicId = extractPublicId;

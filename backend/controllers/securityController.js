@@ -37,10 +37,11 @@ exports.changePassword = async (req, res) => {
 // @access  Private/Admin
 exports.getActivityLogs = async (req, res) => {
   try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 100, 1), 500);
     const logs = await AdminActivityLog.find()
       .populate('admin', 'name email')
       .sort({ createdAt: -1 })
-      .limit(20);
+      .limit(limit);
 
     res.status(200).json({ success: true, count: logs.length, data: logs });
   } catch (error) {

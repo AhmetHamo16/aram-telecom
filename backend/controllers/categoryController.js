@@ -1,5 +1,6 @@
 const Category = require('../models/Category');
 const Product = require('../models/Product');
+const { logActivity } = require('../utils/activity');
 const { resolveUploadedFileUrl } = require('../utils/uploadedFile');
 
 const parseCategoryPayload = (body = {}) => {
@@ -132,6 +133,7 @@ exports.deleteCategory = async (req, res) => {
     }
     const category = await Category.findByIdAndDelete(req.params.id);
     if (!category) return res.status(404).json({ success: false, message: 'Category not found' });
+    logActivity(req, 'CATEGORY_DELETE', category.name?.en || category.slug, { id: String(category._id), slug: category.slug });
     res.status(200).json({ success: true, data: {} });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

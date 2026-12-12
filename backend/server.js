@@ -247,12 +247,24 @@ const shutdown = async (signal) => {
     }
 };
 
+// Products deleted more than 30 days ago leave the trash for good: on start, then daily.
+const scheduleTrashPurge = () => {
+    const { purgeExpiredTrash } = require('./services/productTrash');
+    const { extractPublicId } = require('./controllers/productController');
+    const run = () => purgeExpiredTrash({ extractPublicId })
+        .then((count) => { if (count) console.log(`Trash: purged ${count} product(s) older than 30 days`); })
+        .catch((error) => console.error(`Trash purge failed: ${error.message}`));
+    setTimeout(run, 60 * 1000).unref();
+    setInterval(run, 24 * 60 * 60 * 1000).unref();
+};
+
 const startServer = async () => {
     try {
         await connectDB();
         server = app.listen(PORT, () => {
             console.log(`Server running in ${process.env.NODE_ENV} mode on port ${PORT}`);
         });
+        scheduleTrashPurge();
     } catch (error) {
         console.error(`Server startup failed: ${error.message}`);
         process.exit(1);

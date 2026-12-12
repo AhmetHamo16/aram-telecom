@@ -49,5 +49,16 @@ export const productService = {
     // payload = { action: 'DELETE' | 'MARK_FEATURED' | etc, productIds: [] }
     const response = await api.post('/products/bulk', payload);
     return response.data;
+  },
+
+  // Deleted products stay in the trash for 30 days.
+  getTrash: async () => {
+    const response = await api.get('/products/trash');
+    return response.data;
+  },
+
+  restoreFromTrash: async (trashId) => {
+    const response = await api.post(`/products/trash/${trashId}/restore`);
+    return response.data;
   }
 };

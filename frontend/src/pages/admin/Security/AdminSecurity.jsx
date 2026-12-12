@@ -37,6 +37,13 @@ const AdminSecurity = () => {
   const ui = uiMap[language] || uiMap.en;
   const [loading, setLoading] = useState(true);
   const [logs, setLogs] = useState([]);
+  // Readable names for logged actions; unknown ones show as recorded.
+  const actionNames = {
+    ar: { PRODUCT_CREATE: 'إضافة منتج', PRODUCT_UPDATE: 'تعديل منتج', PRODUCT_DELETE: 'حذف منتج (للسلة)', PRODUCT_BULK_DELETE: 'حذف جماعي (للسلة)', PRODUCT_RESTORE: 'استرجاع منتج', CATEGORY_DELETE: 'حذف تصنيف', POS_DISCOUNT: 'خصم في الكاشير' },
+    en: { PRODUCT_CREATE: 'Product added', PRODUCT_UPDATE: 'Product edited', PRODUCT_DELETE: 'Product deleted (to trash)', PRODUCT_BULK_DELETE: 'Bulk delete (to trash)', PRODUCT_RESTORE: 'Product restored', CATEGORY_DELETE: 'Category deleted', POS_DISCOUNT: 'POS discount' },
+    tr: { PRODUCT_CREATE: 'Ürün eklendi', PRODUCT_UPDATE: 'Ürün düzenlendi', PRODUCT_DELETE: 'Ürün silindi (çöpe)', PRODUCT_BULK_DELETE: 'Toplu silme (çöpe)', PRODUCT_RESTORE: 'Ürün geri alındı', CATEGORY_DELETE: 'Kategori silindi', POS_DISCOUNT: 'Kasa indirimi' },
+  }[language] || {};
+  const actionLabel = (action) => actionNames[action] || action;
   
   const [passData, setPassData] = useState({
     currentPassword: '',
@@ -154,7 +161,7 @@ const AdminSecurity = () => {
         <div className="lg:col-span-2">
           <div className="bg-white shadow-sm border border-gray-100 rounded overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-white">
-              <h2 className="text-lg font-medium text-black">{t?.security?.activityLog || { ar: 'سجل نشاط الإدارة (آخر 20)', en: 'Admin activity log (last 20)', tr: 'Yönetici işlem kaydı (son 20)' }[language] || 'Admin activity log (last 20)'}</h2>
+              <h2 className="text-lg font-medium text-black">{{ ar: 'سجل نشاط الإدارة (آخر 100)', en: 'Admin activity log (last 100)', tr: 'Yönetici işlem kaydı (son 100)' }[language] || 'Admin activity log (last 100)'}</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
@@ -177,11 +184,12 @@ const AdminSecurity = () => {
                       </td>
                       <td className="px-6 py-4">
                         <span className={`px-2 py-1 text-xs rounded-full font-medium ${
-                          log.action === 'DELETE' ? 'bg-red-100 text-red-800' : 
+                          /DELETE/.test(log.action) ? 'bg-red-100 text-red-800' :
+                          /RESTORE|CREATE/.test(log.action) ? 'bg-green-100 text-green-800' :
                           log.action === 'POST' ? 'bg-green-100 text-green-800' : 
                           'bg-blue-100 text-blue-800'
                         }`}>
-                          {log.action}
+                          {actionLabel(log.action)}
                         </span>
                       </td>
                       <td className="px-6 py-4 text-gray-600 truncate max-w-[200px]" title={log.resource}>

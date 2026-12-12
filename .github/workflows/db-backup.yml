@@ -1,0 +1,88 @@
+# Daily backup of the store database (products, orders, customers, settings…).
+#
+# The backup is encrypted with BACKUP_PASSPHRASE before it is stored, because this repository
+# is public and anyone signed in to GitHub could download a plain artifact. Backups are kept
+# for 90 days under Actions -> "Daily database backup" -> a run -> Artifacts.
+# How to restore one: docs/backup-restore.md
+#
+# Needs two repository secrets (Settings -> Secrets and variables -> Actions):
+#   MONGODB_URI        the same connection string Railway uses (database "aram")
+#   BACKUP_PASSPHRASE  a long password; without it the backups cannot be opened
+name: Daily database backup
+
+on:
+  schedule:
+    - cron: '30 0 * * *' # 03:30 Turkey time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write # lets the last step keep this schedule switched on
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Check secrets
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$MONGODB_URI" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Add the MONGODB_URI and BACKUP_PASSPHRASE repository secrets (see the top of this file)."
+            exit 1
+          fi
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+
+      - name: Back up the database
+        env:
+          MONGODB_URI: ${{ secrets.MONGODB_URI }}
+        run: |
+          # Collection counts stay out of the public log.
+          node backend/scripts/backupDb.js > backup.log 2>&1 || { tail -n 3 backup.log | sed 's#mongodb[^ ]*#<uri>#g'; exit 1; }
+          dir=$(ls -d backups/*/ | head -n 1)
+          test -f "$dir/_info.json" && test -f "$dir/products.json"
+          echo "Backup taken: $(ls "$dir" | wc -l) files"
+
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          name="aram-db-$(date -u +%Y-%m-%d)"
+          tar -czf "$name.tar.gz" -C backups .
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 -o "$name.tar.gz.gpg" "$name.tar.gz"
+          rm -rf backups backup.log "$name.tar.gz"
+          echo "BACKUP_FILE=$name.tar.gz.gpg" >> "$GITHUB_ENV"
+          echo "BACKUP_NAME=$name" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 90
+          if-no-files-found: error
+
+      # GitHub pauses scheduled workflows of public repositories after 60 days without commits.
+      # Re-enabling the workflow on every run keeps the daily backup going.
+      - name: Keep the schedule on
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/db-backup.yml/enable" || true

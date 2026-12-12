@@ -9,7 +9,9 @@ const {
   deleteProduct,
   duplicateProduct,
   bulkAction,
-  getProductByBarcode
+  getProductByBarcode,
+  getTrash,
+  restoreFromTrash
 } = require('../controllers/productController');
 const { protect, optionalAuth } = require('../middleware/auth.middleware');
 const { admin, adminOrCashier } = require('../middleware/admin.middleware');
@@ -19,6 +21,10 @@ router.get('/barcode/:code', protect, adminOrCashier, getProductByBarcode);
 
 router.route('/bulk')
   .post(protect, admin, bulkAction);
+
+// Trash: must stay above '/:slug' so "trash" is not read as a product slug.
+router.get('/trash', protect, admin, getTrash);
+router.post('/trash/:id/restore', protect, admin, restoreFromTrash);
 
 router.route('/')
   .get(optionalAuth, getProducts)

@@ -44,6 +44,7 @@ const Wishlist = lazy(() => import('./pages/user/Wishlist'));
 const Addresses = lazy(() => import('./pages/user/Addresses'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const ProductList = lazy(() => import('./pages/admin/Products/ProductList'));
+const ProductTrash = lazy(() => import('./pages/admin/Products/ProductTrash'));
 const AddProduct = lazy(() => import('./pages/admin/Products/AddProduct'));
 const EditProduct = lazy(() => import('./pages/admin/Products/EditProduct'));
 const OrderList = lazy(() => import('./pages/admin/Orders/OrderList'));
@@ -188,6 +189,7 @@ function App() {
                 }
               />
               <Route path="products" element={<Suspense fallback={<PageLoader />}><ProductList /></Suspense>} />
+              <Route path="products/trash" element={<Suspense fallback={<PageLoader />}><ProductTrash /></Suspense>} />
               <Route path="products/add" element={<Suspense fallback={<PageLoader />}><AddProduct /></Suspense>} />
               <Route path="products/edit/:id" element={<Suspense fallback={<PageLoader />}><EditProduct /></Suspense>} />
               <Route path="orders" element={<Suspense fallback={<PageLoader />}><OrderList /></Suspense>} />

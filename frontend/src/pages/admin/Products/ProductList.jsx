@@ -59,6 +59,12 @@ const ProductList = () => {
     ar: { addStore: 'إضافة منتج للمحل فقط', storeOnly: 'للمحل فقط', online: 'في المتجر الإلكتروني أيضًا', storeOnlyFilter: 'منتجات المحل فقط', dealTitle: 'عرض اليوم في الصفحة الرئيسية', dealOn: 'ظاهر', dealOff: 'مخفي', dealAuto: 'تلقائي (منتج مخفّض مختلف كل يوم)', dealPick: 'المنتج', dealEnds: 'ينتهي في (اختياري)', dealSave: 'حفظ', dealSaved: 'تم تحديث عرض اليوم', makeDeal: 'اجعله عرض اليوم', isDeal: 'عرض اليوم', dealNoSale: 'ملاحظة: أضف سعرًا مخفّضًا للمنتج لتظهر نسبة الخصم.' },
     tr: { addStore: 'Sadece mağaza ürünü ekle', storeOnly: 'Sadece mağaza', online: 'Online da', storeOnlyFilter: 'Sadece mağaza ürünleri', dealTitle: 'Ana sayfada Günün fırsatı', dealOn: 'Gösteriliyor', dealOff: 'Gizli', dealAuto: 'Otomatik (her gün farklı indirimli ürün)', dealPick: 'Ürün', dealEnds: 'Bitiş (isteğe bağlı)', dealSave: 'Kaydet', dealSaved: 'Günün fırsatı güncellendi', makeDeal: 'Günün fırsatı yap', isDeal: 'Günün fırsatı', dealNoSale: 'İpucu: indirimin görünmesi için ürüne indirimli fiyat girin.' },
   }[language] || {};
+  // Deleting moves products to the trash (restorable for 30 days).
+  const trashCopy = {
+    en: { trash: 'Trash', deleteConfirm: 'Move this product to the trash? You can restore it within 30 days.', deleted: 'Moved to the trash (restorable for 30 days)', bulkDeleteConfirm: 'Move the selected products to the trash? You can restore them within 30 days.' },
+    ar: { trash: 'سلة المحذوفات', deleteConfirm: 'نقل هذا المنتج إلى سلة المحذوفات؟ يمكنك استرجاعه خلال 30 يومًا.', deleted: 'نُقل إلى سلة المحذوفات (يمكن استرجاعه خلال 30 يومًا)', bulkDeleteConfirm: 'نقل المنتجات المحددة إلى سلة المحذوفات؟ يمكنك استرجاعها خلال 30 يومًا.' },
+    tr: { trash: 'Çöp kutusu', deleteConfirm: 'Bu ürün çöp kutusuna taşınsın mı? 30 gün içinde geri alabilirsiniz.', deleted: 'Çöp kutusuna taşındı (30 gün içinde geri alınabilir)', bulkDeleteConfirm: 'Seçilen ürünler çöp kutusuna taşınsın mı? 30 gün içinde geri alabilirsiniz.' },
+  }[language] || {};
   const [deal, setDeal] = useState({ enabled: true, product: '', endsAt: '' });
   const toLocalInput = (d) => { if (!d) return ''; const x = new Date(d); return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
   useEffect(() => {
@@ -117,7 +123,7 @@ const ProductList = () => {
   }, []);
 
   const handleDeleteClick = (id) => {
-    setConfirmModal({ isOpen: true, type: 'delete', id, title: ui.deleteProduct, message: t?.products?.deleteConfirm || ui.deleteConfirm });
+    setConfirmModal({ isOpen: true, type: 'delete', id, title: ui.deleteProduct, message: trashCopy.deleteConfirm || ui.deleteConfirm });
   };
 
   const handleDuplicateClick = (id) => {
@@ -131,7 +137,7 @@ const ProductList = () => {
     try {
       if (type === 'delete') {
         await productService.deleteProduct(id);
-        toast.success(ui.productDeleted);
+        toast.success(trashCopy.deleted || ui.productDeleted);
       } else if (type === 'duplicate') {
         await productService.duplicateProduct(id);
         toast.success(ui.productDuplicated);
@@ -190,7 +196,9 @@ const ProductList = () => {
       type: 'bulk',
       id: null,
       title: ui.confirmBulk,
-      message: `${ui.executeBulk} ${bulkActionType} ${selectedIds.length} ${ui.productsWord}?`
+      message: bulkActionType === 'DELETE'
+        ? `${trashCopy.bulkDeleteConfirm} (${selectedIds.length} ${ui.productsWord})`
+        : `${ui.executeBulk} ${bulkActionType} ${selectedIds.length} ${ui.productsWord}?`
     });
   };
 
@@ -199,6 +207,9 @@ const ProductList = () => {
       <div className="flex justify-between items-center mb-8">
         <h1 className="text-2xl font-serif text-black">{t?.products?.title || 'Enterprise Product Registry'}</h1>
         <div className="flex flex-wrap gap-2">
+          <Link to="/admin/products/trash" className="border border-gray-300 text-gray-700 px-5 py-2 text-sm font-medium tracking-wide hover:bg-gray-50 transition-colors">
+            {trashCopy.trash}
+          </Link>
           <Link to="/admin/products/add?storeOnly=1" className="border border-[#b4480a] text-[#b4480a] px-5 py-2 text-sm font-medium tracking-wide hover:bg-[#fff1e6] transition-colors">
             {extra.addStore}
           </Link>
