@@ -10,6 +10,16 @@ import { escapeHtml } from '../../../utils/escapeHtml';
 import { orderNumber } from '../../../utils/orderLabels';
 import { resolveAssetUrl as resolveSharedAssetUrl } from '../../../utils/assets';
 
+const NEXT_STATUS = {
+  pending: ['confirmed', 'cancelled'],
+  pending_payment: ['confirmed', 'cancelled'],
+  confirmed: ['shipped', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  out_for_delivery: ['delivered', 'returned'],
+  shipped: ['delivered', 'returned'],
+  delivered: ['returned'],
+};
+
 const OrderDetails = () => {
   const { t, language } = useTranslation('admin');
   const formatPrice = useCurrencyStore((state) => state.formatPrice);
@@ -147,6 +157,26 @@ const OrderDetails = () => {
     },
   }[language] || {};
   const uiText = { ...ui, ...fixedUi };
+  const L = {
+    ar: { back: 'رجوع', image: 'الصورة', item: 'المنتج', variant: 'رمز النوع', qty: 'الكمية', lineTotal: 'المجموع', shipping: 'الشحن', editTracking: 'تعديل', receipt: 'إيصال التحويل', accountId: 'رقم الحساب', guestOrder: 'طلب بدون حساب', name: 'الاسم', email: 'البريد الإلكتروني', base: 'أساسي',
+      pay: { pending_payment: 'بانتظار الدفع', pending: 'بانتظار الدفع', paid: 'مدفوع', failed: 'فشل الدفع', refunded: 'مسترد', rejected: 'مرفوض' }, method: { cod: 'الدفع عند الاستلام', iban: 'تحويل بنكي (IBAN)', mixed: 'دفع مختلط', bank_transfer: 'تحويل بنكي', cash: 'نقدًا', card: 'بطاقة' } },
+    en: { back: 'Back', image: 'Image', item: 'Item', variant: 'Variant code', qty: 'Qty', lineTotal: 'Total', shipping: 'Shipping', editTracking: 'Edit', receipt: 'Transfer receipt', accountId: 'Account ID', guestOrder: 'Guest order', name: 'Name', email: 'Email', base: 'Base',
+      pay: { pending_payment: 'Awaiting payment', pending: 'Awaiting payment', paid: 'Paid', failed: 'Failed', refunded: 'Refunded', rejected: 'Rejected' }, method: { cod: 'Cash on delivery', iban: 'Bank transfer (IBAN)', mixed: 'Mixed', bank_transfer: 'Bank transfer', cash: 'Cash', card: 'Card' } },
+    tr: { back: 'Geri', image: 'Görsel', item: 'Ürün', variant: 'Varyant kodu', qty: 'Adet', lineTotal: 'Toplam', shipping: 'Kargo', editTracking: 'Düzenle', receipt: 'Havale dekontu', accountId: 'Hesap no', guestOrder: 'Misafir sipariş', name: 'Ad', email: 'E-posta', base: 'Temel',
+      pay: { pending_payment: 'Ödeme bekleniyor', pending: 'Ödeme bekleniyor', paid: 'Ödendi', failed: 'Başarısız', refunded: 'İade edildi', rejected: 'Reddedildi' }, method: { cod: 'Kapıda ödeme', iban: 'Havale / EFT (IBAN)', mixed: 'Karma ödeme', bank_transfer: 'Havale / EFT', cash: 'Nakit', card: 'Kart' } },
+  }[language] || {};
+  L.pay = L.pay || {}; L.method = L.method || {};
+  const statusLabels = {
+    pending_payment: {ar:'بانتظار الدفع',en:'Awaiting payment',tr:'Ödeme bekleniyor'}[language],
+    pending: t?.common?.pending || 'Pending',
+    confirmed: {ar:'مؤكد',en:'Confirmed',tr:'Onaylandı'}[language],
+    processing: {ar:'قيد التجهيز',en:'Processing',tr:'Hazırlanıyor'}[language],
+    shipped: t?.common?.shipped || 'Shipped',
+    out_for_delivery: {ar:'مع المندوب',en:'Out for delivery',tr:'Dağıtımda'}[language],
+    delivered: t?.common?.delivered || 'Delivered',
+    returned: {ar:'مرتجع',en:'Returned',tr:'İade'}[language],
+    cancelled: t?.common?.cancelled || 'Cancelled',
+  };
   const { id } = useParams();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -185,11 +215,12 @@ const OrderDetails = () => {
       if (trackingNumber === null) return;
     }
 
+    const statusName = statusLabels[newStatus] || newStatus;
     const confirmMessage = language === 'ar'
-      ? `هل تريد تحديث حالة الطلب إلى ${newStatus}؟`
+      ? `هل تريد تغيير حالة الطلب إلى «${statusName}»؟`
       : language === 'tr'
-        ? `Sipariş durumu ${newStatus} olarak güncellensin mi?`
-        : `Update this order's status to ${newStatus}?`;
+        ? `Sipariş durumu "${statusName}" olarak güncellensin mi?`
+        : `Update this order's status to "${statusName}"?`;
 
     if (window.confirm(confirmMessage)) {
       try {
@@ -339,7 +370,7 @@ const OrderDetails = () => {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 print:hidden">
         <div>
           <Link to="/admin/orders" className="text-sm font-medium text-gray-500 hover:text-black mb-2 inline-block">
-            &larr; {t?.common?.back || 'Back'}
+            &larr; {L.back || t?.common?.back || 'Back'}
           </Link>
           <h1 className="text-3xl font-serif text-black tracking-tight">{t?.orders?.title || 'Order'} #{order._id}</h1>
           <p className="text-sm text-gray-500 mt-1">{uiText.placedOn} {new Date(order.createdAt).toLocaleString()}</p>
@@ -414,11 +445,11 @@ const OrderDetails = () => {
               <table className="w-full text-left">
                 <thead>
                   <tr className="border-b border-gray-200 text-sm text-gray-500">
-                    <th className="pb-3 font-medium">Image</th>
-                    <th className="pb-3 font-medium">Item Details</th>
-                    <th className="pb-3 font-medium">Subdocument UUID</th>
-                    <th className="pb-3 font-medium text-center">Qty</th>
-                    <th className="pb-3 font-medium text-right">Price</th>
+                    <th className="pb-3 font-medium text-start">{L.image}</th>
+                    <th className="pb-3 font-medium text-start">{L.item}</th>
+                    <th className="pb-3 font-medium text-start">{L.variant}</th>
+                    <th className="pb-3 font-medium text-center">{L.qty}</th>
+                    <th className="pb-3 font-medium text-end">{L.lineTotal}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -440,10 +471,10 @@ const OrderDetails = () => {
                         </div>
                       </td>
                       <td className="py-4 text-xs font-mono text-gray-400">
-                        {item.variant || item.product?._id || "Root Schema"}
+                        {item.variant || L.base}
                       </td>
                       <td className="py-4 text-center text-sm font-medium">{item.quantity}</td>
-                      <td className="py-4 text-right text-sm font-medium">{formatPrice(item.price * item.quantity)}</td>
+                      <td className="py-4 text-end text-sm font-medium">{formatPrice(item.price * item.quantity)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -453,10 +484,10 @@ const OrderDetails = () => {
             <div className="mt-6 border-t pt-6 flex flex-col items-end w-full space-y-2 text-sm">
               <div className="flex justify-between w-64 text-gray-600">
                 <span>{uiText.subtotal}</span>
-                <span>{formatPrice(order.total)}</span>
+                <span>{formatPrice(order.subtotal ?? (order.total - (order.shippingCost || 0)))}</span>
               </div>
               <div className="flex justify-between w-64 text-gray-600">
-                <span>Shipping</span>
+                <span>{L.shipping}</span>
                 <span>{formatPrice(order.shippingCost || 0)}</span>
               </div>
               <div className="flex justify-between w-64 text-xl font-medium text-black pt-2 border-t">
@@ -481,12 +512,10 @@ const OrderDetails = () => {
                  onChange={(e) => handleStatusChange(e.target.value)}
                  className="w-full border border-gray-300 p-2 text-sm font-medium uppercase tracking-wide bg-gray-50 print:appearance-none print:border-none print:bg-white"
               >
-                 <option value="pending">{t?.common?.pending || 'Pending'}</option>
-                 <option value="confirmed">{{ar:'مؤكد',en:'Confirmed',tr:'Onaylandı'}[language]}</option>
-                 <option value="returned">{{ar:'مرتجع',en:'Returned',tr:'İade'}[language]}</option>
-                 <option value="shipped">{t?.common?.shipped || 'Shipped'}</option>
-                 <option value="delivered">{t?.common?.delivered || 'Delivered'}</option>
-                 <option value="cancelled">{t?.common?.cancelled || 'Cancelled'}</option>
+                 {Object.entries(statusLabels)
+                   // Same rules as the server (services/orderService.js): only the current status and its next steps.
+                   .filter(([value]) => value === order.status || (NEXT_STATUS[order.status] || []).includes(value) || (value === 'cancelled' && order.status === 'delivered' && order.salesChannel === 'pos'))
+                   .map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </div>
             
@@ -495,15 +524,15 @@ const OrderDetails = () => {
               <div className="flex flex-col gap-2">
                  <div className="flex items-center gap-2">
                    <span className={`px-2 py-1 rounded text-xs font-bold tracking-wide uppercase ${order.payment?.status === 'paid' ? 'bg-green-100 text-green-800' : 'bg-red-50 text-red-800'}`}>
-                      {order.payment?.status}
+                      {L.pay[order.payment?.status] || order.payment?.status}
                    </span>
                    <span className="text-xs text-gray-500 font-mono uppercase bg-gray-50 px-2 py-1 border border-gray-200 rounded">
-                      {order.payment?.method}
+                      {L.method[order.payment?.method] || order.payment?.method}
                    </span>
                  </div>
                  {(order.receiptUrl || order.payment?.receiptImage) && (
                    <div className="mt-2">
-                     <p className="text-xs text-gray-400 uppercase mb-1">Transfer Receipt</p>
+                     <p className="text-xs text-gray-400 uppercase mb-1">{L.receipt}</p>
                      <a href={resolveAssetUrl(order.receiptUrl || order.payment?.receiptImage)} target="_blank" rel="noreferrer">{{ar:'عرض الإيصال المحفوظ',tr:'Arşiv dekontu',en:'View archived receipt'}[language]}</a>
                      <p className="text-[10px] text-gray-400 mt-1">{uiText.enlargeHint}</p>
                    </div>
@@ -514,7 +543,7 @@ const OrderDetails = () => {
             <div className="mt-6 border-t pt-4">
                <div className="flex justify-between items-center mb-1">
                  <p className="text-xs text-gray-400 uppercase">{uiText.trackingToken}</p>
-                 <button onClick={updateTracking} className="text-[10px] text-blue-600 font-bold hover:underline print:hidden">Edit Array</button>
+                 <button onClick={updateTracking} className="text-[10px] text-blue-600 font-bold hover:underline print:hidden">{L.editTracking}</button>
                </div>
                <p className="text-sm font-mono text-black font-medium break-all bg-gray-50 p-2 border rounded">
                  {order.trackingNumber || uiText.unassignedSequence}
@@ -526,15 +555,15 @@ const OrderDetails = () => {
             <h2 className="text-sm font-bold uppercase tracking-wider text-gray-500 mb-4 border-b pb-2">{uiText.customerProfile}</h2>
             <div className="space-y-3 text-sm">
               <div>
-                <p className="text-xs text-gray-400 uppercase">Target UID</p>
-                <p className="font-mono text-black">{order.user?._id || 'Guest Order'}</p>
+                <p className="text-xs text-gray-400 uppercase">{L.accountId}</p>
+                <p className="font-mono text-black">{order.user?._id || L.guestOrder}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-400 uppercase">Registered Name</p>
+                <p className="text-xs text-gray-400 uppercase">{L.name}</p>
                 <p className="font-medium text-black capitalize">{order.user?.name || order.shippingAddress?.fullName || uiText.guestCustomer}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-400 uppercase">Email Identity</p>
+                <p className="text-xs text-gray-400 uppercase">{L.email}</p>
                 {(order.user?.email || order.shippingAddress?.email) ? (
                   <a href={`mailto:${order.user?.email || order.shippingAddress?.email}`} className="text-blue-600 hover:underline">{order.user?.email || order.shippingAddress?.email}</a>
                 ) : (

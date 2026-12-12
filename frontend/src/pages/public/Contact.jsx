@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import useLangStore from '../../store/useLangStore';
 import usePageTitle from '../../hooks/usePageTitle';
 import { contentService } from '../../services/contentService';
-import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_EMAIL, STORE_PHONE, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL } from '../../utils/whatsapp';
+import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_EMAIL, STORE_PHONE, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL, STORE_DIRECTIONS_URL } from '../../utils/whatsapp';
 
 
 
@@ -15,7 +15,7 @@ const Contact = () => {
       subtitle: "Call us, message us on WhatsApp or visit the shop in Osmangazi, Bursa.",
       follow: "Instagram and TikTok",
       storeInfo: "Store Information",
-      addressTitle: "Address",
+      addressTitle: "Address", directions: "Get directions",
       phoneTitle: "Phone",
       chatWa: "Chat on WhatsApp",
       emailTitle: "Email",
@@ -36,7 +36,7 @@ const Contact = () => {
       subtitle: "اتصل بنا، راسلنا على واتساب أو زرنا في المحل في عثمان غازي، بورصة.",
       follow: "إنستغرام وتيك توك",
       storeInfo: "معلومات المتجر",
-      addressTitle: "العنوان",
+      addressTitle: "العنوان", directions: "الاتجاهات إلى المحل",
       phoneTitle: "الهاتف",
       chatWa: "تحدث معنا عبر WhatsApp",
       emailTitle: "البريد الإلكتروني",
@@ -57,7 +57,7 @@ const Contact = () => {
       subtitle: "Bizi arayın, WhatsApp'tan yazın ya da Osmangazi, Bursa'daki mağazamıza uğrayın.",
       follow: "Instagram ve TikTok",
       storeInfo: "Mağaza Bilgileri",
-      addressTitle: "Adres",
+      addressTitle: "Adres", directions: "Yol tarifi al",
       phoneTitle: "Telefon",
       chatWa: "WhatsApp'tan Yazın",
       emailTitle: "E-posta",
@@ -122,6 +122,7 @@ const Contact = () => {
                 {address && <div>
                   <h4 className="font-medium text-brand mb-1">{t.addressTitle}</h4>
                   <p className="whitespace-pre-line">{address}</p>
+                  <a href={STORE_DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-[44px] mt-2 text-sm font-medium text-brand underline underline-offset-4 hover:text-gold">{t.directions}</a>
                 </div>}
                 <div>
                   <h4 className="font-medium text-brand mb-1">{t.phoneTitle}</h4>

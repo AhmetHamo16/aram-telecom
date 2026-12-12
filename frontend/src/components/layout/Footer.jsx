@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import useLangStore from '../../store/useLangStore';
 import { useFilledSections, hasSection, accessoriesLink } from '../../store/useCatalogSections';
 import { contentService } from '../../services/contentService';
-import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_WHATSAPP_NUMBER, STORE_EMAIL, STORE_PHONE, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL } from '../../utils/whatsapp';
+import { toWhatsAppUrl, toTelUrl, formatPhone, STORE_WHATSAPP_NUMBER, STORE_EMAIL, STORE_PHONE, STORE_INSTAGRAM_URL, STORE_TIKTOK_URL, STORE_ADDRESS, STORE_MAPS_URL, STORE_DIRECTIONS_URL, storeMapEmbedUrl } from '../../utils/whatsapp';
 
 const TEXT = {
   ar: {
@@ -12,6 +12,7 @@ const TEXT = {
     phones: 'موبايلات جديدة', used: 'موبايلات مستعملة', playstation: 'بلايستيشن', tablets: 'تابلت', accessories: 'إكسسوارات', offers: 'العروض',
     about: 'من نحن', contactPage: 'اتصل بنا', privacy: 'سياسة الخصوصية', brands: 'الماركات',
     rights: 'جميع الحقوق محفوظة',
+    visit: 'زورونا في المحل', directions: 'الاتجاهات', openMap: 'افتح في خرائط Google', mapTitle: 'موقع محل ARAM على الخريطة',
   },
   en: {
     sub: 'Phone shop in Bursa: new and used phones, PlayStation and accessories.',
@@ -19,6 +20,7 @@ const TEXT = {
     phones: 'New phones', used: 'Used phones', playstation: 'PlayStation', tablets: 'Tablets', accessories: 'Accessories', offers: 'Deals',
     about: 'About us', contactPage: 'Contact us', privacy: 'Privacy policy', brands: 'Brands',
     rights: 'All rights reserved',
+    visit: 'Visit our shop', directions: 'Directions', openMap: 'Open in Google Maps', mapTitle: 'ARAM shop location on the map',
   },
   tr: {
     sub: "Bursa'da telefon mağazası: sıfır ve ikinci el telefon, PlayStation ve aksesuar.",
@@ -26,6 +28,7 @@ const TEXT = {
     phones: 'Sıfır telefonlar', used: 'İkinci el telefonlar', playstation: 'PlayStation', tablets: 'Tabletler', accessories: 'Aksesuarlar', offers: 'Fırsatlar',
     about: 'Hakkımızda', contactPage: 'Bize ulaşın', privacy: 'Gizlilik politikası', brands: 'Markalar',
     rights: 'Tüm hakları saklıdır',
+    visit: 'Mağazamızı ziyaret edin', directions: 'Yol tarifi', openMap: 'Google Haritalar’da aç', mapTitle: 'ARAM mağazasının haritadaki konumu',
   },
 };
 
@@ -45,7 +48,7 @@ const Footer = () => {
   const email = content?.contactInfo?.email || STORE_EMAIL;
   const phone = content?.contactInfo?.phone || STORE_PHONE;
   const address = content?.contactInfo?.address;
-  const addressText = typeof address === 'string' ? address : address?.[language] || address?.tr || address?.en;
+  const addressText = (typeof address === 'string' ? address : address?.[language] || address?.tr || address?.en) || STORE_ADDRESS;
   const about = content?.aboutUs?.[language];
   const year = new Date().getFullYear();
 
@@ -89,10 +92,28 @@ const Footer = () => {
               <li><a href={toTelUrl(phone)} dir="ltr">{formatPhone(phone)}</a></li>
               <li><a href={wa} target="_blank" rel="noreferrer">WhatsApp</a></li>
               {email ? <li><a href={`mailto:${email}`}>{email}</a></li> : null}
-              {addressText ? <li className="aram-footer__address">{addressText}</li> : null}
             </ul>
           </div>
         </div>
+
+        <section className="aram-footer__map" aria-label={t.visit}>
+          <div className="aram-footer__map-info">
+            <h4>{t.visit}</h4>
+            <p className="aram-footer__address">{addressText}</p>
+            <div className="aram-footer__map-actions">
+              <a href={STORE_DIRECTIONS_URL} target="_blank" rel="noreferrer" className="aram-footer__map-btn">{t.directions}</a>
+              <a href={STORE_MAPS_URL} target="_blank" rel="noreferrer">{t.openMap}</a>
+            </div>
+          </div>
+          <iframe
+            className="aram-footer__map-frame"
+            title={t.mapTitle}
+            src={storeMapEmbedUrl(language)}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            allowFullScreen
+          />
+        </section>
 
         <div className="aram-footer__bottom">
           <p>© {year} ARAM Telecom. {t.rights}.</p>

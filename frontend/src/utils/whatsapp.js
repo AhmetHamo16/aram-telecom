@@ -48,3 +48,10 @@ export const toWhatsAppUrl = (value, message = '') => {
   const baseUrl = `https://wa.me/${normalizeWhatsAppNumber(value)}`;
   return message ? `${baseUrl}?text=${encodeURIComponent(message)}` : baseUrl;
 };
+
+// The shop on Google Maps ("aram merkezi", Çırpan Mah. San Sk. 23/A, Osmangazi/Bursa).
+export const STORE_ADDRESS = 'Çırpan Mah. San Sk. No: 23/A, 16050 Osmangazi / Bursa';
+export const STORE_MAPS_URL = 'https://maps.google.com/?cid=4019244364165833616';
+export const STORE_DIRECTIONS_URL = 'https://www.google.com/maps/dir/?api=1&destination=40.193906,29.0533385';
+export const storeMapEmbedUrl = (language = 'tr') =>
+  `https://maps.google.com/maps?q=40.193906,29.0533385&z=17&hl=${encodeURIComponent(language)}&output=embed`;

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { orderService } from '../../services/orderService';
@@ -17,6 +17,17 @@ import { optionSize } from '../../utils/catalog';
 
 const Checkout = () => {
   const [step, setStep] = useState(1);
+  const progressRef = useRef(null);
+  // On a new step, bring the steps bar into view: on phones the button that moves on sits far down the page.
+  const firstStep = useRef(true);
+  useEffect(() => {
+    if (firstStep.current) { firstStep.current = false; return; }
+    const top = progressRef.current?.getBoundingClientRect().top;
+    if (top !== undefined && top < 0) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: window.scrollY + top - 90, behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }, [step]);
   const [shippingData, setShippingData] = useState(null);
   const [couponCode, setCouponCode] = useState('');
   const [discountAmount, setDiscountAmount] = useState(0);
@@ -283,19 +294,19 @@ const Checkout = () => {
     <div className="max-w-7xl mx-auto px-4 py-10 font-sans text-black sm:px-6 sm:py-16 lg:px-8">
       
       {/* Checkout Progress */}
-      <div className="mb-10 flex flex-wrap items-center justify-center gap-3 sm:mb-12 sm:gap-0">
+      <div ref={progressRef} className="mb-10 flex flex-wrap items-center justify-center gap-3 sm:mb-12 sm:gap-0">
         <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 1 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 1 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>1</span>
+          <span className={`me-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 1 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>1</span>
           {t.shippingInfo}
         </div>
         <div className={`hidden h-px w-12 mx-4 sm:block ${step >= 2 ? 'bg-black' : 'bg-gray-200'}`}></div>
         <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 2 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 2 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>2</span>
+          <span className={`me-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 2 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>2</span>
           {t.paymentInfo}
         </div>
         <div className={`hidden h-px w-12 mx-4 sm:block ${step >= 3 ? 'bg-black' : 'bg-gray-200'}`}></div>
         <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 3 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`mr-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 3 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>3</span>
+          <span className={`me-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 3 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>3</span>
           {ui.confirmation}
         </div>
       </div>

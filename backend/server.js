@@ -30,6 +30,8 @@ app.use(helmet({
             'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
             'connect-src': ["'self'", 'https:'],
             'media-src': ["'self'", 'data:', 'blob:'],
+            // The shop map in the footer and on the contact page is a Google Maps embed.
+            'frame-src': ["'self'", 'https://www.google.com', 'https://maps.google.com'],
         },
     },
 }));
