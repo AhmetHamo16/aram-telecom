@@ -358,7 +358,7 @@ const Navbar = () => {
         onClick={() => setIsMobileMenuOpen(false)}
     ></div>
 
-    <div className={`fixed top-0 bottom-0 right-0 w-[92%] max-w-[360px] rounded-l-[2rem] border-l border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] dark:bg-[#0a0a0a] dark:border-gold/20 shadow-2xl z-[140] transform transition-transform duration-300 ease-in-out md:hidden ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
+    <div className={`fixed top-0 bottom-0 right-0 w-[92%] max-w-[360px] rounded-l-[2rem] border-l border-[#cadcf0] bg-[linear-gradient(180deg,#f8fbff_0%,#eef5fc_100%)] dark:bg-none dark:bg-[#0a0a0a] dark:border-gold/20 shadow-2xl z-[140] transform transition-transform duration-300 ease-in-out md:hidden ${isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'}`}>
         <div className="flex justify-between items-center px-5 py-4 border-b border-gray-200 dark:border-gray-800">
           <span className="font-serif text-lg text-brand font-bold">{copy.menu}</span>
           <button type="button" onClick={() => setIsMobileMenuOpen(false)} className="text-brand hover:text-gold transition-colors">
@@ -372,9 +372,9 @@ const Navbar = () => {
               {copy.language}
             </div>
             <div className="flex items-center gap-3">
-              <button type="button" onClick={() => setLanguage('tr')} className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${language === 'tr' ? 'bg-brand text-white' : 'bg-transparent text-brand hover:text-gold'}`}>TR</button>
-              <button type="button" onClick={() => setLanguage('ar')} className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${language === 'ar' ? 'bg-brand text-white' : 'bg-transparent text-brand hover:text-gold'}`}>AR</button>
-              <button type="button" onClick={() => setLanguage('en')} className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${language === 'en' ? 'bg-brand text-white' : 'bg-transparent text-brand hover:text-gold'}`}>EN</button>
+              <button type="button" onClick={() => setLanguage('tr')} className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${language === 'tr' ? 'bg-brand text-white dark:text-[#112748]' : 'bg-transparent text-brand hover:text-gold'}`}>TR</button>
+              <button type="button" onClick={() => setLanguage('ar')} className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${language === 'ar' ? 'bg-brand text-white dark:text-[#112748]' : 'bg-transparent text-brand hover:text-gold'}`}>AR</button>
+              <button type="button" onClick={() => setLanguage('en')} className={`rounded-full px-4 py-2 text-sm font-semibold transition-colors ${language === 'en' ? 'bg-brand text-white dark:text-[#112748]' : 'bg-transparent text-brand hover:text-gold'}`}>EN</button>
             </div>
           </div>
 
@@ -400,13 +400,13 @@ const Navbar = () => {
           </button>
 
           <div className="grid grid-cols-3 gap-3">
-            <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-[#cadcf0] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
+            <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-[#cadcf0] bg-white/80 dark:border-white/15 dark:bg-white/5 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
               {t.shop}
             </Link>
-            <Link to="/wishlist" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-[#cadcf0] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
+            <Link to="/wishlist" onClick={() => setIsMobileMenuOpen(false)} className="rounded-2xl border border-[#cadcf0] bg-white/80 dark:border-white/15 dark:bg-white/5 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
               {copy.wishlist}
             </Link>
-            <button type="button" onClick={handleCartClick} className="rounded-2xl border border-[#cadcf0] bg-white/80 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
+            <button type="button" onClick={handleCartClick} className="rounded-2xl border border-[#cadcf0] bg-white/80 dark:border-white/15 dark:bg-white/5 px-3 py-3 text-center text-[11px] font-semibold uppercase tracking-[0.14em] text-brand shadow-sm">
               {copy.cart}
             </button>
           </div>

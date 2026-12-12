@@ -321,6 +321,19 @@
 .aram-catalog .aram-hero-copy h1 { color: #fff; -webkit-text-fill-color: #fff; background: none; }
 @media (max-width:767px) { body:has(.aram-buy-bar) .aram-wa-floating { display: none !important; } }
 
+/* Floating buttons: on phones keep only the WhatsApp button so it does not cover
+   prices and CTAs; Instagram/TikTok move into the WhatsApp bubble. */
+.aram-wa-bubble-socials { display: none; }
+@media (max-width:767px) {
+  .aram-wa-floating .aram-social-fab { display: none !important; }
+  .aram-wa-bubble-socials { display: flex; }
+  .aram-wa-fab { width: 52px !important; height: 52px !important; }
+  .aram-top-float { width: 44px !important; height: 44px !important; }
+  .aram-top-float > svg:first-child { width: 44px; height: 44px; }
+  /* leave room under the footer's last row for the floating buttons */
+  .aram-footer { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important; }
+}
+
 /* Product card (shared: home, brand pages, related products) */
 .aram-card { display: flex; flex-direction: column; height: 100%; background: var(--bg-card, #fff); border: 1px solid #e3eaf3; border-radius: 20px; overflow: hidden; box-shadow: 0 6px 22px rgba(15,42,77,.06); transition: box-shadow .25s, transform .25s; }
 .aram-card:hover { box-shadow: 0 14px 34px rgba(15,42,77,.13); transform: translateY(-3px); }

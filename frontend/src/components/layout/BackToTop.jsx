@@ -45,7 +45,7 @@ const BackToTop = () => {
       {/* progress ring */}
       <svg
         style={{ position: 'absolute', top: 0, left: 0, transform: 'rotate(-90deg)' }}
-        width={size} height={size}
+        width={size} height={size} viewBox={`0 0 ${size} ${size}`}
       >
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="3" />
         <circle

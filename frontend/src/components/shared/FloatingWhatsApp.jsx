@@ -81,6 +81,25 @@ const FloatingWhatsApp = () => {
           >
             {copy.cta}
           </a>
+          {/* On phones the Instagram/TikTok buttons live here instead of the stack. */}
+          {(social.instagram || social.tiktok) && (
+            <div className="aram-wa-bubble-socials" style={{ gap: 8, marginTop: 8 }}>
+              {social.instagram && (
+                <a href={social.instagram} target="_blank" rel="noopener noreferrer"
+                  style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: 10, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 13, background: 'radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%)' }}>
+                  <svg width="18" height="18" fill="white" viewBox="0 0 24 24" aria-hidden="true"><path d={IG_PATH} /></svg>
+                  Instagram
+                </a>
+              )}
+              {social.tiktok && (
+                <a href={social.tiktok} target="_blank" rel="noopener noreferrer"
+                  style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, borderRadius: 10, color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 13, background: '#000' }}>
+                  <svg width="16" height="16" fill="white" viewBox="0 0 24 24" aria-hidden="true"><path d={TT_PATH} /></svg>
+                  TikTok
+                </a>
+              )}
+            </div>
+          )}
         </div>
       )}
 
@@ -99,6 +118,7 @@ const FloatingWhatsApp = () => {
 
       {/* FAB */}
       <button
+        className="aram-wa-fab"
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
         style={{
