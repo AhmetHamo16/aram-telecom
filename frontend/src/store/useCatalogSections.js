@@ -63,8 +63,11 @@ export const rememberSections = (products) => store.getState().fromProducts(prod
 // True when the section has products (or while that is not known yet).
 export const hasSection = (filled, slug) => !filled || filled.has(slug);
 
+// Brands the store wants on show even before their first product is added.
+const ALWAYS_SHOWN_BRANDS = new Set(['poco']);
+
 // True when the brand (showcase key such as "iphone" or "poco") has products, or while unknown.
-export const hasBrand = (brands, key) => !brands || brands.has(key);
+export const hasBrand = (brands, key) => !brands || ALWAYS_SHOWN_BRANDS.has(key) || brands.has(key);
 
 // Where an "Accessories" link should go, or null when there are no accessories at all.
 export const accessoriesLink = (filled) => {
