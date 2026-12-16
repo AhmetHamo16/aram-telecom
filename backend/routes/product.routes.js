@@ -16,8 +16,11 @@ const {
 const { protect, optionalAuth } = require('../middleware/auth.middleware');
 const { admin, adminOrCashier } = require('../middleware/admin.middleware');
 const upload = require('../middleware/upload.middleware');
+const { translateFields } = require('../controllers/translateController');
 
 router.get('/barcode/:code', protect, adminOrCashier, getProductByBarcode);
+
+router.post('/translate', protect, admin, translateFields);
 
 router.route('/bulk')
   .post(protect, admin, bulkAction);

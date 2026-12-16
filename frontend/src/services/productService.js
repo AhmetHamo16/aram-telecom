@@ -62,3 +62,9 @@ export const productService = {
     return response.data;
   }
 };
+
+// Arabic text in, English and Turkish out: { fields: { name, desc } } -> { name: { en, tr }, desc: { en, tr } }.
+export const translateFromArabic = async (fields) => {
+  const response = await api.post('/products/translate', { fields });
+  return response.data.data;
+};

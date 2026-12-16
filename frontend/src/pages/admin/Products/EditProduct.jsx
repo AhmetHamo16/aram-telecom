@@ -9,6 +9,7 @@ import { catalogSection, phoneBrands } from '../../../utils/catalog';
 import ShopSpecFields from '../../../components/product/ShopSpecFields';
 import Loader from '../../../components/shared/Loader';
 import useTranslation from '../../../hooks/useTranslation';
+import TranslateFromArabic from '../../../components/product/TranslateFromArabic';
 import toast from 'react-hot-toast';
 import { generateBarcode as newBarcode, isValidBarcode, normalizeBarcode } from '../../../utils/barcode';
 import { apiErrorMessage } from '../../../utils/apiErrors';
@@ -596,6 +597,10 @@ const EditProduct = () => {
               </div>
             </div>
             
+            <div className="flex justify-end">
+              <TranslateFromArabic formData={formData} setFormData={setFormData} language={language} slugify={null} />
+            </div>
+
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">{copy.descEn}</label>
               <textarea rows="4" name="descEn" value={formData.descEn} onChange={handleChange} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black"></textarea>
