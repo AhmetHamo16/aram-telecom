@@ -39,7 +39,7 @@ const FloatingWhatsApp = () => {
 
   if (hidden) return null;
   return (
-    <div className="aram-wa-floating" style={{ position: 'fixed', bottom: 'var(--aram-fab-bottom, 24px)', right: 16, zIndex: 130, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12, direction: 'ltr' }}>
+    <div className={`aram-wa-floating${pathname.startsWith('/checkout') ? ' is-checkout' : ''}`} style={{ position: 'fixed', bottom: 'var(--aram-fab-bottom, 24px)', right: 16, zIndex: 130, display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 12, direction: 'ltr' }}>
       {/* Chat bubble */}
       {open && (
         <div dir={language === 'ar' ? 'rtl' : 'ltr'} style={{

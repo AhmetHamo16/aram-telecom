@@ -294,19 +294,19 @@ const Checkout = () => {
     <div className="max-w-7xl mx-auto px-4 py-10 font-sans text-black sm:px-6 sm:py-16 lg:px-8">
       
       {/* Checkout Progress */}
-      <div ref={progressRef} className="mb-10 flex flex-wrap items-center justify-center gap-3 sm:mb-12 sm:gap-0">
-        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 1 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`me-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 1 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>1</span>
+      <div ref={progressRef} className="mb-10 flex flex-wrap items-center justify-center gap-1.5 sm:mb-12 sm:gap-0">
+        <div className={`flex items-center whitespace-nowrap rounded-full px-2 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm ${step >= 1 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
+          <span className={`me-1.5 flex h-6 w-6 shrink-0 items-center sm:me-2 sm:h-8 sm:w-8 justify-center rounded-full ${step >= 1 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>1</span>
           {t.shippingInfo}
         </div>
         <div className={`hidden h-px w-12 mx-4 sm:block ${step >= 2 ? 'bg-black' : 'bg-gray-200'}`}></div>
-        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 2 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`me-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 2 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>2</span>
+        <div className={`flex items-center whitespace-nowrap rounded-full px-2 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm ${step >= 2 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
+          <span className={`me-1.5 flex h-6 w-6 shrink-0 items-center sm:me-2 sm:h-8 sm:w-8 justify-center rounded-full ${step >= 2 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>2</span>
           {t.paymentInfo}
         </div>
         <div className={`hidden h-px w-12 mx-4 sm:block ${step >= 3 ? 'bg-black' : 'bg-gray-200'}`}></div>
-        <div className={`flex items-center rounded-full px-3 py-2 text-sm ${step >= 3 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
-          <span className={`me-2 flex h-8 w-8 items-center justify-center rounded-full ${step >= 3 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>3</span>
+        <div className={`flex items-center whitespace-nowrap rounded-full px-2 py-1.5 text-xs sm:px-3 sm:py-2 sm:text-sm ${step >= 3 ? 'bg-[#112748] text-white font-medium shadow-sm' : 'bg-gray-100 text-gray-400'}`}>
+          <span className={`me-1.5 flex h-6 w-6 shrink-0 items-center sm:me-2 sm:h-8 sm:w-8 justify-center rounded-full ${step >= 3 ? 'bg-white text-[#112748]' : 'bg-gray-200 text-gray-500'}`}>3</span>
           {ui.confirmation}
         </div>
       </div>

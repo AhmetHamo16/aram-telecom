@@ -499,18 +499,18 @@ const ProductDetail = () => {
         <span className="text-black truncate">{name}</span>
       </nav>
 
-      <div className="flex flex-col md:flex-row gap-12 lg:gap-20">
+      <div className="flex flex-col md:flex-row gap-12 md:gap-8 lg:gap-20">
         
         {/* Image Gallery */}
-        <div className="w-full md:w-1/2 flex flex-col-reverse md:flex-row gap-4 relative md:self-start md:sticky md:top-28">
-          <div className="flex md:flex-col gap-4 overflow-x-auto md:w-24 shrink-0 custom-scrollbar">
+        <div className="w-full md:w-[55%] lg:w-1/2 flex flex-col-reverse lg:flex-row gap-4 relative md:self-start md:sticky md:top-28">
+          <div className="flex lg:flex-col gap-4 overflow-x-auto lg:w-24 shrink-0 custom-scrollbar">
             {product.images?.map((img, idx) => {
               const src = resolveAssetUrl(img);
               return (
               <button 
                 key={idx} 
                 onClick={() => setMainImageIndex(idx)}
-                className={`overflow-hidden rounded-[22px] border bg-[#eef5fc] shadow-sm transition-all duration-300 relative h-24 md:h-[110px] ${mainImageIndex === idx ? 'border-gold opacity-100 scale-[1.02] shadow-[0_16px_30px_rgba(78,48,24,0.14)]' : 'border-[#cadcf0] opacity-75 hover:opacity-100 hover:border-[#87acd5]'}`}
+                className={`overflow-hidden rounded-[22px] border bg-[#eef5fc] shadow-sm transition-all duration-300 relative h-24 lg:h-[110px] ${mainImageIndex === idx ? 'border-gold opacity-100 scale-[1.02] shadow-[0_16px_30px_rgba(78,48,24,0.14)]' : 'border-[#cadcf0] opacity-75 hover:opacity-100 hover:border-[#87acd5]'}`}
               >
                 <img
                   loading="lazy"
@@ -666,7 +666,7 @@ const ProductDetail = () => {
         )}
 
         {/* Product Details */}
-        <div className="w-full md:w-1/2 flex flex-col justify-center rounded-[30px] border border-[#cadcf0] bg-white/78 p-4 shadow-[0_18px_40px_rgba(25,58,99,0.05)] backdrop-blur-sm sm:p-6 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
+        <div className="w-full md:w-[45%] lg:w-1/2 flex flex-col justify-center rounded-[30px] border border-[#cadcf0] bg-white/78 p-4 shadow-[0_18px_40px_rgba(25,58,99,0.05)] backdrop-blur-sm sm:p-6 md:border-0 md:bg-transparent md:p-0 md:shadow-none">
           <h1 className="mb-3 text-[1.6rem] font-bold leading-snug text-[#0f1f38] dark:text-[var(--text-primary)] sm:mb-4 sm:text-[2.1rem]">{name}</h1>
           
           {/* Star Rating Display */}

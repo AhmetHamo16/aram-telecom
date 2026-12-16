@@ -321,12 +321,21 @@
 .aram-catalog .aram-hero-copy h1 { color: #fff; -webkit-text-fill-color: #fff; background: none; }
 @media (max-width:767px) { body:has(.aram-buy-bar) .aram-wa-floating { display: none !important; } }
 
-/* Floating buttons: on phones keep only the WhatsApp button so it does not cover
-   prices and CTAs; Instagram/TikTok move into the WhatsApp bubble. */
+/* Floating buttons: on phones and tablets keep only the WhatsApp button so it does
+   not cover prices, forms and CTAs; Instagram/TikTok move into the WhatsApp bubble. */
 .aram-wa-bubble-socials { display: none; }
-@media (max-width:767px) {
+@media (max-width:1279px) {
   .aram-wa-floating .aram-social-fab { display: none !important; }
   .aram-wa-bubble-socials { display: flex; }
+  /* checkout already shows the total and the form: no floating button over them */
+  .aram-wa-floating.is-checkout { display: none !important; }
+  /* phones open a zoomed view when a field's text is under 16px */
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; }
+  /* footer links: finger-sized tap rows */
+  .aram-footer ul { gap: 0; }
+  .aram-footer ul a, .aram-footer__social a { display: inline-flex; align-items: center; min-height: 40px; }
+}
+@media (max-width:767px) {
   .aram-wa-fab { width: 52px !important; height: 52px !important; }
   .aram-top-float { width: 44px !important; height: 44px !important; }
   .aram-top-float > svg:first-child { width: 44px; height: 44px; }
