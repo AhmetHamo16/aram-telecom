@@ -244,8 +244,8 @@ const ProductList = () => {
       </section>
 
       <div className="bg-white shadow-sm border border-gray-100 rounded overflow-hidden">
-        <div className="p-4 border-b border-gray-100 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-4 w-full md:w-auto">
+        <div className="p-4 border-b border-gray-100 bg-gray-50 flex flex-col xl:flex-row justify-between items-stretch xl:items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4 w-full xl:w-auto">
             <span className="text-sm font-medium text-gray-700">{selectedIds.length} {ui.selected}</span>
 
             <select value={bulkActionType} onChange={(e) => { setBulkActionType(e.target.value); setBulkData(''); }} className="border border-gray-300 p-2 text-sm focus:outline-none focus:border-black bg-white disabled:opacity-50" disabled={selectedIds.length === 0}>
@@ -282,7 +282,7 @@ const ProductList = () => {
             )}
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 w-full xl:w-auto">
             <select aria-label={catalogLabel} value={catalog} onChange={e => { setCatalog(e.target.value); setSelectedIds([]); setCurrentPage(1); }} className="border p-2 text-sm">
               <option value="">{catalogLabel}</option><option value="aram">{{ ar: 'ضمن أقسام المتجر', en: 'In store sections', tr: 'Mağaza bölümlerinde' }[language]}</option>
               <option value="archive">{{ ar: 'خارج الأقسام (منتجات قديمة)', en: 'Outside sections (old products)', tr: 'Bölüm dışı (eski ürünler)' }[language]}</option>
@@ -307,7 +307,7 @@ const ProductList = () => {
               <option value="low_stock">{ui.lowStock}</option>
             </select>
 
-            <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }} placeholder={t?.common?.search || ui.searchByName} className="w-full sm:w-64 border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
+            <input type="text" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }} placeholder={t?.common?.search || ui.searchByName} className="w-full sm:w-64 sm:flex-1 xl:flex-none border border-gray-300 p-2 text-sm focus:outline-none focus:border-black" />
           </div>
         </div>
 
@@ -384,12 +384,12 @@ const ProductList = () => {
                         <th className="w-10 rounded-tl-sm px-4 py-4 text-center text-[#f3f7fc]"><input type="checkbox" onChange={e => handleSelectAll(e, paginatedProducts)} checked={paginatedProducts.length > 0 && paginatedProducts.every(p => selectedIds.includes(p._id))} className="h-4 w-4 accent-[#1D6FE0]" /></th>
                         <th className="px-4 py-4 font-semibold text-[#f3f7fc]">{t?.common?.image || 'Image'}</th>
                         <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10" onClick={() => handleSort('name')}>{t?.products?.title || 'Product'} {ui.productDetails} <SortIcon field="name" /></th>
-                        <th className="px-6 py-4 font-semibold text-[#f3f7fc]">{t?.common?.category || 'Category'}</th>
+                        <th className="hidden px-6 py-4 font-semibold text-[#f3f7fc] xl:table-cell">{t?.common?.category || 'Category'}</th>
                         <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10" onClick={() => handleSort('price')}>{t?.common?.price || 'Price'} <SortIcon field="price" /></th>
                         <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10" onClick={() => handleSort('stock')}>{ui.stock} <SortIcon field="stock" /></th>
-                        <th className="cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10" onClick={() => handleSort('createdAt')}>{ui.date} <SortIcon field="createdAt" /></th>
+                        <th className="hidden cursor-pointer select-none px-6 py-4 font-semibold text-[#f3f7fc] transition-colors hover:bg-white/10 xl:table-cell" onClick={() => handleSort('createdAt')}>{ui.date} <SortIcon field="createdAt" /></th>
                         <th className="px-6 py-4 font-semibold text-[#f3f7fc]">{t?.common?.status || 'Status'}</th>
-                        <th className="rounded-tr-sm px-6 py-4 text-right font-semibold text-[#f3f7fc]">{t?.common?.actions || 'Actions'}</th>
+                        <th className="sticky end-0 z-[1] rounded-tr-sm bg-[#231b33] px-6 py-4 text-right font-semibold text-[#f3f7fc]">{t?.common?.actions || 'Actions'}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-200">
@@ -432,7 +432,7 @@ const ProductList = () => {
                                 <div className="mt-1 text-[11px] text-[#52637d] font-mono">{ui.barcodeValue}: {product.specs.barcode}</div>
                               ) : null}
                             </td>
-                            <td className="px-6 py-4 text-sm text-gray-600">{categoryName}</td>
+                            <td className="hidden px-6 py-4 text-sm text-gray-600 xl:table-cell">{categoryName}</td>
                             <td className="px-6 py-4 text-sm font-medium text-black">
                               {formatPrice(product.salePrice ? product.salePrice : product.price)}
                               {product.salePrice && <span className="block text-xs line-through text-gray-400 font-normal">{formatPrice(product.price)}</span>}
@@ -456,7 +456,7 @@ const ProductList = () => {
                                 </div>
                               )}
                             </td>
-                            <td className="px-6 py-4 text-sm text-gray-500 whitespace-nowrap">{new Date(product.createdAt).toLocaleDateString()}</td>
+                            <td className="hidden px-6 py-4 text-sm text-gray-500 whitespace-nowrap xl:table-cell">{new Date(product.createdAt).toLocaleDateString()}</td>
                             <td className="px-6 py-4 text-sm">
                               <div className="flex flex-col gap-2">
                                 <label className="flex items-center gap-2 cursor-pointer">
@@ -479,7 +479,7 @@ const ProductList = () => {
                                   : <button type="button" onClick={() => saveDeal({ product: product._id, enabled: true })} className="text-start text-xs font-semibold text-[#c2410c] underline-offset-2 hover:underline">{extra.makeDeal}</button>) : null}
                               </div>
                             </td>
-                            <td className="px-6 py-4 text-sm text-right space-x-2">
+                            <td className="sticky end-0 z-[1] bg-white px-6 py-4 text-sm text-right space-x-2 shadow-[0_0_12px_rgba(15,42,77,0.08)] xl:shadow-none">
                               <button onClick={() => printBarcodeLabel(product)} className="border border-[#0f2a4d] bg-white px-3 py-1.5 text-xs font-bold tracking-wide text-[#0f2a4d] shadow-sm transition-colors hover:bg-[#eef4fb] rounded-sm align-middle">
                                 {ui.printBarcode}
                               </button>

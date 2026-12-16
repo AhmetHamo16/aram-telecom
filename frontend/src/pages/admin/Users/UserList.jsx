@@ -233,7 +233,7 @@ const UserList = () => {
                   <th className="px-6 py-4 font-medium">{t?.users?.email || 'Email'}</th>
                   <th className="px-6 py-4 font-medium">{t?.users?.role || 'Role'} / {t?.common?.status || 'Status'}</th>
                   <th className="px-6 py-4 font-medium">{t?.users?.joinDate || 'Join Date'}</th>
-                  <th className="px-6 py-4 font-medium text-right rounded-tr-sm">{t?.common?.actions || 'Actions'}</th>
+                  <th className="sticky end-0 z-[1] bg-[#1a1a2e] px-6 py-4 font-medium text-right rounded-tr-sm">{t?.common?.actions || 'Actions'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -255,7 +255,7 @@ const UserList = () => {
                       )}
                     </td>
                     <td className="px-6 py-4 text-sm text-gray-500">{new Date(user.createdAt).toLocaleDateString()}</td>
-                    <td className="px-6 py-4 text-sm text-right">
+                    <td className={`sticky end-0 z-[1] ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} px-6 py-4 text-sm text-right shadow-[0_0_12px_rgba(15,42,77,0.08)] xl:shadow-none`}>
                       <div className="flex flex-col justify-end gap-2 items-end">
                         <div className="flex gap-2">
                           <button onClick={() => openOrdersModal(user)} className="bg-green-600 text-white px-3 py-1.5 rounded-sm hover:bg-green-700 text-[10px] font-bold uppercase tracking-wide shadow-sm transition-colors border-none align-middle">{t?.users?.orders || 'Orders'}</button>

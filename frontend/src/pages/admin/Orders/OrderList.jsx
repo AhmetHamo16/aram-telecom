@@ -580,7 +580,7 @@ const OrderList = () => {
                   <th className="px-6 py-4 font-medium">{listText.dateCol}</th>
                   <th className="px-6 py-4 font-medium">{t?.orders?.items || 'Items'} / {t?.orders?.total || 'Total'}</th>
                   <th className="px-6 py-4 font-medium">{listText.statusCol}</th>
-                  <th className="px-6 py-4 font-medium text-right rounded-tr-sm">{t?.common?.actions || 'Actions'}</th>
+                  <th className="sticky end-0 z-[1] bg-[#1a1a2e] px-6 py-4 font-medium text-right rounded-tr-sm">{t?.common?.actions || 'Actions'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -596,7 +596,7 @@ const OrderList = () => {
                       <div className="text-xs text-gray-500">{order.user?.email || order.shippingAddress?.email || uiText.noEmail}</div>
                     </td>
                     
-                    <td className="px-6 py-4 text-sm text-gray-500">{new Date(order.createdAt).toLocaleString()}</td>
+                    <td className="px-6 py-4 text-sm text-gray-500 min-w-[7rem]">{new Date(order.createdAt).toLocaleString()}</td>
                     
                     <td className="px-6 py-4">
                       <div className="text-sm text-gray-600 font-medium">{order.items?.length || 0} {listText.items}</div>
@@ -617,7 +617,7 @@ const OrderList = () => {
                       </div>
                     </td>
                     
-                     <td className="px-6 py-4 text-sm text-right align-top" onClick={(e) => e.stopPropagation()}>
+                     <td className={`sticky end-0 z-[1] ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} px-6 py-4 text-sm text-right align-top shadow-[0_0_12px_rgba(15,42,77,0.08)] xl:shadow-none`} onClick={(e) => e.stopPropagation()}>
                       <div className="flex flex-col items-end gap-2">
                          <select 
                            value={order.status}

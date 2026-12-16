@@ -241,7 +241,7 @@ const CategoryManager = () => {
 
         {/* List */}
         <div className="lg:col-span-2">
-          <div className="bg-white shadow-sm border border-gray-100 rounded overflow-hidden">
+          <div className="bg-white shadow-sm border border-gray-100 rounded overflow-x-auto">
             {loading ? <Loader /> : (
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -252,7 +252,7 @@ const CategoryManager = () => {
                     <th className="px-6 py-4 font-medium">{t?.categories?.name || 'Name'} (AR)</th>
                     <th className="px-6 py-4 font-medium">{t?.categories?.name || 'Name'} (TR)</th>
                     <th className="px-6 py-4 font-medium text-center">{t?.common?.status || 'Status'}</th>
-                    <th className="px-6 py-4 font-medium text-right rounded-tr-sm">{t?.common?.actions || 'Actions'}</th>
+                    <th className="sticky end-0 z-[1] bg-[#1a1a2e] px-6 py-4 font-medium text-right rounded-tr-sm">{t?.common?.actions || 'Actions'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
@@ -279,7 +279,7 @@ const CategoryManager = () => {
                           {cat.isActive ? t?.common?.active || 'VISIBLE' : t?.common?.inactive || 'HIDDEN'}
                         </button>
                       </td>
-                      <td className="px-6 py-4 text-sm text-right space-x-2">
+                      <td className="sticky end-0 z-[1] bg-white px-6 py-4 text-sm text-right space-x-2 whitespace-nowrap">
                         <button onClick={() => handleEditClick(cat)} className="inline-block bg-blue-600 text-white px-3 py-1.5 rounded-sm hover:bg-blue-700 text-[10px] font-bold uppercase tracking-wide shadow-sm transition-colors border-none align-middle">
                           {t?.common?.edit || 'Edit'}
                         </button>

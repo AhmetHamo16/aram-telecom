@@ -354,7 +354,12 @@ const AdminLayout = () => {
         </div>
       </div>
 
-      <div className={`${isMobileMenuOpen ? 'fixed inset-y-0 left-0 w-64 pt-16' : 'hidden'} md:relative md:block md:w-64 bg-[#1a1a2e] dark:bg-[#111111] text-[#e6edf7] flex-shrink-0 transition-all z-20 shadow-xl flex flex-col justify-between`}>
+      {/* Below lg the sidebar is a drawer: tapping outside closes it. */}
+      {isMobileMenuOpen && (
+        <div className="fixed inset-0 z-[15] bg-black/40 lg:hidden" onClick={() => setIsMobileMenuOpen(false)} aria-hidden="true" />
+      )}
+
+      <div className={`${isMobileMenuOpen ? 'fixed inset-y-0 start-0 w-64 pt-16 md:pt-0 overflow-y-auto' : 'hidden'} lg:relative lg:block lg:w-64 bg-[#1a1a2e] dark:bg-[#111111] text-[#e6edf7] flex-shrink-0 transition-all z-20 shadow-xl flex flex-col justify-between`}>
         <div>
           <div className="p-6 hidden md:block border-b border-gray-800 mb-4">
             <Link to="/admin" className="text-2xl font-serif text-[#1D6FE0] tracking-widest uppercase block text-center">ARAM</Link>
@@ -429,9 +434,18 @@ const AdminLayout = () => {
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto flex flex-col relative w-full md:w-auto bg-gray-50/50">
+      <div className="flex-1 overflow-auto flex flex-col relative w-full lg:w-auto bg-gray-50/50">
         <header className="hidden md:flex bg-white shadow-sm border-b border-gray-200 h-16 items-center px-8 justify-between sticky top-0 z-10 w-full">
-          <nav className="flex items-center text-sm font-medium text-gray-500 truncate max-w-[50%]">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="lg:hidden me-3 flex h-10 w-10 shrink-0 items-center justify-center rounded border border-gray-200 text-gray-700 hover:bg-gray-50"
+            aria-label={t?.sidebar?.adminPortal || 'Menu'}
+            aria-expanded={isMobileMenuOpen}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+          </button>
+          <nav className="flex flex-1 items-center text-sm font-medium text-gray-500 truncate max-w-[50%]">
             {getBreadcrumbs().map((bc, idx, arr) => (
               <span key={bc.path} className="flex items-center">
                 {idx < arr.length - 1 ? (
@@ -444,15 +458,15 @@ const AdminLayout = () => {
             ))}
           </nav>
 
-          <div className={`flex items-center ${isRtl ? 'space-x-reverse space-x-6' : 'space-x-6'}`}>
-            <Link to="/" className="text-xs font-bold text-brand hover:text-gold uppercase tracking-widest px-3 py-1.5 border border-brand/20 hover:border-gold rounded transition-colors hidden lg:block">
+          <div className={`flex items-center ${isRtl ? 'space-x-reverse space-x-4 xl:space-x-6' : 'space-x-4 xl:space-x-6'}`}>
+            <Link to="/" className="text-xs font-bold text-brand hover:text-gold uppercase tracking-widest px-3 py-1.5 border border-brand/20 hover:border-gold rounded transition-colors hidden md:block">
               {ui.viewStore}
             </Link>
 
             <button
               type="button"
               onClick={handleTestSound}
-              className="hidden lg:block rounded border border-[#5aa2ff] px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1d1730] bg-[#dbe9fb] hover:bg-[#bcd5f5] transition-colors"
+              className="hidden md:block rounded border border-[#5aa2ff] px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-[#1d1730] bg-[#dbe9fb] hover:bg-[#bcd5f5] transition-colors"
             >
               {ui.testSound}
             </button>
@@ -460,7 +474,7 @@ const AdminLayout = () => {
               <button
                 type="button"
                 onClick={handleStopSound}
-                className="hidden lg:block rounded border border-red-200 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
+                className="hidden md:block rounded border border-red-200 px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-red-700 bg-red-50 hover:bg-red-100 transition-colors"
               >
                 {ui.stopSound}
               </button>
