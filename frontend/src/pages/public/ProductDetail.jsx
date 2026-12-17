@@ -1,4 +1,5 @@
 import { arCount } from '../../utils/arCount';
+import { splitColors } from '../../utils/colors';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import Loader from '../../components/shared/Loader';
@@ -276,7 +277,7 @@ const ProductDetail = () => {
           setMainImageIndex(0);
         }
         setQuantity(1);
-        setBaseColor(prodData.variants?.length ? '' : prodData.availableColors?.[0] || '');
+        setBaseColor(prodData.variants?.length ? '' : splitColors(prodData.availableColors)[0] || '');
         setSelectedVariant(null);
         if (prodData.variants?.length) {
           setSelectedVariant(prodData.variants.find(v => v.stock > 0) || prodData.variants[0]);
@@ -746,11 +747,11 @@ const ProductDetail = () => {
           </div>
 
           {/* Variants Selector */}
-          {!product.variants?.length && product.availableColors?.length > 0 && (
+          {!product.variants?.length && splitColors(product.availableColors).length > 0 && (
             <label className="mb-4 flex items-center gap-3">
               {({ ar: 'اللون', en: 'Color', tr: 'Renk' })[language]}
               <select value={baseColor} onChange={e => setBaseColor(e.target.value)} className="rounded border p-2">
-                {product.availableColors.map(color => <option key={color}>{color}</option>)}
+                {splitColors(product.availableColors).map(color => <option key={color}>{color}</option>)}
               </select>
             </label>
           )}

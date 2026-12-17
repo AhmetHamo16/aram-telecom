@@ -1,4 +1,5 @@
 import {catalogSection,phoneBrand} from './catalog';
+import { splitColors } from './colors';
 import {getAvailableStock} from './stock';
 export function facetLabel(t,key,value,brands){
   if(key==='brand')return brands.get(value)||value;
@@ -18,7 +19,7 @@ export function indexProduct(product,lang){
   return {p,name,price,brand,stock,category:catalogSection(p),discount:deal?(original-price)/original:0,
     search:[name,...Object.values(p.name || {}),brand,p.sku].join(' ').toLocaleLowerCase(),
     tags:{brand:uniq([brand.toLowerCase()]),storage:uniq([s.storage,...[...(p.availableSizes||[]),...variants.map(v=>v.size)].filter(v=>/\d\s*(gb|tb|جيجا|تيرا)/i.test(v))]),ram:uniq([s.ram]),
-      color:uniq([...(p.availableColors||[]),...variants.map(v=>v.color)]),condition:uniq([p.condition||s.condition]),stock:[stock>0?'in':'out'],installment:s.installmentAvailable===true?['1']:[],offers:deal?['1']:[]}};
+      color:uniq([...splitColors(p.availableColors),...variants.map(v=>v.color)]),condition:uniq([p.condition||s.condition]),stock:[stock>0?'in':'out'],installment:s.installmentAvailable===true?['1']:[],offers:deal?['1']:[]}};
 }
 export function matches(item,q,skip){
   if(q.has('min') && item.price<Number(q.get('min')) || q.has('max') && item.price>Number(q.get('max')))return false;

@@ -9,6 +9,7 @@ import { catalogSection, phoneBrands } from '../../../utils/catalog';
 import ShopSpecFields from '../../../components/product/ShopSpecFields';
 import useTranslation from '../../../hooks/useTranslation';
 import TranslateFromArabic from '../../../components/product/TranslateFromArabic';
+import { splitColors } from '../../../utils/colors';
 import toast from 'react-hot-toast';
 import { generateBarcode as newBarcode, isValidBarcode, normalizeBarcode } from '../../../utils/barcode';
 import { apiErrorMessage } from '../../../utils/apiErrors';
@@ -70,9 +71,9 @@ const AddProduct = () => {
       weight: 'Weight (kg)',
       barcodeField: 'Barcode',
       origin: 'Country of Origin',
-      colors: 'Available Colors (comma separated)',
+      colors: 'Available Colors (one per line)',
       sizes: 'Capacities / editions (comma separated)',
-      colorsPlaceholder: 'Black, Blue, Titanium',
+      colorsPlaceholder: 'Black\nBlue\nTitanium',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'Failed to add product',
       requiredName: 'Enter the product name in at least one language.',
@@ -127,9 +128,9 @@ const AddProduct = () => {
       weight: 'الوزن (كغ)',
       barcodeField: 'الباركود',
       origin: 'بلد المنشأ',
-      colors: 'الألوان المتاحة (مفصولة بفواصل)',
+      colors: 'الألوان المتاحة (كل لون بسطر)',
       sizes: 'السعات / الإصدارات المتاحة (مفصولة بفواصل)',
-      colorsPlaceholder: 'أسود، أزرق، تيتانيوم',
+      colorsPlaceholder: 'أسود\nأزرق\nتيتانيوم',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'فشل في إضافة المنتج',
       requiredName: 'اكتب اسم المنتج بلغة واحدة على الأقل.',
@@ -184,9 +185,9 @@ const AddProduct = () => {
       weight: 'Ağırlık (kg)',
       barcodeField: 'Barkod',
       origin: 'Menşei',
-      colors: 'Mevcut Renkler (virgülle ayırın)',
+      colors: 'Mevcut Renkler (her satıra bir renk)',
       sizes: 'Kapasiteler / sürümler (virgülle ayırın)',
-      colorsPlaceholder: 'Siyah, Mavi, Titanyum',
+      colorsPlaceholder: 'Siyah\nMavi\nTitanyum',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedAdd: 'Ürün eklenemedi',
       requiredName: 'Ürün adını en az bir dilde yazın.',
@@ -241,9 +242,9 @@ const AddProduct = () => {
     weight: 'Weight (kg)',
     barcodeField: 'Barcode',
     origin: 'Country of Origin',
-    colors: 'Available Colors (comma separated)',
+    colors: 'Available Colors (one per line)',
     sizes: 'Capacities / editions (comma separated)',
-    colorsPlaceholder: 'Black, Blue, Titanium',
+    colorsPlaceholder: 'Black\nBlue\nTitanium',
     sizesPlaceholder: '128GB, 256GB, 512GB',
     failedAdd: 'Failed to add product',
     requiredName: 'Enter the product name in at least one language.',
@@ -445,7 +446,7 @@ const AddProduct = () => {
       data.append('badges', JSON.stringify(formData.badges));
       
       const colorsArr = [...new Set([
-        ...availableColors.split(',').map(c => c.trim()).filter(Boolean),
+        ...splitColors(availableColors),
         ...variants.map(v => v.color?.trim()).filter(Boolean),
       ])];
       const sizesArr = availableSizes.split(',').map(s => s.trim()).filter(Boolean);
@@ -655,7 +656,7 @@ const AddProduct = () => {
              <div className="pt-6 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{copy.colors}</label>
-                  <input type="text" value={availableColors} onChange={(e) => setAvailableColors(e.target.value)} placeholder={copy.colorsPlaceholder} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
+                  <textarea rows="4" value={availableColors} onChange={(e) => setAvailableColors(e.target.value)} placeholder={copy.colorsPlaceholder} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black"></textarea>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{copy.sizes}</label>

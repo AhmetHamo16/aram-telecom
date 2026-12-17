@@ -1,4 +1,5 @@
 import React from 'react';
+import { splitColors } from '../../utils/colors';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Heart, ShoppingCart, Eye } from 'lucide-react';
@@ -37,7 +38,7 @@ const ProductCard = ({ product }) => {
   const discountPct = hasDiscount ? Math.round(100 - (product.salePrice / product.price) * 100) : 0;
   const variants = product.variants || [];
 
-  const colors = [...new Set([...variants.map((v) => v.color), ...(product.availableColors || [])].map((c) => String(c || '').trim()).filter(Boolean))]
+  const colors = [...new Set([...variants.map((v) => v.color), ...splitColors(product.availableColors)].map((c) => String(c || '').trim()).filter(Boolean))]
     .map((c) => ({ name: c, color: swatchOf(c) }))
     .filter((c) => c.color)
     .slice(0, 6);

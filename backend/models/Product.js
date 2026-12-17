@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { splitColors } = require('../utils/colors');
 
 const CONDITIONS = ['new', 'used', 'refurbished'];
 
@@ -160,6 +161,7 @@ productSchema.pre('validate', function () {
   if (this.specs?.brand && !this.brand) this.brand = this.specs.brand;
   if (this.specs?.condition && CONDITIONS.includes(this.specs.condition)) this.condition = this.specs.condition;
 
+  if (this.availableColors?.length) this.availableColors = splitColors(this.availableColors);
   if (this.variants?.length) {
     this.stockControl.totalStock = this.variants.reduce((total, variant) => total + (variant.stock || 0), 0);
     this.availableColors = unique([...(this.availableColors || []), ...this.variants.map((variant) => variant.color)]);

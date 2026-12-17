@@ -10,6 +10,7 @@ import ShopSpecFields from '../../../components/product/ShopSpecFields';
 import Loader from '../../../components/shared/Loader';
 import useTranslation from '../../../hooks/useTranslation';
 import TranslateFromArabic from '../../../components/product/TranslateFromArabic';
+import { splitColors } from '../../../utils/colors';
 import toast from 'react-hot-toast';
 import { generateBarcode as newBarcode, isValidBarcode, normalizeBarcode } from '../../../utils/barcode';
 import { apiErrorMessage } from '../../../utils/apiErrors';
@@ -73,9 +74,9 @@ const EditProduct = () => {
       weight: 'Weight (kg)',
       barcodeField: 'Barcode',
       origin: 'Country of Origin',
-      colors: 'Available Colors (comma separated)',
+      colors: 'Available Colors (one per line)',
       sizes: 'Capacities / editions (comma separated)',
-      colorsPlaceholder: 'Black, Blue, Titanium',
+      colorsPlaceholder: 'Black\nBlue\nTitanium',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedEdit: 'Failed to edit product',
       failedFetch: 'Failed fetching product details',
@@ -131,9 +132,9 @@ const EditProduct = () => {
       weight: 'الوزن (كغ)',
       barcodeField: 'الباركود',
       origin: 'بلد المنشأ',
-      colors: 'الألوان المتاحة (مفصولة بفواصل)',
+      colors: 'الألوان المتاحة (كل لون بسطر)',
       sizes: 'السعات / الإصدارات المتاحة (مفصولة بفواصل)',
-      colorsPlaceholder: 'أسود، أزرق، تيتانيوم',
+      colorsPlaceholder: 'أسود\nأزرق\nتيتانيوم',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedEdit: 'فشل في تعديل المنتج',
       failedFetch: 'تعذر تحميل بيانات المنتج',
@@ -189,9 +190,9 @@ const EditProduct = () => {
       weight: 'Ağırlık (kg)',
       barcodeField: 'Barkod',
       origin: 'Menşei',
-      colors: 'Mevcut Renkler (virgülle ayırın)',
+      colors: 'Mevcut Renkler (her satıra bir renk)',
       sizes: 'Kapasiteler / sürümler (virgülle ayırın)',
-      colorsPlaceholder: 'Siyah, Mavi, Titanyum',
+      colorsPlaceholder: 'Siyah\nMavi\nTitanyum',
       sizesPlaceholder: '128GB, 256GB, 512GB',
       failedEdit: 'Ürün düzenlenemedi',
       failedFetch: 'Ürün verileri yüklenemedi',
@@ -247,9 +248,9 @@ const EditProduct = () => {
     weight: 'Weight (kg)',
     barcodeField: 'Barcode',
     origin: 'Country of Origin',
-    colors: 'Available Colors (comma separated)',
+    colors: 'Available Colors (one per line)',
     sizes: 'Capacities / editions (comma separated)',
-    colorsPlaceholder: 'Black, Blue, Titanium',
+    colorsPlaceholder: 'Black\nBlue\nTitanium',
     sizesPlaceholder: '128GB, 256GB, 512GB',
     failedEdit: 'Failed to edit product',
     failedFetch: 'Failed fetching product details',
@@ -351,7 +352,7 @@ const EditProduct = () => {
         });
 
         setCompatiblePhones(p.specs?.compatiblePhones || []);
-        setAvailableColors(p.availableColors ? p.availableColors.join(', ') : '');
+        setAvailableColors(splitColors(p.availableColors || []).join('\n'));
         setAvailableSizes(p.availableSizes ? p.availableSizes.join(', ') : '');
         setVariants(p.variants || []);
         setExistingImages(p.images || []);
@@ -499,7 +500,7 @@ const EditProduct = () => {
 
       data.append('badges', JSON.stringify(formData.badges));
       
-      const colorsArr = availableColors.split(',').map(c => c.trim()).filter(Boolean);
+      const colorsArr = splitColors(availableColors);
       const sizesArr = availableSizes.split(',').map(s => s.trim()).filter(Boolean);
       data.append('availableColors', JSON.stringify(colorsArr));
       data.append('availableSizes', JSON.stringify(sizesArr));
@@ -713,7 +714,7 @@ const EditProduct = () => {
              <div className="pt-6 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{copy.colors}</label>
-                  <input type="text" value={availableColors} onChange={(e) => setAvailableColors(e.target.value)} placeholder={copy.colorsPlaceholder} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black" />
+                  <textarea rows="4" value={availableColors} onChange={(e) => setAvailableColors(e.target.value)} placeholder={copy.colorsPlaceholder} className="w-full border border-gray-300 p-3 text-sm focus:outline-none focus:border-black"></textarea>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">{copy.sizes}</label>

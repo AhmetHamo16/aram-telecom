@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { splitColors } from '../../utils/colors';
 import toast from 'react-hot-toast';
 import useCartStore from '../../store/cartStore';
 import useCurrencyStore from '../../store/useCurrencyStore';
@@ -22,7 +23,7 @@ const optionsOf = (product) => {
       price: effectivePrice(product, v), variant: v,
     }));
   }
-  const colors = [...new Set((product.availableColors || []).map((c) => String(c || '').trim()).filter(Boolean))];
+  const colors = splitColors(product.availableColors);
   return colors.length > 1 ? colors.map((c) => ({ key: c, color: c, stock: Number(product.stock || 0), price: effectivePrice(product) })) : [];
 };
 
@@ -39,7 +40,7 @@ export default function useQuickAdd(product, language) {
   const buyable = options.filter((o) => o.stock > 0);
 
   const addOption = (o) => {
-    if (!o) addItem({ ...product, price: effectivePrice(product) }, 1, product.availableColors?.[0] || null);
+    if (!o) addItem({ ...product, price: effectivePrice(product) }, 1, splitColors(product.availableColors)[0] || null);
     else if (o.variant) addItem({ ...product, selectedVariant: o.variant, selectedColor: o.color, size: o.size, price: o.price, _variantId: o.variant._id }, 1, o.color || null);
     else addItem({ ...product, price: o.price }, 1, o.color);
     setOpen(false);
