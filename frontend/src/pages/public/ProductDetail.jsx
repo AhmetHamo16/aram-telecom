@@ -406,6 +406,26 @@ const ProductDetail = () => {
   const name = product.name?.[language] || product.name?.en || 'Unknown';
   const description = product.description?.[language] || product.description?.en || '';
   const availableStock = getAvailableStock(product, selectedVariant);
+  const sameColor = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  // Choosing a colour shows the first picture tagged with that colour (if the admin tagged one).
+  const showColorImage = (color) => {
+    const index = (product.images || []).findIndex((img) => img?.color && sameColor(img.color, color));
+    if (index >= 0) setMainImageIndex(index);
+  };
+  const baseColors = splitColors(product.availableColors);
+  // Clicking a picture tagged with a colour also selects that colour.
+  const pickImage = (idx) => {
+    setMainImageIndex(idx);
+    const color = product.images?.[idx]?.color;
+    if (!color) return;
+    if (!product.variants?.length) {
+      const match = baseColors.find((c) => sameColor(c, color));
+      if (match) setBaseColor(match);
+    } else if (!sameColor(selectedVariant?.color, color)) {
+      const match = product.variants.find((v) => sameColor(v.color, color) && v.stock > 0);
+      if (match) { setSelectedVariant(match); setQuantity(1); }
+    }
+  };
   const stockLevel = getStockLevel(availableStock);
   const canPurchase = isAvailableForPurchase(product, selectedVariant);
   const currentPrice = effectivePrice(product, selectedVariant);
@@ -510,7 +530,7 @@ const ProductDetail = () => {
               return (
               <button 
                 key={idx} 
-                onClick={() => setMainImageIndex(idx)}
+                onClick={() => pickImage(idx)}
                 className={`overflow-hidden rounded-[22px] border bg-[#eef5fc] shadow-sm transition-all duration-300 relative h-24 lg:h-[110px] ${mainImageIndex === idx ? 'border-gold opacity-100 scale-[1.02] shadow-[0_16px_30px_rgba(78,48,24,0.14)]' : 'border-[#cadcf0] opacity-75 hover:opacity-100 hover:border-[#87acd5]'}`}
               >
                 <img
@@ -747,13 +767,25 @@ const ProductDetail = () => {
           </div>
 
           {/* Variants Selector */}
-          {!product.variants?.length && splitColors(product.availableColors).length > 0 && (
-            <label className="mb-4 flex items-center gap-3">
-              {({ ar: 'اللون', en: 'Color', tr: 'Renk' })[language]}
-              <select value={baseColor} onChange={e => setBaseColor(e.target.value)} className="rounded border p-2">
-                {splitColors(product.availableColors).map(color => <option key={color}>{color}</option>)}
-              </select>
-            </label>
+          {!product.variants?.length && baseColors.length > 0 && (
+            <div className="mb-6">
+              <h4 className="mb-3 text-sm font-medium">
+                {({ ar: 'اللون', en: 'Color', tr: 'Renk' })[language]}{baseColor ? `: ${baseColor}` : ''}
+              </h4>
+              <div className="flex flex-wrap gap-3">
+                {baseColors.map((color) => (
+                  <button
+                    key={color}
+                    type="button"
+                    aria-pressed={sameColor(baseColor, color)}
+                    onClick={() => { setBaseColor(color); showColorImage(color); }}
+                    className={`border px-4 py-2 text-xs font-medium tracking-wider transition-colors ${sameColor(baseColor, color) ? 'border-brand bg-brand text-white' : 'border-gray-300 text-gray-700 hover:border-gray-500 dark:border-[#3b5a85] dark:text-[#cadcf0]'}`}
+                  >
+                    {color}
+                  </button>
+                ))}
+              </div>
+            </div>
           )}
           {product.variants && product.variants.length > 0 && (
             <div className="mb-6">
@@ -766,7 +798,7 @@ const ProductDetail = () => {
                     key={v._id}
                     disabled={v.stock <= 0}
                     aria-pressed={selectedVariant?._id === v._id}
-                    onClick={() => { setSelectedVariant(v); setQuantity(1); }}
+                    onClick={() => { setSelectedVariant(v); setQuantity(1); showColorImage(v.color); }}
                     className={`border px-4 py-2 text-xs font-medium uppercase tracking-wider transition-colors ${selectedVariant?._id === v._id ? 'border-brand bg-brand text-white' : 'border-gray-300 text-gray-700 hover:border-gray-500 dark:border-[#3b5a85] dark:text-[#cadcf0]'}`}
                   >
                     {[v.color, optionSize(v.size)].filter(Boolean).join(' · ')}{v.stock <= 0 ? ' (0)' : ''}

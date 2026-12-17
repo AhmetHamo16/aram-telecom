@@ -22,7 +22,9 @@ const imageSchema = new mongoose.Schema({
   url: { type: String, required: true },
   altText: { type: String, default: '' },
   isMain: { type: Boolean, default: false },
-  sortOrder: { type: Number, default: 0 }
+  sortOrder: { type: Number, default: 0 },
+  // Colour this picture shows, so choosing that colour on the product page jumps to it.
+  color: { type: String, default: '' }
 });
 
 const productSchema = new mongoose.Schema({

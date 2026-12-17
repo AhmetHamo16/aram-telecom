@@ -10,6 +10,7 @@ import ShopSpecFields from '../../../components/product/ShopSpecFields';
 import useTranslation from '../../../hooks/useTranslation';
 import TranslateFromArabic from '../../../components/product/TranslateFromArabic';
 import { splitColors } from '../../../utils/colors';
+import ImageColorSelect from '../../../components/product/ImageColorSelect';
 import toast from 'react-hot-toast';
 import { generateBarcode as newBarcode, isValidBarcode, normalizeBarcode } from '../../../utils/barcode';
 import { apiErrorMessage } from '../../../utils/apiErrors';
@@ -282,6 +283,7 @@ const AddProduct = () => {
   
   const [variants, setVariants] = useState([]);
   const [images, setImages] = useState([]);
+  const [newImageColors, setNewImageColors] = useState([]);
   const acceptedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
   const acceptedImageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.jfif', '.avif'];
 
@@ -338,11 +340,17 @@ const AddProduct = () => {
 
     if (validFiles.length) {
       setImages((current) => [...current, ...validFiles]);
+      setNewImageColors((current) => [...current, ...validFiles.map(() => '')]);
     }
 
     e.target.value = '';
   };
-  const removeImage = (index) => setImages(images.filter((_, i) => i !== index));
+  const removeImage = (index) => {
+    setImages(images.filter((_, i) => i !== index));
+    setNewImageColors(newImageColors.filter((_, i) => i !== index));
+  };
+  const imageColorOptions = splitColors([availableColors, ...variants.map((v) => v.color)]);
+
 
   const getVariantSku = (index) => {
     const base = (formData.sku || formData.slug || slugify(formData.nameEn) || 'ARAM').toUpperCase().replace(/[^A-Z0-9]+/g, '-');
@@ -466,6 +474,9 @@ const AddProduct = () => {
       // Files (Images)
       for(let i = 0; i < images.length; i++) {
         data.append('images', images[i]);
+      }
+      if (images.length) {
+        data.append('newImageColors', JSON.stringify(images.map((_, i) => newImageColors[i] || '')));
       }
       
       console.log("--- FORM DATA ENTRIES ---");
@@ -738,7 +749,8 @@ const AddProduct = () => {
             {images.length > 0 ? (
               <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
                 {images.map((file, i) => (
-                  <div key={i} className="group relative aspect-square rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
+                  <div key={i}>
+                  <div className="group relative aspect-square rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
                     <img
                       loading="lazy"
                       src={URL.createObjectURL(file)}
@@ -749,6 +761,8 @@ const AddProduct = () => {
                       <button type="button" onClick={() => removeImage(i)} className="bg-red-500 text-white p-2 rounded-full text-xs hover:bg-red-600">Delete</button>
                     </div>
                     {i === 0 && <span className="absolute top-2 left-2 bg-black text-white text-xs px-2 py-1 rounded">{copy.thumbnail}</span>}
+                  </div>
+                  <ImageColorSelect language={language} colors={imageColorOptions} value={newImageColors[i]} onChange={(color) => setNewImageColors((list) => { const next = [...list]; next[i] = color; return next; })} />
                   </div>
                 ))}
               </div>

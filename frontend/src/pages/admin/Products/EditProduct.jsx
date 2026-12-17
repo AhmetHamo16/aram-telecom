@@ -11,6 +11,7 @@ import Loader from '../../../components/shared/Loader';
 import useTranslation from '../../../hooks/useTranslation';
 import TranslateFromArabic from '../../../components/product/TranslateFromArabic';
 import { splitColors } from '../../../utils/colors';
+import ImageColorSelect from '../../../components/product/ImageColorSelect';
 import toast from 'react-hot-toast';
 import { generateBarcode as newBarcode, isValidBarcode, normalizeBarcode } from '../../../utils/barcode';
 import { apiErrorMessage } from '../../../utils/apiErrors';
@@ -290,6 +291,7 @@ const EditProduct = () => {
   
   const [variants, setVariants] = useState([]);
   const [images, setImages] = useState([]);
+  const [newImageColors, setNewImageColors] = useState([]);
   const [existingImages, setExistingImages] = useState([]);
   const acceptedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']);
   const acceptedImageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.jfif', '.avif'];
@@ -402,12 +404,19 @@ const EditProduct = () => {
 
     if (validFiles.length) {
       setImages((current) => [...current, ...validFiles]);
+      setNewImageColors((current) => [...current, ...validFiles.map(() => '')]);
     }
 
     e.target.value = '';
   };
   const removeExistingImage = (index) => setExistingImages(existingImages.filter((_, i) => i !== index));
-  const removeNewImage = (index) => setImages(images.filter((_, i) => i !== index));
+  const removeNewImage = (index) => {
+    setImages(images.filter((_, i) => i !== index));
+    setNewImageColors(newImageColors.filter((_, i) => i !== index));
+  };
+  const setExistingImageColor = (index, color) => setExistingImages((list) => list.map((img, i) => (i === index ? { ...img, color } : img)));
+  const imageColorOptions = splitColors([availableColors, ...variants.map((v) => v.color)]);
+
 
   const addVariant = () => {
     setVariants([...variants, { color: '', size: 'Standard', sku: `OPT-${crypto.randomUUID().slice(0, 8)}`, stock: 0, salePrice: '' }]);
@@ -522,6 +531,7 @@ const EditProduct = () => {
         for(let i = 0; i < images.length; i++) {
           data.append('images', images[i]);
         }
+        data.append('newImageColors', JSON.stringify(images.map((_, i) => newImageColors[i] || '')));
       }
       
       console.log("--- EDIT FORM DATA ENTRIES ---");
@@ -795,7 +805,8 @@ const EditProduct = () => {
             
             <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
                {existingImages.map((imgObj, i) => (
-                 <div key={`exist-${i}`} className="group relative aspect-square rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
+                 <div key={`exist-${i}`}>
+                 <div className="group relative aspect-square rounded-2xl border border-gray-200 bg-white p-3 shadow-sm">
                    <img
                      loading="lazy"
                      src={resolveAssetUrl(imgObj, getProductFallbackImage({
@@ -815,13 +826,18 @@ const EditProduct = () => {
                      <button type="button" onClick={() => removeExistingImage(i)} className="bg-red-500 text-white p-2 rounded-full text-xs hover:bg-red-600">Delete</button>
                    </div>
                  </div>
+                 <ImageColorSelect language={language} colors={imageColorOptions} value={imgObj.color} onChange={(color) => setExistingImageColor(i, color)} />
+                 </div>
                ))}
                
                {images.map((file, i) => (
-                 <div key={`new-${i}`} className="group relative aspect-square rounded-2xl border border-blue-200 bg-white p-3 shadow-sm">
+                 <div key={`new-${i}`}>
+                 <div className="group relative aspect-square rounded-2xl border border-blue-200 bg-white p-3 shadow-sm">
                    <img loading="lazy" src={URL.createObjectURL(file)} alt="new preview" className="h-full w-full object-contain opacity-90" />
                    <div className="absolute bottom-1 left-1 bg-blue-500 text-white text-[10px] px-2 py-0.5 rounded shadow">{copy.newLabel}</div>
                    <button type="button" onClick={() => removeNewImage(i)} className="absolute top-1 right-1 bg-white text-red-500 p-1 rounded-full text-xs shadow hover:bg-red-50">&times;</button>
+                 </div>
+                 <ImageColorSelect language={language} colors={imageColorOptions} value={newImageColors[i]} onChange={(color) => setNewImageColors((list) => { const next = [...list]; next[i] = color; return next; })} />
                  </div>
                ))}
             </div>

@@ -25,16 +25,25 @@ const destroyUnusedImages = async (urls) => {
 
 const imageUrl = (img) => (typeof img === 'string' ? img : img?.url);
 
+const cleanColor = (value) => (typeof value === 'string' ? value.trim().slice(0, 60) : '');
+
+// Colours for newly uploaded files, in upload order (sent by the admin form as JSON).
+const newImageColors = (body) => {
+  let raw = body?.newImageColors;
+  if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch { raw = []; } }
+  return Array.isArray(raw) ? raw.map(cleanColor) : [];
+};
+
 // Only keep well-formed image entries sent by the admin form.
 const cleanImageList = (list) => (Array.isArray(list) ? list : [])
   .map((img) => (typeof img === 'string' ? { url: img } : img))
   .filter((img) => img && typeof img.url === 'string' && /^(https?:\/\/|\/)/i.test(img.url))
-  .map((img) => ({ url: img.url, altText: typeof img.altText === 'string' ? img.altText : undefined, isMain: Boolean(img.isMain), sortOrder: Number(img.sortOrder) || 0 }));
+  .map((img) => ({ url: img.url, altText: typeof img.altText === 'string' ? img.altText : undefined, isMain: Boolean(img.isMain), sortOrder: Number(img.sortOrder) || 0, color: cleanColor(img.color) }));
 
 // Mongo update operators must never come from a request body.
 const stripOperators = (data) => {
   Object.keys(data).forEach((key) => { if (key.startsWith('$') || key.includes('.')) delete data[key]; });
-  ['_id', '__v', 'createdAt', 'updatedAt', 'existingImages', 'replaceImages', 'clearImages'].forEach((key) => delete data[key]);
+  ['_id', '__v', 'createdAt', 'updatedAt', 'existingImages', 'replaceImages', 'clearImages', 'newImageColors'].forEach((key) => delete data[key]);
   return data;
 };
 
@@ -353,12 +362,14 @@ exports.createProduct = async (req, res) => {
       existingImages = cleanImageList(raw);
     }
     let uploadedImages = [];
+    const uploadColors = newImageColors(req.body);
     if (req.files && req.files.length > 0) {
       uploadedImages = await Promise.all(req.files.map(async (file, index) => ({
         url: await resolveUploadedFileUrl(file, req, { folder: 'aram/products', resourceType: 'image' }),
         altText: productData.name?.en || 'Product Image',
         isMain: index === 0 && existingImages.length === 0, // First uploaded is main if no existing
-        sortOrder: existingImages.length + index
+        sortOrder: existingImages.length + index,
+        color: uploadColors[index] || ''
       })));
     }
     
@@ -418,7 +429,8 @@ exports.updateProduct = async (req, res) => {
         url: await resolveUploadedFileUrl(file, req, { folder: 'aram/products', resourceType: 'image' }),
         altText: updateData.name?.en || 'Product Image',
         isMain: index === 0,
-        sortOrder: index
+        sortOrder: index,
+        color: newImageColors(req.body)[index] || ''
       }))) : [];
       const kept = existingImages.map((image, index) => ({ ...image, isMain: hasFiles ? false : index === 0, sortOrder: addedImages.length + index }));
       updateData.images = [...addedImages, ...kept];
